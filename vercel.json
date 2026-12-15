@@ -11,8 +11,172 @@
       "destination": "/api?__path=/api/:path*"
     },
     {
-      "source": "/:path*",
-      "destination": "/api?__path=/:path*"
+      "source": "/",
+      "destination": "/_pages/0.html"
+    },
+    {
+      "source": "/1-youtube-video-downloader-22wW/",
+      "destination": "/_pages/1.html"
+    },
+    {
+      "source": "/9-how-to-download-facebook-video-8GJ.html",
+      "destination": "/_pages/2.html"
+    },
+    {
+      "source": "/15xA/download-from-instagram",
+      "destination": "/_pages/3.html"
+    },
+    {
+      "source": "/16Em/download-from-tiktok",
+      "destination": "/_pages/4.html"
+    },
+    {
+      "source": "/100-how-to-1QT.html",
+      "destination": "/_pages/5.html"
+    },
+    {
+      "source": "/1OD/user.php",
+      "destination": "/_pages/6.html"
+    },
+    {
+      "source": "/19wr/",
+      "destination": "/_pages/7.html"
+    },
+    {
+      "source": "/1/terms.html",
+      "destination": "/_pages/8.html"
+    },
+    {
+      "source": "/3tZ/privacy-policy.html",
+      "destination": "/_pages/9.html"
+    },
+    {
+      "source": "/10-how-to-download-dailymotion-video-2YB.html",
+      "destination": "/_pages/10.html"
+    },
+    {
+      "source": "/11-how-to-download-vimeo-video-1.html",
+      "destination": "/_pages/11.html"
+    },
+    {
+      "source": "/7-how-to-download-vk-music-videos-photos-5Sw.html",
+      "destination": "/_pages/12.html"
+    },
+    {
+      "source": "/13TA/reddit-video-downloader",
+      "destination": "/_pages/13.html"
+    },
+    {
+      "source": "/download-from-pinterest",
+      "destination": "/_pages/14.html"
+    },
+    {
+      "source": "/22-threads-downloader-7rb.html",
+      "destination": "/_pages/15.html"
+    },
+    {
+      "source": "/107-convert-to-mp4.html",
+      "destination": "/_pages/16.html"
+    },
+    {
+      "source": "/108-mp4-to-mp3.html",
+      "destination": "/_pages/17.html"
+    },
+    {
+      "source": "/109-mov-to-mp4.html",
+      "destination": "/_pages/18.html"
+    },
+    {
+      "source": "/110-mp4-to-gif.html",
+      "destination": "/_pages/19.html"
+    },
+    {
+      "source": "/111-mkv-to-mp4.html",
+      "destination": "/_pages/20.html"
+    },
+    {
+      "source": "/112-webm-to-mp4.html",
+      "destination": "/_pages/21.html"
+    },
+    {
+      "source": "/113-youtube-transcript.html",
+      "destination": "/_pages/22.html"
+    },
+    {
+      "source": "/114-youtube-subtitles-download.html",
+      "destination": "/_pages/23.html"
+    },
+    {
+      "source": "/21-youtube-to-mp4-40LR.html",
+      "destination": "/_pages/24.html"
+    },
+    {
+      "source": "/23-youtube-shorts-downloader-8iv.html",
+      "destination": "/_pages/25.html"
+    },
+    {
+      "source": "/102-youtube-music-downloader-17xN.html",
+      "destination": "/_pages/26.html"
+    },
+    {
+      "source": "/19-ssyoutube-8AZ.html",
+      "destination": "/_pages/27.html"
+    },
+    {
+      "source": "/15-how-to-download-youtube-video-on-iphone-5kS.html",
+      "destination": "/_pages/28.html"
+    },
+    {
+      "source": "/16-youtube-downloader-app-6mm.html",
+      "destination": "/_pages/29.html"
+    },
+    {
+      "source": "/20-download-instagram-stories-3cK.html",
+      "destination": "/_pages/30.html"
+    },
+    {
+      "source": "/25-instagram-reels-download-5Ie.html",
+      "destination": "/_pages/31.html"
+    },
+    {
+      "source": "/26-instagram-viewer-7ZD.html",
+      "destination": "/_pages/32.html"
+    },
+    {
+      "source": "/28-tiktok-mp4-3Bu.html",
+      "destination": "/_pages/33.html"
+    },
+    {
+      "source": "/27-tiktok-mp3-4sA.html",
+      "destination": "/_pages/34.html"
+    },
+    {
+      "source": "/2cC/apk",
+      "destination": "/_pages/35.html"
+    },
+    {
+      "source": "/1/faq.php",
+      "destination": "/_pages/36.html"
+    },
+    {
+      "source": "/1/webmaster.php",
+      "destination": "/_pages/37.html"
+    },
+    {
+      "source": "/1/contact.php",
+      "destination": "/_pages/38.html"
+    },
+    {
+      "source": "/1/api.php",
+      "destination": "/_pages/39.html"
+    },
+    {
+      "source": "/1/advertising.php",
+      "destination": "/_pages/40.html"
+    },
+    {
+      "source": "/1/EULA.html",
+      "destination": "/_pages/41.html"
     }
   ]
 }

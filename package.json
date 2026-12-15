@@ -9,6 +9,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "build": "node tools/build-vercel.mjs",
+    "vercel:config": "node tools/generate-vercel-config.mjs",
     "test": "node --test --test-isolation=none tests/*.test.js",
     "test:e2e": "node tools/e2e.mjs",
     "test:youtube": "node tools/youtube-e2e.mjs",

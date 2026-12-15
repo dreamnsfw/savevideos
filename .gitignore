@@ -21,3 +21,4 @@ node_modules/
 # Superseded reference brand assets.
 /public/assets/logo_small2.svg
 /public/assets/social-preview.png
+/public/_pages/
