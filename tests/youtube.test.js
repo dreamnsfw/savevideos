@@ -116,8 +116,8 @@ test("adaptive qualities pair only bounded public AVC streams with M4A audio", (
   );
   assert.equal(selectAdaptiveFormats({ formats: [video] }, 10000).length, 0);
   assert.equal(
-    youtubeThumbnail("https://youtu.be/nDLn8s0nlrE"),
-    "https://i.ytimg.com/vi/nDLn8s0nlrE/hqdefault.jpg",
+    youtubeThumbnail("https://youtu.be/BaW_jenozKc"),
+    "https://i.ytimg.com/vi/BaW_jenozKc/hqdefault.jpg",
   );
 });
 import { validateMediaUrl } from "../server/security.js";

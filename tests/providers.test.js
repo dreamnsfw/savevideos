@@ -11,12 +11,12 @@ import { sourceKind } from "../server/source-resolver.js";
 test("source-specific tools cannot silently perform another platform operation", () => {
   assert.equal(pageSource("/27-tiktok-mp3-4sA.html"), "tiktok");
   assert.equal(
-    sourceKind("https://www.youtube.com/watch?v=nDLn8s0nlrE"),
+    sourceKind("https://www.youtube.com/watch?v=BaW_jenozKc"),
     "youtube",
   );
   assert.notEqual(
     pageSource("/27-tiktok-mp3-4sA.html"),
-    sourceKind("https://www.youtube.com/watch?v=nDLn8s0nlrE"),
+    sourceKind("https://www.youtube.com/watch?v=BaW_jenozKc"),
   );
   assert.equal(pageSource("/"), null);
 });
