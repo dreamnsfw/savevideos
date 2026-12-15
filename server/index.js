@@ -22,8 +22,11 @@ import { renderPage, renderNotFound, routes, escape } from "./views.js";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const host = process.env.HOST || "127.0.0.1",
   port = Number(process.env.PORT || 3000);
+const deploymentOrigin = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : `http://127.0.0.1:${port}`;
 const publicOrigin = new URL(
-  process.env.PUBLIC_ORIGIN || `http://127.0.0.1:${port}`,
+  process.env.PUBLIC_ORIGIN || deploymentOrigin,
 ).origin;
 const allowedHosts = (
   process.env.MEDIA_ALLOWED_HOSTS || DEFAULT_ALLOWED_HOSTS.join(",")
@@ -107,7 +110,7 @@ async function withSlot(action) {
     active--;
   }
 }
-const server = http.createServer(async (req, res) => {
+const requestHandler = async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Frame-Options", "DENY");
@@ -121,10 +124,18 @@ const server = http.createServer(async (req, res) => {
   );
   try {
     const expectedHost = new URL(publicOrigin).host;
+    const deploymentHosts = [
+      process.env.VERCEL_URL,
+      process.env.VERCEL_BRANCH_URL,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    ].filter(Boolean);
     if (
-      ![expectedHost, `127.0.0.1:${port}`, `localhost:${port}`].includes(
-        req.headers.host,
-      )
+      ![
+        expectedHost,
+        `127.0.0.1:${port}`,
+        `localhost:${port}`,
+        ...deploymentHosts,
+      ].includes(req.headers.host)
     )
       throw new MediaError("Unrecognized host.", 403);
     const u = new URL(req.url, publicOrigin);
@@ -524,12 +535,15 @@ const server = http.createServer(async (req, res) => {
       },
     });
   }
-});
+};
+export default requestHandler;
+const server = http.createServer(requestHandler);
 server.requestTimeout = 240000;
 server.headersTimeout = 10000;
 server.keepAliveTimeout = 5000;
-server.listen(port, host, () =>
-  console.log(
-    `SaveVideos.us running at ${publicOrigin} (bind ${host}:${port})`,
-  ),
-);
+if (!process.env.VERCEL)
+  server.listen(port, host, () =>
+    console.log(
+      `SaveVideos.us running at ${publicOrigin} (bind ${host}:${port})`,
+    ),
+  );

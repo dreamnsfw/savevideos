@@ -36,6 +36,10 @@ npm start
 - يستخدم TikTok ملفات خاصة تحت `.runtime/media`؛ الحد الإجمالي256MiB. تنتهي المهمة بعد5دقائق وتُحذف ملفاتها، وتُنظف الملفات المتروكة بعد10دقائق أثناء عمل الخادم، بما فيها بقايا تشغيل سابق.
 - الفهرسة المحلية معطلة افتراضيًا بـ`INDEXABLE=false`.
 
+## Vercel deployment
+
+`api/index.js` adapts the HTTP handler to Vercel Functions, while `public/` contains static assets. Route handling and the function duration are configured in `vercel.json`. The initial Vercel deployment is a preview: Python, Chrome, FFmpeg, and other local `.runtime` tools are not uploaded, so unsupported adapters stay unavailable. Enabling all providers on Vercel requires a compatible media-processing runtime and shared storage for job state and temporary files.
+
 ## الاستخدام والحدود
 
 الصق رابطًا، اضغط Download، ثم Download file. لا تُختلق جودة أو مدة أو حجم أو نسبة تقدم. قد تتغير إتاحة الفيديو أو يصبح خاصًا.
