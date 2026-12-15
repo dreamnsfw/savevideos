@@ -1,0 +1,31 @@
+{
+  "name": "savevideos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "test:e2e": "node tools/e2e.mjs",
+    "test:youtube": "node tools/youtube-e2e.mjs",
+    "test:accessibility": "node tools/accessibility.mjs",
+    "test:pages": "node tools/page-functions.mjs",
+    "test:seo": "node tools/seo-check.mjs",
+    "audit:seo": "node tools/seo-research-report.mjs",
+    "seo:files": "node tools/generate-seo-files.mjs",
+    "audit:finalize": "node tools/finalize-audit.mjs",
+    "format": "prettier --write \"server/**/*.js\" \"public/*.js\" \"public/*.css\" \"tests/*.js\" \"tools/*.mjs\" package.json",
+    "audit:reference": "node tools/capture-reference.mjs"
+  },
+  "dependencies": {
+    "ipaddr.js": "2.2.0",
+    "playwright": "1.58.2"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

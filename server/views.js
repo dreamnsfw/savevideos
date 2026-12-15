@@ -1,0 +1,519 @@
+import fs from "node:fs";
+import { pageOperation } from "./capabilities.js";
+import { mergeEnabled } from "./merge.js";
+import { applySeo } from "./seo.js";
+export const escape = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const inventory = new Map(
+  JSON.parse(
+    fs.readFileSync(new URL("./catalog.json", import.meta.url), "utf8"),
+  ).map((route) => [route.path, route]),
+);
+export const routes = inventory;
+const paths = {
+  youtube: "/1-youtube-video-downloader-22wW/",
+  facebook: "/9-how-to-download-facebook-video-8GJ.html",
+  instagram: "/15xA/download-from-instagram",
+  tiktok: "/16Em/download-from-tiktok",
+  how: "/100-how-to-1QT.html",
+  install: "/1OD/user.php",
+  terms: "/1/terms.html",
+  privacy: "/3tZ/privacy-policy.html",
+  faq: "/1/faq.php",
+};
+const mainServices = [
+  ["facebook.com", "facebook", paths.facebook],
+  ["instagram.com", "instagram", paths.instagram],
+  ["youtube.com", "youtube", paths.youtube],
+  ["tiktok.com", "tiktok", paths.tiktok],
+];
+const secondary = [
+  [
+    "dailymotion.com",
+    "dailymotion",
+    "/10-how-to-download-dailymotion-video-2YB.html",
+  ],
+  ["vimeo.com", "vimeo", "/11-how-to-download-vimeo-video-1.html"],
+  ["vk.com", "vk", "/7-how-to-download-vk-music-videos-photos-5Sw.html"],
+  ["tiktok.com", "tiktok", paths.tiktok],
+  ["reddit.com", "reddit", "/13TA/reddit-video-downloader"],
+  ["pinterest.com", "pinterest", "/download-from-pinterest"],
+  ["Threads", "threads", "/22-threads-downloader-7rb.html"],
+  ["MP4 Converter", "mp3", "/107-convert-to-mp4.html"],
+  ["MP4 to MP3", "convert-mp3", "/108-mp4-to-mp3.html"],
+  ["MOV to MP4", "convert-mov", "/109-mov-to-mp4.html"],
+  ["MP4 to GIF", "convert-gif", "/110-mp4-to-gif.html"],
+  ["MKV to MP4", "convert-mkv", "/111-mkv-to-mp4.html"],
+  ["WEBM to MP4", "convert-webm", "/112-webm-to-mp4.html"],
+  ["YouTube Transcript", "yt-transcript", "/113-youtube-transcript.html"],
+  ["YouTube Subtitles", "yt-subtitles", "/114-youtube-subtitles-download.html"],
+];
+const tile = ([name, icon, url]) =>
+  `<a class="service" href="${url}"><img src="/assets/${icon}.svg" alt="" width="32" height="32"><span>${escape(name)}${pageOperation(url) === "unavailable" ? '<small class="service-availability">Not available</small>' : ""}</span></a>`;
+const faq = [
+  [
+    "How can I download a video via a URL?",
+    "Paste a direct HTTPS link to a media file from an enabled source, then choose Download. After the link is checked, use the download button to save the original file.",
+  ],
+  [
+    "Which sources are available in this build?",
+    "Direct media files hosted on the enabled domains listed above are available. The platform pages are preserved from the reference navigation; social platform extraction is not connected in this build.",
+  ],
+  [
+    "Can I change the video quality or convert formats?",
+    "This build downloads the original source format. It does not convert or upscale media. Only an actual available format is shown.",
+  ],
+  [
+    "Why does a link fail?",
+    "The host may not be enabled, the link may have expired, or it may point to a web page rather than a supported media file. Private, restricted and protected content is not supported.",
+  ],
+];
+function instructions() {
+  return `<section class="instructions" id="how-to"><h2>How to Download a Video Online</h2><div class="steps">${[
+    [
+      "1",
+      "Copy the media link",
+      "Copy a direct HTTPS link from an enabled media source.",
+    ],
+    [
+      "2",
+      "Paste the link",
+      "Paste it into the field above and select Download.",
+    ],
+    [
+      "3",
+      "Save the original file",
+      "Check the available format, then save the file to your device.",
+    ],
+  ]
+    .map(
+      ([n, t, p]) =>
+        `<article><span class="step-number">${n}</span><h3>${t}</h3><p>${p}</p></article>`,
+    )
+    .join(
+      "",
+    )}</div><p class="sample"><a href="/#try-sample" id="sample-link">Try a short public-domain sample</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video" target="_blank" rel="noopener noreferrer">Sample source: MDN</a></p></section>`;
+}
+function faqs() {
+  return `<section id="faq"><h2>Frequently Asked Questions</h2>${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>`;
+}
+const contactPath = "/1/contact.php";
+function pageKind(route, home) {
+  if (home) return "home";
+  if (
+    route.path === paths.terms ||
+    route.path === paths.privacy ||
+    /eula|privacy|terms/i.test(route.path)
+  )
+    return "legal";
+  if (route.path === contactPath) return "contact";
+  if (route.path === paths.faq) return "faq";
+  if (route.path === paths.install || route.path === "/2cC/apk")
+    return "install";
+  if (/convert|mp4-to|mov-to|mkv-to|webm-to/i.test(route.path))
+    return "converter";
+  if (route.path === paths.how) return "how";
+  return "service";
+}
+function breadcrumbs(route) {
+  return `<nav class="breadcrumbs content" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&gt;</span><span>${escape(route.label)}</span></nav>`;
+}
+function legalContent(route) {
+  const privacy = route.path === paths.privacy;
+  return `<article class="document-page content"><h1 id="page-title">${privacy ? "Privacy Policy" : "Terms of Service"}</h1>${privacy ? `<p class="document-lead">Please read this information before submitting a media link. This policy describes this independent local build only.</p><p>This application has no advertising, analytics or third-party tracking scripts. It does not collect credentials from the reference website or require an account.</p><h2>Information processed</h2><p>The server receives the media URL you submit and contacts the configured source host to check and stream the file. The source host can observe requests from this server. URLs can contain private information; submit only links you are permitted to share.</p><h2>Temporary storage and cookies</h2><p>Download jobs, including the submitted URL, are kept in server memory for up to five minutes. Downloaded media is streamed rather than stored on disk. Restarting the server clears active jobs and sessions.</p><p>An anonymous session cookie associates download jobs with your browser and expires after one hour. This cookie is used for the download workflow.</p><h2>Your choices</h2><p>You can stop using the service and remove its cookie in your browser. See the <a href="${paths.terms}">Terms of Service</a> for permitted use.</p>` : `<p class="document-lead">This independent reconstruction is provided for local evaluation. It is not operated by or affiliated with SaveFrom.net.</p><p>These terms apply to this local application and describe the features actually provided. By using the downloader, you are responsible for ensuring that you have permission to retrieve and save the media.</p><h2>Permitted use</h2><p>Download only content that you own or have permission to save. Do not use this application to access private accounts, circumvent access controls, or retrieve protected content.</p><h2>Available functionality</h2><p>The downloader retrieves original media files from explicitly configured HTTPS sources. Platform extraction, format conversion and quality enhancement are not enabled. Navigational pages for those services document the reference structure and do not promise those features.</p><h2>Availability and responsibility</h2><p>Links can expire, files can become unavailable, and source hosts can reject requests. The application does not guarantee access, a particular quality, or uninterrupted operation. Keep your own copy of files you are entitled to retain.</p><h2>Privacy</h2><p>Read the <a href="${paths.privacy}">Privacy Policy</a> for details of temporary URL processing, cookies and media streaming.</p><h2>No installation or payment</h2><p>This build requires no extension, account, subscription or payment. No official installer is distributed here.</p>`}</article>`;
+}
+function contactContent() {
+  return `<article class="utility-page content"><h1 id="page-title">Feedback</h1><p>Please read the <a href="${paths.faq}">FAQ</a> first; it may already answer your question.</p><p><strong>This is an independent local build.</strong> No support mailbox or remote feedback service is configured.</p><h2>If you report an error to the operator</h2><p>Include these details in your own project issue or development notes:</p><ul><li>The page address and the media source hostname.</li><li>The exact error message shown by this application.</li><li>Your browser name and version.</li><li>The steps that reproduce the issue.</li></ul><p>Remove private tokens and personal information from links before sharing them.</p><p><a href="/">Return to the downloader</a></p></article>`;
+}
+function faqContent() {
+  const questions = [
+    [
+      "What does this local downloader do?",
+      "It checks an enabled HTTPS source and streams the original media file to your browser.",
+    ],
+    [
+      "How do I use the service?",
+      "Paste a direct media URL on the home page, select Download, then choose the available format.",
+    ],
+    ...faq,
+    [
+      "Is an extension required?",
+      "No. This local build runs in your browser and does not distribute an extension.",
+    ],
+    [
+      "Where are downloaded files stored?",
+      "Your browser saves the file to its configured download location. The server does not retain a copy.",
+    ],
+    [
+      "Why is a platform link unavailable?",
+      "Social platform extraction has not been connected. A service page preserves the reference navigation without enabling that platform.",
+    ],
+    [
+      "Can I resume a download?",
+      "Resume behavior depends on the browser and source server. This build does not promise resumable transfers.",
+    ],
+    [
+      "How do I report an error?",
+      "Open Feedback for the information to include when reporting an issue to your project operator.",
+    ],
+  ];
+  return `<article class="utility-page faq-page content"><h1 id="page-title">FAQ - Frequently Asked Questions</h1>${questions.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join("")}</article>`;
+}
+function converterContent(route) {
+  return `${breadcrumbs(route)}<article class="converter-page content"><h1 id="page-title">${escape(route.heading || route.label)}</h1><section class="conversion-panel" aria-label="Conversion availability"><span class="unavailable-button" aria-disabled="true">File conversion unavailable</span><p>File uploads and conversion are not connected in this build.</p><small>No file is selected, uploaded or stored.</small></section><p>This route recreates the converter page structure discovered on the reference site. The original media download workflow is available on the home page.</p><h2>Original files and converted formats</h2><p>Downloading an original file keeps its container and quality. Converting a video into audio or another container requires a separate media processing integration.</p><div class="service-grid converter-links">${secondary
+    .filter((x) => /convert|to MP|to GIF/.test(x[0]) || /convert/.test(x[1]))
+    .map(tile)
+    .join(
+      "",
+    )}</div><p class="notice">Conversion is not implemented. <a href="/">Use the direct media downloader</a> for enabled HTTPS sources.</p></article>`;
+}
+function installContent() {
+  return `<article class="install-page"><div class="install-feature content"><div class="browser-illustration" aria-hidden="true"><div class="browser-dots">● ● ●</div><div class="illustration-arrow">↓</div><span>Save original media</span></div><div><h1 id="page-title">Use the downloader directly in your browser</h1><p class="install-subtitle">No installation required.</p><a class="download-link" href="/">Open downloader</a><p class="install-disclosure">The reference offers a separate helper extension. This independent build does not distribute, install or verify that product.</p></div></div><section class="content install-details"><h2>A browser-based download workflow</h2><p>Paste a direct HTTPS media link from an enabled source, review the available original format, and save the file.</p><p>No extension, account or payment is required by this local build.</p><a href="${paths.how}">Read the download instructions</a></section></article>`;
+}
+function serviceContent(route) {
+  const facebook = route.path === paths.facebook;
+  return `<section class="service-introduction${facebook ? " split-introduction" : ""}"><div><h2>${facebook ? "Save available media in its original format" : "Download workflow and source availability"}</h2><p>${escape(route.label)} extraction is not connected in this independent build. The form above accepts a direct HTTPS media file from an enabled source.</p><p>Review the actual format returned by the server before saving a file. No resolution, conversion or platform support is simulated.</p><p><a href="${paths.how}">How to use the downloader</a> · <a href="${paths.faq}">Frequently asked questions</a></p></div>${facebook ? '<div class="source-preview"><span aria-hidden="true">▶</span><p>Direct media preview</p><small>Availability depends on the configured source.</small></div>' : ""}</section>${instructions()}${faqs()}`;
+}
+function pageContent(route, home) {
+  if (home)
+    return `<section><h2>Download Videos Easily with SaveVideos</h2><p>Paste a media link above to get started. This independent service retrieves original media files from enabled sources, without installing a browser extension.</p><h2>Download High-Quality MP4 Videos</h2><p>Keep the original format and quality of an available source. MP4, WebM, MP3 and Ogg containers can be recognized. Availability depends on the actual file; conversion and higher resolutions are not generated.</p></section>${instructions()}<section><h2>Download Videos in Their Original Resolution</h2><p>The original media is streamed directly to your device. A file size is shown only when supplied by the upstream server. No quality, duration or progress percentage is invented.</p><h2>Download Videos on Any Browser</h2><p>Use this downloader in a modern browser on desktop, tablet or mobile. Enter a link, review the result, and download the file.</p></section>${faqs()}`;
+  if (route.path === paths.terms)
+    return `<section class="article"><h2>Terms of Service</h2><p>This is an independent local reconstruction for evaluation. Download only media you own or are permitted to save. You remain responsible for permission to use the media.</p><p>Supported sources are explicitly configured by the operator. This service does not provide access to private accounts or protected content. Availability, quality and format depend on the source.</p><p>No account, subscription, third-party extension or payment is required by this local build.</p></section>`;
+  if (route.path === paths.privacy)
+    return `<section class="article"><h2>Privacy Policy</h2><p>Your submitted media URL is held in server memory for up to five minutes, then removed. The host of the media file receives requests from this server. Download jobs are tied to an anonymous session cookie.</p><p>This build includes no advertising, analytics or third-party tracking scripts. It does not store cookies or credentials from the reference website. Downloaded files are streamed and are not stored on the server.</p><p>Restarting the server clears active jobs and sessions. The session cookie expires after one hour.</p></section>`;
+  if (route.path === paths.how || route.path === paths.faq)
+    return instructions() + faqs();
+  if (route.path === paths.install || route.path === "/2cC/apk")
+    return `<section class="article"><h2>Use the downloader in your browser</h2><p>This local build does not require an installation. A browser extension and Android application are separate products and are not included.</p><a href="/">Return to the downloader</a></section>`;
+  return `<section class="article"><h2>${escape(route.label)}</h2><p>This page follows a service route discovered on the reference website. ${/convert|mp3|gif|mov|mkv|webm/i.test(route.path) ? "Media conversion is not enabled in this build." : "An extraction integration for this platform is not enabled in this build."}</p><p>You can use a direct media URL from an enabled source in the downloader above. Unsupported links produce a clear error instead of a simulated result.</p><a href="/#how-to">See the supported download workflow</a></section>${instructions()}${faqs()}`;
+}
+export function renderPage(
+  pathname,
+  {
+    publicOrigin = "http://127.0.0.1:3000",
+    indexable = false,
+    allowedHosts = [],
+    youtubeEnabled = false,
+    instagramEnabled = false,
+    tiktokEnabled = false,
+  } = {},
+) {
+  const home = pathname === "/" || pathname === "/19wr/";
+  const route = home
+    ? { path: pathname, label: "Free Online Video Downloader" }
+    : routes.get(pathname);
+  if (!route) return renderNotFound(publicOrigin);
+  const kind = pageKind(route, home);
+  const heading = home
+    ? "Free Online Video Downloader"
+    : route.heading || route.label;
+  const title = `${heading} | SaveVideos`;
+  const description = home
+    ? "Download original media files from enabled HTTPS sources with this independent local video downloader."
+    : "Use the independent local downloader and review source availability, instructions and limitations.";
+  const canonical = `${publicOrigin}${home ? "/" : pathname}`;
+  const nav = [
+    ["YouTube", paths.youtube],
+    ["MP3", "/102-youtube-music-downloader-17xN.html"],
+    ["Instagram", paths.instagram],
+    ["TikTok", paths.tiktok],
+    ["Captions", "/114-youtube-subtitles-download.html"],
+    ["How to", paths.how],
+    ["Tools", "/#all-resources"],
+  ];
+  let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261215-savevideos1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="page-width-inner"><a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44" aria-hidden="true"></a><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false">☰</button><nav id="nav-top" aria-label="Main navigation">${nav.map(([t, h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header><div class="top-banner" aria-hidden="true"></div><main id="main"><section class="hero" aria-labelledby="page-title"><h1 id="page-title">${escape(heading)}</h1><div class="form-container"><form id="download-form" novalidate><div class="form-block"><label class="sr-only" for="video-url">Media URL</label><div class="input-wrap"><input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status"><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button></div><button id="submit-button" type="submit">Download</button></div><p class="terms">By using our service you accept our <a href="${paths.terms}">Terms of Service</a> and <a href="${paths.privacy}">Privacy Policy</a></p></form><div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">▶</span> How to download?</button><span>Read the guide</span></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><section id="result" aria-label="Media result" hidden></section></div><p class="support-note">Original media · Secure HTTPS downloads</p><p class="build-note">Independent local build · No ads or tracking</p></section><section class="services-section content" aria-label="Reference services"><div class="service-grid primary">${mainServices.map(tile).join("")}</div><h2 id="all-resources" class="all-resources">All resources</h2><div class="service-grid secondary">${secondary.map(tile).join("")}</div><p id="enabled-sources" class="availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>Social platform extraction and format conversion are not connected.</p></section><div class="content editorial">${pageContent(route, home)}</div></main><footer class="footer"><div class="content"><p class="footer-brand">SaveVideos <span>Independent video downloader</span></p><nav aria-label="Footer">${[
+    ...routes.values(),
+  ]
+    .filter((r) => r.path !== "/19wr/")
+    .map((r) => `<a href="${escape(r.path)}">${escape(r.label)}</a>`)
+    .join(
+      "",
+    )}</nav><p>Original reference: <a href="https://en1.savefrom.net/19wr/" target="_blank" rel="noopener noreferrer">SaveFrom.net</a> · This build is not affiliated with the reference service.</p></div></footer></body></html>`;
+  html = html.replace(
+    "<body>",
+    `<body class="page-${kind}${route.path === paths.facebook ? " service-facebook" : ""}${route.path === paths.youtube ? " service-youtube" : ""}">`,
+  );
+  if (!home) {
+    const start = html.indexOf('<main id="main">');
+    const end = html.indexOf("</main>", start);
+    const heroStart = html.indexOf('<section class="hero"', start);
+    const heroEnd = html.indexOf('<section class="services-section', heroStart);
+    const hero = html
+      .slice(heroStart, heroEnd)
+      .replace("Paste your video link here", "Enter the URL");
+    let content = "";
+    if (kind === "legal") content = legalContent(route);
+    else if (kind === "contact") content = contactContent();
+    else if (kind === "faq") content = faqContent();
+    else if (kind === "converter") content = converterContent(route);
+    else if (kind === "install") content = installContent();
+    else if (kind === "how")
+      content =
+        breadcrumbs(route) +
+        hero +
+        `<div class="content how-directory"><ul><li><a href="/#how-to">How to download a direct media file</a></li><li><a href="${paths.faq}">Why a download link is not working</a></li><li><a href="${paths.install}">Use the downloader without installation</a></li></ul></div>`;
+    else {
+      const related =
+        route.path === paths.youtube
+          ? `<section class="content related-services" aria-label="YouTube services"><div class="service-grid primary">${[
+              paths.youtube,
+              "/21-youtube-to-mp4-40LR.html",
+              "/23-youtube-shorts-downloader-8iv.html",
+              "/102-youtube-music-downloader-17xN.html",
+              "/113-youtube-transcript.html",
+              "/114-youtube-subtitles-download.html",
+            ]
+              .map((path) => routes.get(path))
+              .filter(Boolean)
+              .map((r) =>
+                tile([
+                  r.label,
+                  /transcript/.test(r.path)
+                    ? "yt-transcript"
+                    : /subtitles/.test(r.path)
+                      ? "yt-subtitles"
+                      : "youtube",
+                  r.path,
+                ]),
+              )
+              .join("")}</div></section>`
+          : "";
+      content =
+        breadcrumbs(route) +
+        hero +
+        related +
+        `<p id="enabled-sources" class="availability service-availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>${escape(route.label)} extraction is not connected.</p><div class="content editorial service-editorial">${serviceContent(route)}</div>`;
+    }
+    html =
+      html.slice(0, start) +
+      `<main id="main">${content}</main>` +
+      html.slice(end + 7);
+  }
+  if (youtubeEnabled) {
+    html = html.replaceAll(
+      "Original media · Secure HTTPS downloads",
+      "Public YouTube MP4 · Direct media · Secure HTTPS",
+    );
+    html = html.replaceAll(
+      "Social platform extraction and format conversion are not connected.",
+      "Other social platforms and format conversion are not connected.",
+    );
+    html = html.replaceAll(
+      "Direct media files hosted on the enabled domains listed above are available. The platform pages are preserved from the reference navigation; social platform extraction is not connected in this build.",
+      "Public YouTube videos with an available combined MP4 stream, plus direct media files from configured HTTPS sources, are supported. Other social platforms and conversion are not connected.",
+    );
+    html = html.replaceAll(
+      "YouTube extraction is not connected in this independent build. The form above accepts a direct HTTPS media file from an enabled source.",
+      "Public YouTube videos with an available combined MP4 stream are supported. The form also accepts direct HTTPS media files from enabled sources. Other social platforms and conversion are not connected.",
+    );
+    html = html.replaceAll(
+      "YouTube extraction is not connected.",
+      "Public YouTube videos with an available combined MP4 stream are supported. Other social platforms and conversion are not connected.",
+    );
+    html = html.replaceAll(
+      "social platform extraction has not been connected",
+      "other social platform extraction has not been connected",
+    );
+    html = html.replaceAll(
+      "Social platform extraction has not been connected. A service page preserves the reference navigation without enabling that platform.",
+      "Public YouTube videos need an available combined MP4 stream. Other social platforms are not connected; a service page alone does not enable extraction.",
+    );
+    html = html.replaceAll(
+      "This independent local build retrieves original media files from enabled sources, without installing a browser extension.",
+      "This independent local build supports public YouTube videos with an available combined MP4 stream, plus original media files from enabled HTTPS sources, without installing a browser extension.",
+    );
+    html = html.replaceAll(
+      "Platform extraction, format conversion and quality enhancement are not enabled.",
+      "Public YouTube videos with an available combined MP4 stream are supported. Other platform extraction, format conversion and quality enhancement are not enabled.",
+    );
+  }
+  if (!html.includes('id="enabled-sources"'))
+    html = html.replace(
+      'aria-describedby="status enabled-sources"',
+      'aria-describedby="status"',
+    );
+  if (instagramEnabled || tiktokEnabled) {
+    const platforms = [
+      ...(youtubeEnabled ? ["YouTube combined MP4"] : []),
+      ...(instagramEnabled ? ["Instagram public MP4"] : []),
+      ...(tiktokEnabled ? ["TikTok public MP4"] : []),
+    ];
+    const support = `Available sources: ${platforms.join(", ")}, and direct HTTPS media from configured hosts. Availability depends on each public video. Other sources, format conversion and stream merging are not supported.`;
+    html = html.replace(
+      /<p class="support-note">[^<]*<\/p>/,
+      `<p class="support-note">${escape(platforms.map((x) => x.replace(" public MP4", "").replace(" combined MP4", "")).join(" · "))} · Direct media · Secure HTTPS</p>`,
+    );
+    html = html.replace(
+      /(<p id="enabled-sources"[^>]*>)[\s\S]*?<\/p>/,
+      `$1${escape(support)}</p>`,
+    );
+    for (const old of [
+      "Public YouTube videos with an available combined MP4 stream, plus direct media files from configured HTTPS sources, are supported. Other social platforms and conversion are not connected.",
+      "Direct media files hosted on the enabled domains listed above are available. The platform pages are preserved from the reference navigation; social platform extraction is not connected in this build.",
+      "Public YouTube videos need an available combined MP4 stream. Other social platforms are not connected; a service page alone does not enable extraction.",
+    ])
+      html = html.replaceAll(old, support);
+    for (const [name, enabled] of [
+      ["Instagram", instagramEnabled],
+      ["TikTok", tiktokEnabled],
+    ])
+      if (enabled) {
+        html = html.replaceAll(
+          `${name} extraction is not connected in this independent build. The form above accepts a direct HTTPS media file from an enabled source.`,
+          `Public ${name} video extraction is enabled for accessible MP4 files. Private content and multi-item collections are not supported.`,
+        );
+      }
+    html = html.replaceAll(
+      "Other social platforms and conversion are not connected.",
+      "Unsupported sources and format conversion are not connected.",
+    );
+    html = html.replaceAll(
+      "Other social platforms and format conversion are not connected.",
+      "Unsupported sources and format conversion are not connected.",
+    );
+  }
+  html = html.replaceAll(
+    "Downloaded files are streamed and are not stored on the server.",
+    "Direct media is streamed. TikTok files are kept in a private temporary cache while a five-minute download job is active; interrupted files are cleaned within ten minutes when the server is running.",
+  );
+  const operation = pageOperation(pathname);
+  html = html.replace(
+    'id="download-form"',
+    `id="download-form" data-operation="${operation}"`,
+  );
+  const available = [
+    youtubeEnabled && "YouTube public MP4",
+    instagramEnabled && "Instagram public videos",
+    tiktokEnabled && "TikTok public videos",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const supportText = `Supported: ${available || "direct media"}, Facebook, Vimeo, Dailymotion, VK, Pinterest video Pins, TikTok MP3, and six file converters. Direct HTTPS media is limited to configured hosts. Captions require published YouTube tracks. Source access and available formats vary by video.`;
+  html = html.replace(
+    /(<p id="enabled-sources"[^>]*>)[\s\S]*?<\/p>/g,
+    `$1${escape(supportText)}</p>`,
+  );
+  html = html.replaceAll(
+    "Downloaded media is streamed rather than stored on disk. Restarting the server clears active jobs and sessions.",
+    "Direct media, Instagram and combined YouTube files are streamed. Higher-quality YouTube downloads temporarily store video and audio while merging, then delete them after transfer. TikTok files use a private temporary cache for five-minute jobs. Abandoned files are cleaned within ten minutes while the server runs. Restarting clears in-memory jobs.",
+  );
+  html = html.replaceAll(
+    "Your browser saves the file to its configured download location. The server does not retain a copy.",
+    "Your browser saves the file to its download location. TikTok and high-quality YouTube merging use private temporary server files. Direct media and combined videos are streamed.",
+  );
+  html = html.replaceAll(
+    "Other platform extraction, format conversion and quality enhancement are not enabled.",
+    "Instagram and TikTok public videos are also supported when enabled. Format conversion and quality enhancement are unavailable.",
+  );
+  if (operation === "subtitles" || operation === "transcript") {
+    html = html.replace(
+      'type="submit">Download</button>',
+      'type="submit">Find captions</button>',
+    );
+    html = html.replace(
+      "Download workflow and source availability",
+      "Choose a caption language and file format",
+    );
+    html = html.replace(
+      /<p>YouTube (?:Subtitles|Transcript) extraction[^<]*<\/p>/,
+      "<p>Paste a public YouTube video link to find its published caption tracks. Select a language, then download SRT, VTT or plain text. Automatically generated captions are labelled. This does not generate speech-to-text for videos without captions.</p>",
+    );
+    html = html.replace('id="sample-link"', 'id="caption-sample-link"');
+    html = html.replace(
+      "Try a short public-domain sample",
+      "Open the video downloader sample",
+    );
+    html = html.replaceAll(
+      "Ready. Choose a format and download your file.",
+      "Ready. Choose a language and caption format.",
+    );
+  }
+  if (operation === "video" && !home)
+    html = html.replace(
+      /<p>[^<]*extraction is not connected in this independent build\. The form above accepts a direct HTTPS media file from an enabled source\.<\/p>/g,
+      `<p>${escape(supportText)}</p>`,
+    );
+  if (operation === "unavailable") {
+    html = html.replaceAll(
+      "The form above accepts a direct HTTPS media file from an enabled source.",
+      "Use the home page for an enabled media source.",
+    );
+    html = html.replace(
+      /<section class="hero"[\s\S]*?<section class="services-section/,
+      '<section class="services-section',
+    );
+    // Service heroes end before the availability note; converter pages have no form.
+    html = html.replace(
+      /<section class="hero"[\s\S]*?<\/section><p id="enabled-sources"/,
+      `<section class="content unavailable-page"><h1 id="page-title">${escape(heading)}</h1><p role="status">This service is not available in this build. This page cannot download videos, audio or stories for this service.</p><a class="download-link" href="/">Open supported downloader</a></section><p id="enabled-sources"`,
+    );
+  }
+  if (operation === "information" && kind === "service") {
+    const details = {
+      "/1/api.php": [
+        "Local API",
+        "POST /api/resolve accepts a JSON URL and operation (video, subtitles or transcript). Download the chosen format through the returned session-bound job. Links expire after five minutes. This API is for same-origin local use; no public API keys are issued.",
+      ],
+      "/1/webmaster.php": [
+        "For webmasters",
+        "This local build has no partnership or embed programme. Use the local downloader directly. No advertising or revenue sharing is configured.",
+      ],
+      "/1/advertising.php": [
+        "Advertising",
+        "This local build has no advertising service or campaign submission system.",
+      ],
+    };
+    const [label, text] = details[pathname] || [
+      heading,
+      "Read the guide to use the available downloader.",
+    ];
+    const start = html.indexOf('<main id="main">'),
+      end = html.indexOf("</main>", start);
+    html =
+      html.slice(0, start) +
+      `<main id="main"><article class="document-page content"><h1 id="page-title">${escape(label)}</h1><p>${escape(text)}</p><a href="/">Open downloader</a></article></main>` +
+      html.slice(end + 7);
+  }
+  if (kind === "how")
+    html = html.replace(
+      /<section class="hero"[\s\S]*?<\/section>(?=<div class="content how-directory")/,
+      '<section class="content document-page"><h1 id="page-title">How to download</h1><p>Choose a supported service, paste a public video URL, then select an available format. For captions, use the dedicated YouTube Subtitles or Transcript page.</p></section>',
+    );
+  if (/EULA/.test(pathname))
+    html = html.replaceAll("Terms of Service", "Local build use agreement");
+  if (mergeEnabled) {
+    html = html.replaceAll(
+      "with an available combined MP4 stream",
+      "with an available MP4 stream; higher qualities are combined with a separate audio track",
+    );
+    html = html.replaceAll(
+      "Other sources, format conversion and stream merging are not supported.",
+      "Other sources and general format conversion are not supported.",
+    );
+  }
+  html = html.replaceAll(
+    "The source host can observe requests from this server.",
+    "The source host can observe requests from this server. YouTube thumbnails are loaded from i.ytimg.com by your browser without a referrer.",
+  );
+  html = html.replace(
+    "/app.js?v=20261023-seo1",
+    "/app.js?v=20261027-download-recovery",
+  );
+  return applySeo(html, pathname, {
+    publicOrigin,
+    indexable,
+    youtubeEnabled,
+    instagramEnabled,
+    tiktokEnabled,
+    processingEnabled: mergeEnabled,
+  });
+}
+export function renderNotFound() {
+  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found</title><link rel="stylesheet" href="/style.css?v=20261023-seo1"><main class="content article"><h1>Page not found</h1><p>The requested page does not exist.</p><a href="/">Return to the downloader</a></main></html>';
+}

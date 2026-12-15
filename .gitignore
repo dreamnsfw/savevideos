@@ -1,0 +1,23 @@
+node_modules/
+.env
+.runtime/
+*.log
+
+# Local test media, crawled reference copies and browser captures.
+/audit/raw/
+/audit/downloads/
+/audit/conversion-fixtures/
+/audit/screenshots/
+/audit/comparisons/
+/audit/evidence.jsonl
+/audit/*probe*
+/audit/*user*
+/audit/*-user-*
+/audit/*console*.txt
+/audit/finalize-output.txt
+/audit/finalize-results.txt
+/audit/seo/*.png
+
+# Superseded reference brand assets.
+/public/assets/logo_small2.svg
+/public/assets/social-preview.png

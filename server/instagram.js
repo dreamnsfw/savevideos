@@ -1,0 +1,104 @@
+import { MediaError, validateMediaUrl } from "./security.js";
+import { runExtractor, extractorInstalled } from "./extractor.js";
+export const instagramEnabled =
+  extractorInstalled && process.env.INSTAGRAM_ENABLED !== "false";
+export function isInstagramInput(raw) {
+  try {
+    return ["www.instagram.com", "instagram.com"].includes(
+      new URL(raw).hostname,
+    );
+  } catch {
+    return false;
+  }
+}
+export function canonicalInstagramUrl(raw) {
+  let u;
+  try {
+    u = new URL(raw);
+  } catch {
+    throw new MediaError("Enter a valid Instagram video URL.");
+  }
+  const match = /^\/(reel|p|tv)\/([A-Za-z0-9_-]{5,30})\/?$/.exec(u.pathname);
+  if (
+    u.protocol !== "https:" ||
+    u.username ||
+    u.password ||
+    u.port ||
+    !["www.instagram.com", "instagram.com"].includes(u.hostname) ||
+    !match
+  )
+    throw new MediaError(
+      "Use a single public HTTPS Instagram reel or post URL.",
+    );
+  return `https://www.instagram.com/${match[1]}/${match[2]}/`;
+}
+export function selectInstagramFormats(info, maxBytes) {
+  if (
+    !info ||
+    info.is_live ||
+    info._type === "playlist" ||
+    !Array.isArray(info.formats)
+  )
+    throw new MediaError(
+      "Use a single public Instagram video, not a profile or collection.",
+    );
+  const seen = new Set();
+  return info.formats
+    .filter((f) => {
+      if (
+        f.protocol !== "https" ||
+        f.ext !== "mp4" ||
+        f.vcodec === "none" ||
+        f.acodec === "none" ||
+        f.has_drm ||
+        f.fragments ||
+        (f.filesize && f.filesize > maxBytes)
+      )
+        return false;
+      try {
+        validateMediaUrl(f.url, [], ["fbcdn.net", "cdninstagram.com"]);
+      } catch {
+        return false;
+      }
+      const height = Number.isFinite(f.height) ? f.height : null;
+      if (seen.has(height)) return false;
+      seen.add(height);
+      return true;
+    })
+    .slice(0, 3)
+    .map((f, i) => ({
+      id: `instagram-${i}`,
+      url: f.url,
+      label: `MP4${Number.isFinite(f.height) ? " · " + f.height + "p" : " · Original"}`,
+      extension: "mp4",
+      mime: "video/mp4",
+      size: Number.isSafeInteger(f.filesize) ? f.filesize : null,
+      networkPolicy: {
+        allowedHosts: [],
+        allowedSuffixes: ["fbcdn.net", "cdninstagram.com"],
+      },
+    }));
+}
+export async function extractInstagram(raw, { maxBytes, signal } = {}) {
+  if (!instagramEnabled)
+    throw new MediaError("Instagram extraction is not enabled.", 503);
+  const info = await runExtractor(canonicalInstagramUrl(raw), {
+    extractor: "Instagram",
+    source: "Instagram",
+    allowedHosts: ["www.instagram.com", "instagram.com", "i.instagram.com"],
+    allowedSuffixes: ["fbcdn.net", "cdninstagram.com"],
+    signal,
+  });
+  const formats = selectInstagramFormats(info, maxBytes);
+  if (!formats.length)
+    throw new MediaError(
+      "No public progressive MP4 file is available for this post. Separate streams, private content and collections are not supported.",
+      422,
+    );
+  return {
+    title: String(info.title || "Instagram video").slice(0, 180),
+    source: "Instagram",
+    duration: Number.isFinite(info.duration) ? info.duration : null,
+    formats,
+  };
+}

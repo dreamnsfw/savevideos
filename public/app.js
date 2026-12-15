@@ -1,0 +1,449 @@
+(() => {
+  "use strict";
+  const form = document.querySelector("#download-form");
+  const input = document.querySelector("#video-url");
+  const submit = document.querySelector("#submit-button");
+  const clear = document.querySelector("#clear-button");
+  const status = document.querySelector("#status");
+  const result = document.querySelector("#result");
+  const menu = document.querySelector("#menu-toggle");
+  const nav = document.querySelector("#nav-top");
+  let controller;
+  let downloadController;
+  let requestVersion = 0;
+  menu?.addEventListener("click", () => {
+    const expanded = menu.getAttribute("aria-expanded") !== "true";
+    menu.setAttribute("aria-expanded", String(expanded));
+    nav?.classList.toggle("is-open", expanded);
+  });
+  document.querySelector("#tutorial-button")?.addEventListener("click", () => {
+    const section = document.querySelector("#how-to");
+    if (!section) {
+      location.assign("/#how-to");
+      return;
+    }
+    section?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  });
+  if (!form || !input || !submit || !status || !result) return;
+  const defaultLabel = submit.textContent;
+  const operation = form.dataset.operation || "video";
+  const setStatus = (message, state = "") => {
+    status.replaceChildren();
+    status.textContent = message;
+    status.dataset.state = state;
+  };
+  const updateClear = () => {
+    if (clear) clear.hidden = !input.value;
+  };
+  input.addEventListener("input", () => {
+    updateClear();
+    input.removeAttribute("aria-invalid");
+  });
+  updateClear();
+  document.querySelector("#sample-link")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    input.value =
+      "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+    updateClear();
+    form.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      block: "center",
+    });
+    input.focus({ preventScroll: true });
+  });
+  clear?.addEventListener("click", () => {
+    requestVersion++;
+    controller?.abort();
+    downloadController?.abort();
+    input.value = "";
+    result.hidden = true;
+    result.replaceChildren();
+    setStatus("");
+    submit.disabled = false;
+    submit.textContent = defaultLabel;
+    form.removeAttribute("aria-busy");
+    updateClear();
+    input.focus();
+  });
+  const showResult = (data, sourceUrl) => {
+    if (
+      !data ||
+      typeof data.id !== "string" ||
+      !Array.isArray(data.formats) ||
+      !data.formats.length
+    )
+      throw new Error(
+        "No downloadable formats were returned. Try another supported link.",
+      );
+    const heading = document.createElement("h2");
+    heading.textContent = data.title || "Your media is ready";
+    heading.dir = "auto";
+    result.replaceChildren(heading);
+    if (
+      typeof data.thumbnail === "string" &&
+      /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/.test(
+        data.thumbnail,
+      )
+    ) {
+      const image = document.createElement("img");
+      image.className = "result-thumbnail";
+      image.alt = `Video thumbnail: ${data.title || "Video"}`;
+      image.src = data.thumbnail;
+      image.referrerPolicy = "no-referrer";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      result.prepend(image);
+    }
+    if (Number.isFinite(data.duration) && data.duration > 0) {
+      const duration = document.createElement("p");
+      const seconds = Math.round(data.duration);
+      duration.className = "result-duration";
+      duration.textContent = `Duration: ${seconds >= 3600 ? Math.floor(seconds / 3600) + ":" + String(Math.floor(seconds / 60) % 60).padStart(2, "0") : Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      result.append(duration);
+    }
+    if (data.source) {
+      const source = document.createElement("p");
+      source.textContent = `Source: ${data.source}`;
+      result.append(source);
+    }
+    const label = document.createElement("label");
+    label.textContent =
+      operation === "video" ? "Quality / format " : "Caption format ";
+    label.htmlFor = "format-select";
+    const select = document.createElement("select");
+    select.id = "format-select";
+    for (const format of data.formats) {
+      const option = document.createElement("option");
+      option.value = String(format.id);
+      const size =
+        Number.isFinite(format.size) && format.size > 0
+          ? ` · ${(format.size / 1048576).toFixed(1)} MB`
+          : "";
+      option.textContent = `${format.label || format.extension || format.mime || "Original file"}${size}`;
+      select.append(option);
+    }
+    const link = document.createElement("a");
+    link.className = "download-link";
+    link.textContent = "Download file";
+    const updateLink = () => {
+      link.href = `/api/download/${encodeURIComponent(data.id)}?format=${encodeURIComponent(select.value)}`;
+    };
+    select.addEventListener("change", updateLink);
+    updateLink();
+    result.append(label, select, link);
+    if (operation !== "video") {
+      const languageLabel = document.createElement("label");
+      languageLabel.textContent = "Caption language ";
+      languageLabel.htmlFor = "language-select";
+      const languages = document.createElement("select");
+      languages.id = "language-select";
+      for (const language of new Set(data.formats.map((f) => f.language))) {
+        const option = document.createElement("option");
+        option.value = language;
+        const code = language.split(" ")[0].replace(/-orig$/, "");
+        let name = code;
+        try {
+          name =
+            new Intl.DisplayNames(["en"], { type: "language" }).of(code) ||
+            code;
+        } catch {}
+        option.textContent = `${name} (${code})${language.includes("-orig") ? " · Original" : ""}${language.includes("auto-generated") ? " · Auto-generated" : ""}`;
+        languages.append(option);
+      }
+      const updateFormats = () => {
+        const previous = select.selectedOptions[0]?.textContent;
+        select.replaceChildren();
+        for (const format of data.formats.filter(
+          (f) => f.language === languages.value,
+        )) {
+          const option = document.createElement("option");
+          option.value = format.id;
+          option.textContent = format.label;
+          option.selected = option.textContent === previous;
+          select.append(option);
+        }
+        updateLink();
+      };
+      languages.addEventListener("change", updateFormats);
+      result.insertBefore(languageLabel, label);
+      result.insertBefore(languages, label);
+      updateFormats();
+      link.textContent =
+        operation === "transcript"
+          ? "Download transcript"
+          : "Download subtitles";
+    }
+    let expiryNote;
+    const transfer = async (save = true) => {
+      if (link.getAttribute("aria-disabled") === "true") return;
+      const version = requestVersion;
+      let chosen = select.value;
+      downloadController?.abort();
+      downloadController = new AbortController();
+      const transferSignal = AbortSignal.any([
+        downloadController.signal,
+        AbortSignal.timeout(430000),
+      ]);
+      link.setAttribute("aria-disabled", "true");
+      setStatus(
+        data.formats.find((f) => f.id === chosen)?.requiresProcessing
+          ? data.formats.find((f) => f.id === chosen)?.extension === "mp3"
+            ? "Preparing MP3 audio. This may take a few minutes…"
+            : "Preparing selected quality and combining video with audio. This may take a few minutes…"
+          : "Downloading your file…",
+        "loading",
+      );
+      try {
+        let blob;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const response = await fetch(link.href, { signal: transferSignal });
+            if (!response.ok) {
+              const body = await response.json().catch(() => null);
+              const failure = new Error(
+                body?.error?.message ||
+                  "Download failed. Submit the link again.",
+              );
+              failure.retryable = [404, 410, 502, 503, 504].includes(
+                response.status,
+              );
+              throw failure;
+            }
+            blob = await response.blob();
+            break;
+          } catch (failure) {
+            if (
+              attempt ||
+              operation !== "video" ||
+              transferSignal.aborted ||
+              !(failure instanceof TypeError || failure.retryable)
+            )
+              throw failure;
+            const selected = data.formats.find((f) => f.id === chosen);
+            setStatus(
+              "Connection interrupted or link expired. Refreshing the same video and selected quality…",
+              "loading",
+            );
+            const response = await fetch("/api/resolve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                url: sourceUrl,
+                operation,
+                page: location.pathname,
+              }),
+              signal: transferSignal,
+            });
+            const refreshed = await response.json();
+            if (!response.ok)
+              throw new Error(
+                refreshed?.error?.message ||
+                  "Unable to refresh this video. Submit the link again.",
+              );
+            if (version !== requestVersion) return;
+            const equivalent = refreshed.formats?.find(
+              (f) =>
+                f.extension === selected?.extension &&
+                f.height === selected?.height &&
+                f.label === selected?.label &&
+                f.language === selected?.language,
+            );
+            if (!equivalent || typeof refreshed.id !== "string")
+              throw new Error(
+                "The selected quality is no longer available. Submit the link again to review available formats.",
+              );
+            data = refreshed;
+            select.replaceChildren();
+            for (const format of data.formats) {
+              const option = document.createElement("option");
+              option.value = format.id;
+              option.textContent =
+                format.label +
+                (format.size > 0
+                  ? ` · ${(format.size / 1048576).toFixed(1)} MB`
+                  : "");
+              select.append(option);
+            }
+            select.value = chosen = equivalent.id;
+            updateLink();
+            if (expiryNote && data.expiresAt)
+              expiryNote.textContent = `This download link expires at ${new Date(data.expiresAt).toLocaleTimeString()}.`;
+            setStatus(
+              "Connection restored. Preparing the selected format again…",
+              "loading",
+            );
+          }
+        }
+        if (version !== requestVersion) return;
+        if (!blob.size)
+          throw new Error("The downloaded file is empty. Please retry.");
+        const extension =
+          data.formats.find((f) => f.id === chosen)?.extension || "mp4";
+        if (operation === "transcript") {
+          let preview = result.querySelector("textarea");
+          if (!preview) {
+            preview = document.createElement("textarea");
+            preview.readOnly = true;
+            preview.dir = "auto";
+            preview.setAttribute("aria-label", "Transcript text");
+            preview.rows = 12;
+            result.append(preview);
+            const copy = document.createElement("button");
+            copy.type = "button";
+            copy.textContent = "Copy transcript";
+            copy.addEventListener("click", async () => {
+              try {
+                await navigator.clipboard.writeText(preview.value);
+                setStatus("Transcript copied.", "success");
+              } catch {
+                preview.focus();
+                preview.select();
+                setStatus("Select and copy the transcript text.");
+              }
+            });
+            result.append(copy);
+          }
+          preview.value = await blob.text();
+          if (!save) {
+            setStatus("Transcript ready to read or copy.", "success");
+            return;
+          }
+        }
+        const objectURL = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = objectURL;
+        anchor.download = `${(data.title || "media").replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").slice(0, 100)}.${extension}`;
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(objectURL), 60000);
+        setStatus(
+          "File downloaded. You can choose another available format.",
+          "success",
+        );
+      } catch (error) {
+        if (version !== requestVersion) return;
+        setStatus(
+          error.name === "TimeoutError"
+            ? "The download timed out. Submit the link again."
+            : error instanceof TypeError
+              ? "The connection was interrupted. Retry to refresh the download link."
+              : error.message,
+          "error",
+        );
+        if (operation === "video") {
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "retry-button";
+          retry.textContent = "Retry download";
+          retry.addEventListener("click", () => transfer(save));
+          status.append(retry);
+        }
+      } finally {
+        link.removeAttribute("aria-disabled");
+      }
+    };
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      transfer();
+    });
+    if (operation === "transcript") {
+      const view = document.createElement("button");
+      view.type = "button";
+      view.textContent = "View transcript";
+      view.addEventListener("click", () => transfer(false));
+      result.append(view);
+    }
+    if (data.expiresAt) {
+      const expiry = new Date(data.expiresAt);
+      if (!Number.isNaN(expiry.valueOf())) {
+        const note = document.createElement("p");
+        expiryNote = note;
+        note.textContent = `This download link expires at ${expiry.toLocaleTimeString()}.`;
+        result.append(note);
+      }
+    }
+    result.hidden = false;
+    setStatus(
+      operation === "video"
+        ? "Ready. Choose a format and download your file."
+        : "Ready. Choose a language and caption format.",
+      "success",
+    );
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const url = input.value.trim();
+    if (!url) {
+      setStatus("Paste a video link to continue.", "error");
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      return;
+    }
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") throw new Error();
+    } catch {
+      setStatus("Enter a complete HTTPS link.", "error");
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      return;
+    }
+    const version = ++requestVersion;
+    controller?.abort();
+    downloadController?.abort();
+    controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 120000);
+    submit.disabled = true;
+    submit.textContent = "Processing…";
+    form.setAttribute("aria-busy", "true");
+    result.hidden = true;
+    result.replaceChildren();
+    setStatus("Checking your link and available formats…", "loading");
+    try {
+      const response = await fetch("/api/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, operation, page: location.pathname }),
+        signal: controller.signal,
+      });
+      const data = await response.json().catch(() => {
+        throw new Error(
+          "The server returned an unexpected response. Please retry.",
+        );
+      });
+      if (version !== requestVersion) return;
+      if (!response.ok)
+        throw new Error(
+          data.error?.message ||
+            "Unable to process this link. Please try again.",
+        );
+      showResult(data, url);
+    } catch (error) {
+      if (version !== requestVersion) return;
+      setStatus(
+        error.name === "AbortError"
+          ? "The request timed out. Please retry."
+          : error.message || "Connection failed. Please retry.",
+        "error",
+      );
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "retry-button";
+      retry.textContent = "Retry";
+      retry.addEventListener("click", () => form.requestSubmit());
+      status.append(retry);
+    } finally {
+      clearTimeout(timer);
+      if (version === requestVersion) {
+        submit.disabled = false;
+        submit.textContent = defaultLabel;
+        form.removeAttribute("aria-busy");
+      }
+    }
+  });
+})();
