@@ -172,8 +172,22 @@ export function structuredData(page, origin) {
   return { "@context": "https://schema.org", "@graph": graph };
 }
 export function applySeo(html, path, { publicOrigin, indexable, ...availability }) {
-  const page = getSeoPage(path);
+  let page = getSeoPage(path);
   if (!page) return html;
+  const directOnly =
+    (path === "/" || path === "/19wr/") &&
+    !availability.youtubeEnabled &&
+    !availability.instagramEnabled &&
+    !availability.tiktokEnabled &&
+    !availability.processingEnabled;
+  if (directOnly)
+    page = {
+      ...page,
+      heading: "Direct Media Downloader",
+      title: "Direct Media Downloader",
+      description:
+        "Download direct HTTPS media files from configured hosts. Social platform extraction and format conversion are not available in this deployment.",
+    };
   const e = escapeSeo,
     canonical = publicOrigin + page.canonical,
     title =
@@ -229,7 +243,9 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
         end = html.indexOf("</main>", contentStart);
       html =
         html.slice(0, contentStart) +
-        content(page) +
+        (directOnly
+          ? `<article class="seo-article"><p class="content-intro">Paste a direct HTTPS link to a media file hosted on one of the configured domains. SaveVideos checks the file before offering a download.</p><section><h2>Supported links</h2><p>This deployment accepts direct media file URLs only. Social platform downloads and file conversions are unavailable because their required processing components are not installed.</p></section><section><h2>How to download</h2><ol class="download-steps"><li>Copy the HTTPS address of a direct media file.</li><li>Paste the address and select Download.</li><li>Review the detected file and save it.</li></ol></section><p class="review-note"><a href="${links.privacy}">Privacy and temporary files</a></p></article>`
+          : content(page)) +
         "</div>" +
         html.slice(end);
     } else
