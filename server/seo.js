@@ -183,8 +183,8 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   if (directOnly)
     page = {
       ...page,
-      heading: "Direct Media Downloader",
-      title: "Direct Media Downloader",
+      heading: "SaveVideos Video Downloader",
+      title: "SaveVideos: Direct Media Downloader",
       description:
         "Download direct HTTPS media files from configured hosts. Social platform extraction and format conversion are not available in this deployment.",
     };
