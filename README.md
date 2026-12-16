@@ -38,7 +38,9 @@ npm start
 
 ## Vercel deployment
 
-`api/index.js` adapts the HTTP handler to Vercel Functions, while `public/` contains static assets. Route handling and the function duration are configured in `vercel.json`. The initial Vercel deployment is a preview: Python, Chrome, FFmpeg, and other local `.runtime` tools are not uploaded, so unsupported adapters stay unavailable. Enabling all providers on Vercel requires a compatible media-processing runtime and shared storage for job state and temporary files.
+`api/index.js` adapts the HTTP handler to Vercel Functions, while `public/` contains static assets. The current Vercel deployment supports direct media files only. The local `.runtime/` directory is intentionally ignored by Git and contains Windows-specific Python packages, FFmpeg and media caches; it is not part of the Linux Vercel deployment. As a result, YouTube, Instagram, TikTok and conversion adapters are enabled on a configured local Windows server but unavailable on Vercel.
+
+The deployment keeps every page link visible and marks unavailable tools clearly. Do not set `YTDLP_ENABLED`, `INSTAGRAM_ENABLED` or `TIKTOK_ENABLED` to `true` on Vercel alone: the corresponding runtimes must first be packaged for Linux, and job/session state plus temporary media must be handled across stateless function instances. Verify real resolve and download flows on the production runtime before enabling those pages.
 
 ## الاستخدام والحدود
 
