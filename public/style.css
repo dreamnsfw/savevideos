@@ -258,6 +258,18 @@ button:disabled {
   width: 32px;
   height: 32px;
 }
+.service-grid a > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.25;
+}
+.service-grid .service-availability {
+  margin: 2px 0 0;
+  line-height: 1.2;
+}
 .resources-title {
   text-align: center;
   color: #353535;
