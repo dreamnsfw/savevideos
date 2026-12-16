@@ -88,7 +88,7 @@ try {
       [
         "/",
         "/16Em/download-from-tiktok",
-        "/102-youtube-music-downloader-17xN.html",
+        "/youtube-music-downloader/",
         "/114-youtube-subtitles-download.html",
       ].includes(profile.path)
     ) {

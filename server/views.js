@@ -234,13 +234,13 @@ export function renderPage(
   };
   const nav = [
     ["YouTube", paths.youtube],
-    ["MP3", "/102-youtube-music-downloader-17xN.html"],
+    ["MP3", "/youtube-music-downloader/"],
     ["Instagram", paths.instagram],
     ["TikTok", paths.tiktok],
     ["Captions", "/114-youtube-subtitles-download.html"],
     ["How to", paths.how],
     ["Tools", "/#all-resources"],
-  ];
+  ].filter(([, path]) => routeAvailable(path));
   let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261216-cards1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="page-width-inner"><a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44" aria-hidden="true"></a><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false">☰</button><nav id="nav-top" aria-label="Main navigation">${nav.map(([t, h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header><div class="top-banner" aria-hidden="true"></div><main id="main"><section class="hero" aria-labelledby="page-title"><h1 id="page-title">${escape(heading)}</h1><div class="form-container"><form id="download-form" novalidate><div class="form-block"><label class="sr-only" for="video-url">Media URL</label><div class="input-wrap"><input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status"><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button></div><button id="submit-button" type="submit">Download</button></div><p class="terms">By using our service you accept our <a href="${paths.terms}">Terms of Service</a> and <a href="${paths.privacy}">Privacy Policy</a></p></form><div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">▶</span> How to download?</button><span>Read the guide</span></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><section id="result" aria-label="Media result" hidden></section></div><p class="support-note">Original media · Secure HTTPS downloads</p><p class="build-note">Independent local build · No ads or tracking</p></section><section class="services-section content" aria-label="Reference services"><div class="service-grid primary">${mainServices.map((item) => tile(item, routeAvailable)).join("")}</div><h2 id="all-resources" class="all-resources">All resources</h2><div class="service-grid secondary">${secondary.map((item) => tile(item, routeAvailable)).join("")}</div><p id="enabled-sources" class="availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>Social platform extraction and format conversion are not connected.</p></section><div class="content editorial">${pageContent(route, home)}</div></main><footer class="footer"><div class="content"><p class="footer-brand">SaveVideos <span>Independent video downloader</span></p><nav aria-label="Footer">${[
     ...routes.values(),
   ]
@@ -279,7 +279,7 @@ export function renderPage(
               paths.youtube,
               "/21-youtube-to-mp4-40LR.html",
               "/23-youtube-shorts-downloader-8iv.html",
-              "/102-youtube-music-downloader-17xN.html",
+              "/youtube-music-downloader/",
               "/113-youtube-transcript.html",
               "/114-youtube-subtitles-download.html",
             ]
@@ -472,19 +472,9 @@ export function renderPage(
       `<p>${escape(supportText)}</p>`,
     );
   if (serviceUnavailable) {
-    html = html.replaceAll(
-      "The form above accepts a direct HTTPS media file from an enabled source.",
-      "Use the home page for an enabled media source.",
-    );
-    html = html.replace(
-      /<section class="hero"[\s\S]*?<section class="services-section/,
-      '<section class="services-section',
-    );
-    // Service heroes end before the availability note; converter pages have no form.
-    html = html.replace(
-      /<section class="hero"[\s\S]*?<\/section><p id="enabled-sources"/,
-      `<section class="content unavailable-page"><h1 id="page-title">${escape(heading)}</h1><p role="status">This service is not available in this build. This page cannot download videos, audio or stories for this service.</p><a class="download-link" href="/">Open supported downloader</a></section><p id="enabled-sources"`,
-    );
+    const service = pageSource(pathname) || route.label;
+    const unavailableMain = `<main id="main"><nav class="breadcrumbs content" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>${escape(route.label)}</span></nav><section class="content unavailable-page"><h1 id="page-title">${escape(heading)} is not available here</h1><p role="status">${escape(service)} downloading is not enabled on this deployment because its media processor is not installed. This page cannot fetch or convert that source yet.</p><p>Direct HTTPS media files from configured hosts are available on the home page.</p><a class="download-link" href="/">Open direct media downloader</a></section></main>`;
+    html = html.replace(/<main id="main">[\s\S]*?<\/main>/, unavailableMain);
   }
   if (operation === "information" && kind === "service") {
     const details = {

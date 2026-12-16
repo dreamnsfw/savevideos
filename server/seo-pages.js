@@ -4,7 +4,7 @@ import { conversionProfiles } from "./conversion.js";
 const P = {
   home: "/",
   youtube: "/1-youtube-video-downloader-22wW/",
-  mp3: "/102-youtube-music-downloader-17xN.html",
+  mp3: "/youtube-music-downloader/",
   mp4: "/21-youtube-to-mp4-40LR.html",
   shorts: "/23-youtube-shorts-downloader-8iv.html",
   instagram: "/15xA/download-from-instagram",

@@ -5,6 +5,13 @@
       "maxDuration": 60
     }
   },
+  "redirects": [
+    {
+      "source": "/102-youtube-music-downloader-17xN.html",
+      "destination": "/youtube-music-downloader/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
@@ -115,7 +122,7 @@
       "destination": "/_pages/25.html"
     },
     {
-      "source": "/102-youtube-music-downloader-17xN.html",
+      "source": "/youtube-music-downloader/",
       "destination": "/_pages/26.html"
     },
     {

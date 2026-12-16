@@ -7,7 +7,7 @@ const browser = await chromium.launch({
 });
 const report = { timestamp: new Date().toISOString(), tests: [] };
 const dedicatedPage = process.env.TEST_MP3_PAGE === "true";
-report.page = dedicatedPage ? "/102-youtube-music-downloader-17xN.html" : "/";
+report.page = dedicatedPage ? "/youtube-music-downloader/" : "/";
 const check = (name, ok) =>
   report.tests.push({ name, status: ok ? "PASS" : "FAIL" });
 try {

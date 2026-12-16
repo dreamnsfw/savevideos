@@ -37,7 +37,7 @@ function availableForIndex(path, availability = {}) {
   if (operation === "convert" && availability.processingEnabled === false)
     return false;
   if (
-    /1-youtube-video-downloader|102-youtube-music-downloader|21-youtube-to-mp4|23-youtube-shorts|27-tiktok-mp3|15-how-to-download-youtube-video-on-iphone|16-youtube-downloader-app/.test(
+    /1-youtube-video-downloader|youtube-music-downloader|21-youtube-to-mp4|23-youtube-shorts|27-tiktok-mp3|15-how-to-download-youtube-video-on-iphone|16-youtube-downloader-app/.test(
       path,
     ) &&
     availability.processingEnabled === false
@@ -102,7 +102,7 @@ function content(page) {
       "",
     )}</ul></aside><p class="review-note">Guide reviewed <time datetime="${REVIEWED}">${REVIEWED}</time>. <a href="${links.how}#guide-5-how-this-application-is-checked">How this application is checked</a> · <a href="${links.privacy}">Privacy and temporary files</a></p></article>`;
 }
-export function structuredData(page, origin) {
+export function structuredData(page, origin, available = true) {
   const canonical = origin + page.canonical;
   const tool = [
     links.home,
@@ -156,7 +156,7 @@ export function structuredData(page, origin) {
         },
       ],
     });
-  if (tool)
+  if (tool && available)
     graph.push({
       "@type": "WebApplication",
       "@id": canonical + "#application",
@@ -180,6 +180,8 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
     !availability.instagramEnabled &&
     !availability.tiktokEnabled &&
     !availability.processingEnabled;
+  const unavailablePage =
+    !directOnly && !availableForIndex(path, availability);
   if (directOnly)
     page = {
       ...page,
@@ -187,6 +189,13 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
       title: "SaveVideos: Direct Media Downloader",
       description:
         "Download direct HTTPS media files from configured hosts. Social platform extraction and format conversion are not available in this deployment.",
+    };
+  else if (unavailablePage)
+    page = {
+      ...page,
+      heading: `${page.heading} is not available here`,
+      title: `${page.heading} unavailable | SaveVideos`,
+      description: `${page.heading} is not enabled on this deployment because its media processor is not installed. Direct HTTPS media downloads remain available from configured hosts.`,
     };
   const e = escapeSeo,
     canonical = publicOrigin + page.canonical,
@@ -219,7 +228,7 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
     )
     .replace(/<meta property="og:(?:title|description|url|type)"[^>]*>/g, "")
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
-  const social = `<meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(page.description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:site_name" content="SaveVideos"><meta property="og:locale" content="en_US"><meta property="og:image" content="${e(publicOrigin)}/assets/social-card.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SaveVideos: video, audio and caption tools"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(page.description)}"><meta name="twitter:image" content="${e(publicOrigin)}/assets/social-card.svg"><script type="application/ld+json">${JSON.stringify(structuredData(page, publicOrigin)).replace(/</g, "\\u003c")}</script>`;
+  const social = `<meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(page.description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:site_name" content="SaveVideos"><meta property="og:locale" content="en_US"><meta property="og:image" content="${e(publicOrigin)}/assets/social-card.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SaveVideos: video, audio and caption tools"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(page.description)}"><meta name="twitter:image" content="${e(publicOrigin)}/assets/social-card.svg"><script type="application/ld+json">${JSON.stringify(structuredData(page, publicOrigin, !unavailablePage)).replace(/</g, "\\u003c")}</script>`;
   html = html.replace("</head>", social + "</head>");
   const documentPaths = [
     links.faq,
@@ -251,6 +260,8 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
           : content(page)) +
         "</div>" +
         html.slice(end);
+    } else if (unavailablePage) {
+      // Do not append SEO copy describing a downloader that is disabled here.
     } else
       html = html.replace(
         "</main>",

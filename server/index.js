@@ -139,6 +139,13 @@ const requestHandler = async (req, res) => {
     )
       throw new MediaError("Unrecognized host.", 403);
     const u = new URL(req.url, publicOrigin);
+    if (u.pathname === "/102-youtube-music-downloader-17xN.html") {
+      res.writeHead(301, {
+        Location: new URL("/youtube-music-downloader/", publicOrigin).href,
+        "Cache-Control": "public,max-age=3600",
+      });
+      return res.end();
+    }
     if (u.pathname.startsWith("/api/"))
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
     if (
@@ -218,7 +225,7 @@ const requestHandler = async (req, res) => {
               maxBytes: resolveMaxBytes,
               signal: controller.signal,
               audioOnly:
-                input.page === "/102-youtube-music-downloader-17xN.html" ||
+                input.page === "/youtube-music-downloader/" ||
                 /27-tiktok-mp3/.test(input.page || ""),
             })
           : extractCaptions(input.url, {
