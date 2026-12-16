@@ -190,8 +190,11 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
     };
   const e = escapeSeo,
     canonical = publicOrigin + page.canonical,
-    title =
-      page.title.length <= 43 ? page.title + " | SaveVideos" : page.title;
+    title = page.title.includes("SaveVideos")
+      ? page.title
+      : page.title.length <= 43
+        ? page.title + " | SaveVideos"
+        : page.title;
   const canIndex =
     publicIndexingEnabled(publicOrigin, indexable) &&
     page.eligible &&
