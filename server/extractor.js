@@ -5,11 +5,15 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createEgressProxy } from "./egress-proxy.js";
 import { MediaError } from "./security.js";
+import { runtimePath } from "./runtime-paths.js";
 const exec = promisify(execFile);
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const extractorInstalled =
   process.env.YTDLP_ENABLED !== "false" &&
-  fs.existsSync(path.join(root, ".runtime/yt-dlp/yt_dlp/__init__.py"));
+  fs.existsSync(
+    process.env.YTDLP_PACKAGE_PATH ||
+      runtimePath("yt-dlp", "yt_dlp", "__init__.py"),
+  );
 export async function runExtractor(
   canonical,
   {

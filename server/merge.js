@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { downloadRanges } from "./range-download.js";
 import { MediaError } from "./security.js";
 import { ensureTemporarySpace, preparationBudget } from "./storage.js";
-const root = fileURLToPath(new URL("../.runtime/", import.meta.url));
-const bin = path.join(root, "ffmpeg/imageio_ffmpeg/binaries");
+import { runtimeDirectory, runtimePath } from "./runtime-paths.js";
+const root = runtimeDirectory;
+const bin = runtimePath("ffmpeg", "imageio_ffmpeg", "binaries");
 export const ffmpegPath =
   process.env.FFMPEG_PATH ||
   (existsSync(bin)

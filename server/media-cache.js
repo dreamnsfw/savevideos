@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { MediaError } from "./security.js";
 import { detectMediaType } from "./media.js";
-const directory = fileURLToPath(new URL("../.runtime/media/", import.meta.url));
+import { runtimePath } from "./runtime-paths.js";
+const directory = runtimePath("media");
 const maxCacheBytes = 256 * 1024 * 1024;
 let reserved = 0;
 async function inventory() {

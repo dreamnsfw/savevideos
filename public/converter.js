@@ -51,9 +51,24 @@
           AbortSignal.timeout(240000),
         ]),
       });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error?.message || "Conversion failed.");
+      }
+      if (!response.headers.get("content-type")?.includes("application/json")) {
+        const blob = await response.blob();
+        if (!blob.size) throw new Error("The converted file is empty.");
+        if (objectURL) URL.revokeObjectURL(objectURL);
+        objectURL = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        const extension = response.headers.get("x-output-extension") || "mp4";
+        anchor.href = objectURL;
+        anchor.download = `${input.name.replace(/\.[^.]+$/, "")}.${extension}`;
+        anchor.click();
+        message("Converted file downloaded.");
+        return;
+      }
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(data.error?.message || "Conversion failed.");
       const format = data.formats[0],
         link = document.createElement("a");
       link.className = "download-link";

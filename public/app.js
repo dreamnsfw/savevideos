@@ -131,7 +131,11 @@
     link.className = "download-link";
     link.textContent = "Download file";
     const updateLink = () => {
-      link.href = `/api/download/${encodeURIComponent(data.id)}?format=${encodeURIComponent(select.value)}`;
+      const selected = data.formats.find(
+        (format) => format.id === select.value,
+      );
+      const downloadId = selected?.downloadId || data.id;
+      link.href = `/api/download/${encodeURIComponent(downloadId)}?format=${encodeURIComponent(select.value)}`;
     };
     select.addEventListener("change", updateLink);
     updateLink();

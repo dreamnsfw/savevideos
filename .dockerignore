@@ -1,0 +1,10 @@
+.git
+.runtime
+node_modules
+audit
+public/_pages
+tests
+.env
+.env.*
+!.env.example
+*.log

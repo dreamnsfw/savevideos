@@ -1,14 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { ffmpegPath, mergeEnabled } from "./merge.js";
 import { MediaError } from "./security.js";
+import { runtimePath } from "./runtime-paths.js";
 const exec = promisify(execFile);
-const directory = fileURLToPath(
-  new URL("../.runtime/conversions/", import.meta.url),
-);
+const directory = runtimePath("conversions");
 const MAX = 100 * 1024 * 1024;
 const profiles = {
   mp4: {

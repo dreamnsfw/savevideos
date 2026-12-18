@@ -6,7 +6,9 @@ import { cacheMediaReader } from "./media-cache.js";
 import { convertUpload } from "./conversion.js";
 const executablePath =
   process.env.CHROME_PATH ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+  (process.env.RUNTIME_DIR
+    ? chromium.executablePath()
+    : "C:/Program Files/Google/Chrome/Application/chrome.exe");
 export const tiktokEnabled =
   process.env.TIKTOK_ENABLED !== "false" && fs.existsSync(executablePath);
 let active = 0;

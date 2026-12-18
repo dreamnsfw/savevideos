@@ -38,9 +38,11 @@ npm start
 
 ## Vercel deployment
 
-`api/index.js` adapts the HTTP handler to Vercel Functions, while `public/` contains static assets. The current Vercel deployment supports direct media files only. The local `.runtime/` directory is intentionally ignored by Git and contains Windows-specific Python packages, FFmpeg and media caches; it is not part of the Linux Vercel deployment. As a result, YouTube, Instagram, TikTok and conversion adapters are enabled on a configured local Windows server but unavailable on Vercel.
+`Dockerfile.vercel` packages a Linux HTTP container with Node.js, Python, the pinned yt-dlp dependencies, FFmpeg and Playwright Chromium. Vercel routes requests to the app server, which serves the pages and API. The Windows `.runtime/` directory stays excluded; container scratch files use `/tmp/savevideos`.
 
-The deployment keeps every page link visible and marks unavailable tools clearly. Do not set `YTDLP_ENABLED`, `INSTAGRAM_ENABLED` or `TIKTOK_ENABLED` to `true` on Vercel alone: the corresponding runtimes must first be packaged for Linux, and job/session state plus temporary media must be handled across stateless function instances. Verify real resolve and download flows on the production runtime before enabling those pages.
+Vercel containers are stateless between requests. The download API therefore uses encrypted, browser-session-bound tickets for source URLs and formats. TikTok is re-resolved when the user starts the download so its temporary file is created and streamed within that request. File conversion likewise returns the converted file in its upload request rather than relying on a later request finding a local file. YouTube processing is capped at 200 MiB in this deployment to leave temporary space for FFmpeg inputs and output; local limits remain independently configurable.
+
+Before using this deployment, verify that Vercel built the container and check `/api/health` for the expected adapters. Then test YouTube resolve, video download, MP3, captions, TikTok, and one conversion on the deployed URL. A successful local run alone does not confirm that the public deployment has switched to the container.
 
 ## الاستخدام والحدود
 

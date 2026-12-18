@@ -19,15 +19,15 @@ import { instagramEnabled } from "./instagram.js";
 import { tiktokEnabled } from "./tiktok.js";
 import { DEFAULT_ALLOWED_HOSTS, MediaError } from "./security.js";
 import { renderPage, renderNotFound, routes, escape } from "./views.js";
+import { createDownloadTicket, readDownloadTicket } from "./download-ticket.js";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const host = process.env.HOST || "127.0.0.1",
   port = Number(process.env.PORT || 3000);
 const deploymentOrigin = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
   : `http://127.0.0.1:${port}`;
-const publicOrigin = new URL(
-  process.env.PUBLIC_ORIGIN || deploymentOrigin,
-).origin;
+const publicOrigin = new URL(process.env.PUBLIC_ORIGIN || deploymentOrigin)
+  .origin;
 const allowedHosts = (
   process.env.MEDIA_ALLOWED_HOSTS || DEFAULT_ALLOWED_HOSTS.join(",")
 )
@@ -35,6 +35,8 @@ const allowedHosts = (
   .map((x) => x.trim().toLowerCase())
   .filter(Boolean);
 const maxBytes = Number(process.env.MAX_DOWNLOAD_BYTES || DEFAULT_MAX_BYTES);
+const statelessContainer =
+  process.env.VERCEL === "1" && Boolean(process.env.RUNTIME_DIR);
 const youtubeMaxBytes = Number(
   process.env.YOUTUBE_MAX_DOWNLOAD_BYTES ||
     process.env.MAX_DOWNLOAD_BYTES ||
@@ -139,6 +141,11 @@ const requestHandler = async (req, res) => {
     )
       throw new MediaError("Unrecognized host.", 403);
     const u = new URL(req.url, publicOrigin);
+    const rewrittenApiPath = u.searchParams.get("__path");
+    if (rewrittenApiPath && /^\/api\/[a-z0-9/_-]+$/i.test(rewrittenApiPath)) {
+      u.pathname = rewrittenApiPath;
+      u.searchParams.delete("__path");
+    }
     if (u.pathname === "/102-youtube-music-downloader-17xN.html") {
       res.writeHead(301, {
         Location: new URL("/youtube-music-downloader/", publicOrigin).href,
@@ -242,16 +249,17 @@ const requestHandler = async (req, res) => {
       }
       const id = randomBytes(32).toString("hex"),
         expires = Date.now() + ttl;
-      jobs.set(id, { owner, media, expires, maxBytes: resolveMaxBytes });
-      return sendJSON(res, 200, {
+      if (!statelessContainer)
+        jobs.set(id, { owner, media, expires, maxBytes: resolveMaxBytes });
+      const responseData = {
         id,
         title: media.title,
         source: media.source,
         ...(media.thumbnail ? { thumbnail: media.thumbnail } : {}),
         ...(media.duration !== undefined ? { duration: media.duration } : {}),
         expiresAt: new Date(expires).toISOString(),
-        formats: media.formats.map(
-          ({
+        formats: media.formats.map((format) => {
+          const {
             id,
             label,
             extension,
@@ -261,18 +269,34 @@ const requestHandler = async (req, res) => {
             language,
             merge,
             segmented,
-          }) => ({
+          } = format;
+          return {
             id,
             label,
             extension,
             mime,
             size,
+            ...(statelessContainer
+              ? {
+                  downloadId: createDownloadTicket({
+                    owner,
+                    expires,
+                    maxBytes: resolveMaxBytes,
+                    format,
+                    ...(format.localFile
+                      ? { inputUrl: input.url, page: input.page || "" }
+                      : {}),
+                  }),
+                }
+              : {}),
             ...(merge || segmented ? { requiresProcessing: true } : {}),
             ...(language ? { language } : {}),
             ...(height !== undefined ? { height } : {}),
-          }),
-        ),
-      });
+          };
+        }),
+      };
+      if (statelessContainer) await media.cleanup?.();
+      return sendJSON(res, 200, responseData);
     }
     if (u.pathname === "/api/convert" && req.method === "POST") {
       if (
@@ -314,6 +338,25 @@ const requestHandler = async (req, res) => {
         await media.cleanup();
         return;
       }
+      if (statelessContainer) {
+        const format = media.formats[0];
+        try {
+          const stat = await fs.stat(format.localFile);
+          res.writeHead(200, {
+            "Content-Type": format.mime,
+            "Content-Length": stat.size,
+            "Content-Disposition": `attachment; filename="converted.${format.extension}"`,
+            "X-Output-Extension": format.extension,
+            "Cache-Control": "no-store",
+          });
+          await pipeline(createReadStream(format.localFile), res, {
+            signal: controller.signal,
+          });
+        } finally {
+          await media.cleanup?.();
+        }
+        return;
+      }
       const id = randomBytes(32).toString("hex"),
         expires = Date.now() + ttl;
       jobs.set(id, { owner, media, expires });
@@ -332,90 +375,121 @@ const requestHandler = async (req, res) => {
       });
     }
     if (u.pathname.startsWith("/api/download/") && req.method === "GET") {
-      const id = u.pathname.slice("/api/download/".length),
-        job = jobs.get(id);
-      if (!job || job.owner !== session(req, res) || job.expires < Date.now())
+      const id = u.pathname.slice("/api/download/".length);
+      const owner = session(req, res);
+      let job = jobs.get(id);
+      let ticket;
+      if (!job && statelessContainer) {
+        ticket = readDownloadTicket(id, owner);
+        if (ticket)
+          job = {
+            owner: ticket.owner,
+            expires: ticket.expires,
+            maxBytes: ticket.maxBytes,
+            media: { formats: [ticket.format] },
+          };
+      }
+      if (!job || job.owner !== owner || job.expires < Date.now())
         throw new MediaError(
           "This download has expired or is unavailable. Submit the link again.",
           404,
         );
+      if (ticket?.inputUrl) {
+        job.media = await withSlot(() =>
+          resolveSource(ticket.inputUrl, {
+            ...options,
+            maxBytes: job.maxBytes,
+            audioOnly:
+              ticket.page === "/youtube-music-downloader/" ||
+              /27-tiktok-mp3/.test(ticket.page || ""),
+          }),
+        );
+        job.transientMedia = true;
+      }
       const format = job.media.formats.find(
         (f) =>
           f.id === (u.searchParams.get("format") || job.media.formats[0].id),
       );
-      if (!format) throw new MediaError("This format is not available.");
+      if (!format) {
+        if (job.transientMedia) await job.media.cleanup?.();
+        throw new MediaError("This format is not available.");
+      }
       const jobMaxBytes = job.maxBytes || maxBytes;
       const controller = new AbortController();
       res.once("close", () => {
         if (!res.writableEnded) controller.abort();
       });
-      await withSlot(async () => {
-        if (format.merge || format.segmented) {
-          const merged = await (
-            format.segmented ? prepareSegmented : prepareMerged
-          )(format, {
-            maxBytes: jobMaxBytes,
-            signal: controller.signal,
-          });
-          try {
-            res.writeHead(200, {
-              "Content-Type": format.mime,
-              "Content-Length": merged.size,
-              "Content-Disposition": `attachment; filename="media.${format.extension}"`,
-              "Cache-Control": "no-store",
-            });
-            await pipeline(createReadStream(merged.file), res, {
+      try {
+        await withSlot(async () => {
+          if (format.merge || format.segmented) {
+            const merged = await (
+              format.segmented ? prepareSegmented : prepareMerged
+            )(format, {
+              maxBytes: jobMaxBytes,
               signal: controller.signal,
             });
-          } finally {
-            await merged.cleanup();
+            try {
+              res.writeHead(200, {
+                "Content-Type": format.mime,
+                "Content-Length": merged.size,
+                "Content-Disposition": `attachment; filename="media.${format.extension}"`,
+                "Cache-Control": "no-store",
+              });
+              await pipeline(createReadStream(merged.file), res, {
+                signal: controller.signal,
+              });
+            } finally {
+              await merged.cleanup();
+            }
+            return;
           }
-          return;
-        }
-        if (format.caption) {
-          const bytes = await downloadCaptions(format, controller.signal);
-          res.writeHead(200, {
-            "Content-Type": `${format.mime}; charset=utf-8`,
-            "Content-Length": bytes.length,
-            "Content-Disposition": `attachment; filename="captions.${format.extension}"`,
-            "Cache-Control": "no-store",
+          if (format.caption) {
+            const bytes = await downloadCaptions(format, controller.signal);
+            res.writeHead(200, {
+              "Content-Type": `${format.mime}; charset=utf-8`,
+              "Content-Length": bytes.length,
+              "Content-Disposition": `attachment; filename="captions.${format.extension}"`,
+              "Cache-Control": "no-store",
+            });
+            res.end(bytes);
+            return;
+          }
+          if (format.localFile) {
+            const stat = await fs.stat(format.localFile);
+            if (stat.size !== format.size)
+              throw new MediaError(
+                "This cached download is unavailable. Submit the link again.",
+                410,
+              );
+            res.writeHead(200, {
+              "Content-Type": format.mime,
+              "Content-Disposition": `attachment; filename="media.${format.extension}"`,
+              "Content-Length": stat.size,
+              "Cache-Control": "no-store",
+            });
+            await pipeline(createReadStream(format.localFile), res);
+            return;
+          }
+          const { stream, metadata } = await openMedia(format.url, {
+            ...options,
+            maxBytes: jobMaxBytes,
+            ...format.networkPolicy,
+            timeoutMs: downloadTimeoutMs,
+            signal: controller.signal,
           });
-          res.end(bytes);
-          return;
-        }
-        if (format.localFile) {
-          const stat = await fs.stat(format.localFile);
-          if (stat.size !== format.size)
-            throw new MediaError(
-              "This cached download is unavailable. Submit the link again.",
-              410,
-            );
           res.writeHead(200, {
-            "Content-Type": format.mime,
-            "Content-Disposition": `attachment; filename="media.${format.extension}"`,
-            "Content-Length": stat.size,
+            "Content-Type": metadata.mime,
+            "Content-Disposition": `attachment; filename="${metadata.filename}"`,
             "Cache-Control": "no-store",
+            ...(metadata.size !== null
+              ? { "Content-Length": metadata.size }
+              : {}),
           });
-          await pipeline(createReadStream(format.localFile), res);
-          return;
-        }
-        const { stream, metadata } = await openMedia(format.url, {
-          ...options,
-          maxBytes: jobMaxBytes,
-          ...format.networkPolicy,
-          timeoutMs: downloadTimeoutMs,
-          signal: controller.signal,
+          await pipeline(stream, res);
         });
-        res.writeHead(200, {
-          "Content-Type": metadata.mime,
-          "Content-Disposition": `attachment; filename="${metadata.filename}"`,
-          "Cache-Control": "no-store",
-          ...(metadata.size !== null
-            ? { "Content-Length": metadata.size }
-            : {}),
-        });
-        await pipeline(stream, res);
-      });
+      } finally {
+        if (job.transientMedia) await job.media.cleanup?.();
+      }
       return;
     }
     if (u.pathname.startsWith("/api/"))
@@ -452,9 +526,7 @@ const requestHandler = async (req, res) => {
         "Content-Type": "application/xml; charset=utf-8",
         "Cache-Control": "public,max-age=300",
       });
-      return res.end(
-        xml,
-      );
+      return res.end(xml);
     }
     if (
       u.pathname.startsWith("/assets/") ||
@@ -548,7 +620,9 @@ const server = http.createServer(requestHandler);
 server.requestTimeout = 240000;
 server.headersTimeout = 10000;
 server.keepAliveTimeout = 5000;
-if (!process.env.VERCEL)
+// Vercel's OCI container functions need an HTTP listener. The regular Vercel
+// Node function imports this handler directly and must not open a port.
+if (!process.env.VERCEL || process.env.RUNTIME_DIR)
   server.listen(port, host, () =>
     console.log(
       `SaveVideos.us running at ${publicOrigin} (bind ${host}:${port})`,

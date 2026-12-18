@@ -7,12 +7,13 @@ import { createEgressProxy } from "./egress-proxy.js";
 import { ffmpegPath, mergeEnabled } from "./merge.js";
 import { MediaError } from "./security.js";
 import { ensureTemporarySpace } from "./storage.js";
+import { runtimeDirectory, runtimePath } from "./runtime-paths.js";
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
 let busy = false;
 const activeFolders = new Set();
 async function pruneSegments() {
-  const runtime = path.join(root, ".runtime");
+  const runtime = runtimeDirectory;
   for (const entry of await fs
     .readdir(runtime, { withFileTypes: true })
     .catch(() => [])) {
@@ -73,7 +74,8 @@ export async function prepareSegmented(
     signal?.removeEventListener("abort", abort);
   };
   try {
-    folder = await fs.mkdtemp(path.join(root, ".runtime/segments-"));
+    await fs.mkdir(runtimeDirectory, { recursive: true });
+    folder = await fs.mkdtemp(runtimePath("segments-"));
     activeFolders.add(folder);
     await ensureTemporarySpace(
       folder,
