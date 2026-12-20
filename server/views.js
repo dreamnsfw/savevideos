@@ -549,7 +549,7 @@ export function renderPage(
   );
   html = html.replace(
     "/app.js?v=20261023-seo1",
-    "/app.js?v=facebook-player-2",
+    "/app.js?v=source-verification",
   );
   html=html.replace("style.css?v=20261216-cards1","style.css?v=facebook-player-2");
   if (processingEnabled && pathname === "/youtube-music-downloader/") {

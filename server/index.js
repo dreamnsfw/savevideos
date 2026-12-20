@@ -158,10 +158,14 @@ const requestHandler = async (req, res) => {
     if (
       req.headers.origin &&
       req.headers.origin !== publicOrigin &&
-      !(deploymentHosts.includes(req.headers.host) &&
-        req.headers.origin === `https://${req.headers.host}`) &&
-      !([`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host) &&
-        req.headers.origin === `http://${req.headers.host}`)
+      !(
+        deploymentHosts.includes(req.headers.host) &&
+        req.headers.origin === `https://${req.headers.host}`
+      ) &&
+      !(
+        [`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host) &&
+        req.headers.origin === `http://${req.headers.host}`
+      )
     )
       throw new MediaError("Cross-origin requests are not allowed.", 403);
     if (u.pathname === "/api/health" && req.method === "GET")
@@ -210,9 +214,14 @@ const requestHandler = async (req, res) => {
           422,
         );
       const expectedSource = input.page && pageSource(input.page);
-      if (input.page?.includes("instagram-stories") &&
-          !/^https:\/\/(www\.)?instagram\.com\/stories\//i.test(input.url))
-        throw new MediaError("Paste a link to one active public Instagram Story video.", 422);
+      if (
+        input.page?.includes("instagram-stories") &&
+        !/^https:\/\/(www\.)?instagram\.com\/stories\//i.test(input.url)
+      )
+        throw new MediaError(
+          "Paste a link to one active public Instagram Story video.",
+          422,
+        );
       if (
         operation === "video" &&
         expectedSource &&
@@ -286,10 +295,16 @@ const requestHandler = async (req, res) => {
                     expires,
                     maxBytes: resolveMaxBytes,
                     // Resolve temporary YouTube URLs on the worker serving the file.
-                    format: operation === "video" && media.source === "YouTube"
-                      ? { id: format.id, height: format.height, extension: format.extension }
-                      : format,
-                    ...(format.localFile || (operation === "video" && media.source === "YouTube")
+                    format:
+                      operation === "video" && media.source === "YouTube"
+                        ? {
+                            id: format.id,
+                            height: format.height,
+                            extension: format.extension,
+                          }
+                        : format,
+                    ...(format.localFile ||
+                    (operation === "video" && media.source === "YouTube")
                       ? { inputUrl: input.url, page: input.page || "" }
                       : {}),
                   }),
@@ -414,9 +429,13 @@ const requestHandler = async (req, res) => {
         if (job.media.source === "YouTube") {
           const selected = ticket.format;
           job.media.formats = job.media.formats
-            .filter(f => f.height === selected.height && f.extension === selected.extension)
+            .filter(
+              (f) =>
+                f.height === selected.height &&
+                f.extension === selected.extension,
+            )
             .slice(0, 1)
-            .map(f => ({ ...f, id: selected.id }));
+            .map((f) => ({ ...f, id: selected.id }));
         }
       }
       const format = job.media.formats.find(
@@ -613,15 +632,15 @@ const requestHandler = async (req, res) => {
     sendJSON(res, status, {
       error: {
         code:
-          status === 503 && e.message.includes("verification challenge")
-            ? "SOURCE_VERIFICATION"
+          e instanceof MediaError && e.code === "SOURCE_VERIFICATION"
+            ? e.code
             : status === 500
-            ? "INTERNAL_ERROR"
-            : status === 504
-              ? "TIMEOUT"
-              : status === 429
-                ? "RATE_LIMITED"
-                : "DOWNLOAD_ERROR",
+              ? "INTERNAL_ERROR"
+              : status === 504
+                ? "TIMEOUT"
+                : status === 429
+                  ? "RATE_LIMITED"
+                  : "DOWNLOAD_ERROR",
         message:
           status === 500
             ? "An unexpected error occurred. Please try again."

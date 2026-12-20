@@ -5,7 +5,11 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createEgressProxy } from "./egress-proxy.js";
 import { ffmpegPath, mergeEnabled } from "./merge.js";
-import { MediaError } from "./security.js";
+import {
+  MediaError,
+  requiresSourceVerification,
+  sourceVerificationError,
+} from "./security.js";
 import { ensureTemporarySpace } from "./storage.js";
 import { runtimeDirectory, runtimePath } from "./runtime-paths.js";
 const exec = promisify(execFile);
@@ -226,6 +230,8 @@ export async function prepareSegmented(
     );
     await cleanup();
     if (e instanceof MediaError) throw e;
+    if (requiresSourceVerification(String(e.stderr || "")))
+      throw sourceVerificationError("The video platform");
     if (
       e.code === "ENOSPC" ||
       /No space left on device|not enough space on the disk/i.test(

@@ -48,6 +48,18 @@
     status.textContent = message;
     status.dataset.state = state;
   };
+  function showVerification(message, sourceUrl) {
+    setStatus(message, "error");
+    const upload = document.querySelector("#mp3-upload");
+    if (upload) upload.open = true;
+    const original = document.createElement("a");
+    original.className = "retry-button";
+    original.href = sourceUrl;
+    original.target = "_blank";
+    original.rel = "noopener noreferrer";
+    original.textContent = "Open original video";
+    status.append(" ", original);
+  }
   const updateClear = () => {
     if (clear) clear.hidden = !input.value;
   };
@@ -236,6 +248,11 @@
             const response = await fetch(link.href, { signal: transferSignal });
             if (!response.ok) {
               const body = await response.json().catch(() => null);
+              if (body?.error?.code === "SOURCE_VERIFICATION") {
+                if (version === requestVersion)
+                  showVerification(body.error.message, sourceUrl);
+                return;
+              }
               const failure = new Error(
                 body?.error?.message ||
                   "Download failed. Submit the link again.",
@@ -271,6 +288,11 @@
               signal: transferSignal,
             });
             const refreshed = await response.json();
+            if (refreshed?.error?.code === "SOURCE_VERIFICATION") {
+              if (version === requestVersion)
+                showVerification(refreshed.error.message, sourceUrl);
+              return;
+            }
             if (!response.ok)
               throw new Error(
                 refreshed?.error?.message ||
@@ -438,7 +460,6 @@
     event.preventDefault();
     clearPreview();
     if (submit.disabled) return;
-    const upload = document.querySelector("#mp3-upload");
     const url = input.value.trim();
     if (!url) {
       setStatus("Paste a video link to continue.", "error");
@@ -479,16 +500,8 @@
         );
       });
       if (version !== requestVersion) return;
-      if (
-        !response.ok &&
-        upload &&
-        data.error?.code === "SOURCE_VERIFICATION"
-      ) {
-        upload.open = true;
-        setStatus(
-          "YouTube requires verification and cannot provide this video right now. If you have the MP4, convert it below.",
-          "error",
-        );
+      if (!response.ok && data.error?.code === "SOURCE_VERIFICATION") {
+        showVerification(data.error.message, url);
         return;
       }
       if (!response.ok)

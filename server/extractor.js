@@ -4,7 +4,11 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createEgressProxy } from "./egress-proxy.js";
-import { MediaError } from "./security.js";
+import {
+  MediaError,
+  requiresSourceVerification,
+  sourceVerificationError,
+} from "./security.js";
 import { runtimePath } from "./runtime-paths.js";
 const exec = promisify(execFile);
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -108,13 +112,15 @@ export async function runExtractor(
         .split(/\r?\n/)
         .filter((line) => line.startsWith("ERROR:"))
         .join("\n") || rawDiagnostic;
-    if (/captcha|confirm you.re not a bot/i.test(diagnostic))
+    if (requiresSourceVerification(diagnostic))
+      throw sourceVerificationError(source);
+    if (
+      /format.*not available|no video formats|DRM protected/i.test(diagnostic)
+    )
       throw new MediaError(
-        `The ${source} service requested a verification challenge. It is not bypassed.`,
-        503,
+        `No accessible download format was found for this ${source} video. Check the owner's download settings.`,
+        422,
       );
-    if (/format.*not available|no video formats|DRM protected/i.test(diagnostic))
-      throw new MediaError(`No accessible download format was found for this ${source} video. Check the owner's download settings.`,422);
     if (
       /private video|video unavailable|video is private|not available|has been removed|has been deleted/i.test(
         diagnostic,
@@ -124,7 +130,11 @@ export async function runExtractor(
         `This ${source} video is not publicly available.`,
         404,
       );
-    if (/sign.?in|log.?in|login required|account authentication|age.restricted/i.test(diagnostic))
+    if (
+      /sign.?in|log.?in|login required|account authentication|age.restricted/i.test(
+        diagnostic,
+      )
+    )
       throw new MediaError(
         `This ${source} video requires sign-in or age verification. Only public content is supported.`,
         422,

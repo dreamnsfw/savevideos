@@ -6,11 +6,24 @@ export const DEFAULT_ALLOWED_HOSTS = [
   "media.w3.org",
 ];
 export class MediaError extends Error {
-  constructor(message, status = 400) {
+  constructor(message, status = 400, code) {
     super(message);
     this.name = "MediaError";
     this.status = status;
+    if (code) this.code = code;
   }
+}
+export function sourceVerificationError(source) {
+  return new MediaError(
+    `${source} requires verification for requests from this server. Open the video on the original site.`,
+    503,
+    "SOURCE_VERIFICATION",
+  );
+}
+export function requiresSourceVerification(diagnostic) {
+  return /captcha|confirm you.re not a bot|verification challenge/i.test(
+    diagnostic,
+  );
 }
 export function isPublicAddress(address) {
   try {
