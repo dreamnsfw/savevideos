@@ -765,6 +765,86 @@ for (const [path, title, topic, a, b, c] of unavailable)
     [P.home, P.how, P.faq],
     false,
   );
+add(
+  "/26-instagram-viewer-7ZD.html",
+  "Instagram Video Viewer",
+  "Instagram Video Viewer",
+  "Paste a public Instagram Reel or video post link. Wait for the player and press play. Profile browsing and private posts are unavailable.",
+  "Paste a public Instagram Reel or video post link. Wait for the player and press play. Profile browsing and private posts are unavailable.",
+  [
+    s(
+      "Before you start",
+      "Use only videos you have permission to save. If the post requires a login, use the original app.",
+    ),
+    s(
+      "If a link expires",
+      "Copy the original post URL again. If the video has been removed, ask its owner for a copy.",
+    ),
+  ],
+  [],
+  [P.home, P.how],
+  false,
+);
+add(
+  "/20-download-instagram-stories-3cK.html",
+  "Instagram Story Video Downloader",
+  "Instagram Story Video Downloader",
+  "Paste one active public video Story URL with its numeric ID. Expired Stories, photos and Stories requiring login cannot be retrieved.",
+  "Paste one active public video Story URL with its numeric ID. Expired Stories, photos and Stories requiring login cannot be retrieved.",
+  [
+    s(
+      "Before you start",
+      "Use only videos you have permission to save. If the post requires a login, use the original app.",
+    ),
+    s(
+      "If a link expires",
+      "Copy the original post URL again. If the video has been removed, ask its owner for a copy.",
+    ),
+  ],
+  [],
+  [P.home, P.how],
+  false,
+);
+add(
+  "/22-threads-downloader-7rb.html",
+  "Threads Video Downloader",
+  "Threads Video Downloader",
+  "Paste a public threads.com or threads.net post link. Only posts publishing a direct video file in their public preview can be downloaded.",
+  "Paste a public threads.com or threads.net post link. Only posts publishing a direct video file in their public preview can be downloaded.",
+  [
+    s(
+      "Before you start",
+      "Use only videos you have permission to save. If the post requires a login, use the original app.",
+    ),
+    s(
+      "If a link expires",
+      "Copy the original post URL again. If the video has been removed, ask its owner for a copy.",
+    ),
+  ],
+  [],
+  [P.home, P.how],
+  false,
+);
+add(
+  "/13TA/reddit-video-downloader",
+  "Reddit Video Downloader",
+  "Reddit Video Downloader",
+  "Use a single public Reddit video post or a direct v.redd.it MP4 link. A direct video track may be silent. Posts that require sign-in cannot be processed.",
+  "Use a single public Reddit video post or a direct v.redd.it MP4 link. A direct video track may be silent. Posts that require sign-in cannot be processed.",
+  [
+    s(
+      "Before you start",
+      "Use only videos you have permission to save. If the post requires a login, use the original app.",
+    ),
+    s(
+      "If a link expires",
+      "Copy the original post URL again. If the video has been removed, ask its owner for a copy.",
+    ),
+  ],
+  [],
+  [P.home, P.how],
+  false,
+);
 const conversions = [
   [
     "/107-convert-to-mp4.html",

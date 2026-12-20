@@ -29,8 +29,20 @@
     });
   });
   if (!form || !input || !submit || !status || !result) return;
-  const defaultLabel = submit.textContent;
+
   const operation = form.dataset.operation || "video";
+  const viewer = location.pathname.includes("instagram-viewer");
+  let previewURL;
+  function clearPreview() {
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = null;
+    result.querySelector("video")?.remove();
+  }
+  if (viewer) {
+    submit.textContent = "View video";
+    input.placeholder = "Paste a public Instagram Reel or video post link";
+  }
+  const defaultLabel = submit.textContent;
   const setStatus = (message, state = "") => {
     status.replaceChildren();
     status.textContent = message;
@@ -58,6 +70,7 @@
     input.focus({ preventScroll: true });
   });
   clear?.addEventListener("click", () => {
+    clearPreview();
     requestVersion++;
     controller?.abort();
     downloadController?.abort();
@@ -319,6 +332,26 @@
           }
         }
         const objectURL = URL.createObjectURL(blob);
+        if (viewer && !save) {
+          clearPreview();
+          previewURL = objectURL;
+          const player = document.createElement("video");
+          player.controls = true;
+          player.playsInline = true;
+          player.className = "result-thumbnail";
+          player.setAttribute("aria-label", "Instagram video");
+          player.addEventListener("error", () => {
+            if (player.isConnected)
+              setStatus(
+                "This browser cannot play the video. Try downloading the file.",
+                "error",
+              );
+          });
+          player.src = objectURL;
+          result.prepend(player);
+          setStatus("Press play to watch the video.", "success");
+          return;
+        }
         const anchor = document.createElement("a");
         anchor.href = objectURL;
         anchor.download = `${(data.title || "media").replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").slice(0, 100)}.${extension}`;
@@ -350,6 +383,7 @@
         link.removeAttribute("aria-disabled");
       }
     };
+    if (viewer) select.addEventListener("change", () => transfer(false));
     link.addEventListener("click", (event) => {
       event.preventDefault();
       transfer();
@@ -371,6 +405,7 @@
       }
     }
     result.hidden = false;
+    if (viewer) return transfer(false);
     setStatus(
       operation === "video"
         ? "Ready. Choose a format and download your file."
@@ -380,6 +415,7 @@
   };
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    clearPreview();
     if (submit.disabled) return;
     const url = input.value.trim();
     if (!url) {

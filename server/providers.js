@@ -1,8 +1,17 @@
 import { runExtractor } from "./extractor.js";
+import { publicPost } from "./public-post.js";
 import { MediaError, validateMediaUrl } from "./security.js";
 export const providers = {
+  threads: {
+    name: "Threads",
+    hosts: ["threads.net", "www.threads.net", "threads.com", "www.threads.com"],
+    pattern: /^\/@[\w.]{1,30}\/post\/[\w-]{5,40}\/?$/,
+    mediaHosts: ["cdninstagram.com", "fbcdn.net"],
+    suffixes: ["cdninstagram.com", "fbcdn.net"],
+  },
   facebook: {
     name: "Facebook",
+    mediaHosts: ["fbcdn.net"],
     hosts: [
       "www.facebook.com",
       "facebook.com",
@@ -13,7 +22,7 @@ export const providers = {
     suffixes: ["facebook.com", "fbcdn.net"],
     extractor: "facebook.*",
     pattern:
-      /^\/(?:watch\/?|video\.php|reel\/\d+\/?|[^/]+\/videos\/(?:[^/]+\/)?\d+\/?)$/,
+      /^\/(?:watch\/?|video\.php|reel\/\d+\/?|share\/[rv]\/[\w-]+\/?|[^/]+\/videos\/(?:[^/]+\/)?\d+\/?)$/,
   },
   vimeo: {
     name: "Vimeo",
@@ -36,7 +45,7 @@ export const providers = {
   },
   reddit: {
     name: "Reddit",
-    hosts: ["www.reddit.com", "reddit.com", "old.reddit.com"],
+    hosts: ["www.reddit.com", "reddit.com", "old.reddit.com", "v.redd.it"],
     suffixes: ["reddit.com", "redditmedia.com", "redd.it"],
     extractor: "Reddit",
     pattern:
@@ -97,7 +106,11 @@ export function canonicalProviderUrl(raw, key = identifyProvider(raw)) {
     u.password ||
     u.port ||
     !p.hosts.includes(u.hostname) ||
-    !p.pattern.test(u.pathname)
+    !(u.hostname === "v.redd.it"
+      ? /^\/[a-z0-9]{5,32}\/(?:DASH_\d+|[\w-]+)\.mp4$/i.test(u.pathname)
+      : u.hostname === "fb.watch"
+        ? /^\/[\w-]+\/?$/.test(u.pathname)
+        : p.pattern.test(u.pathname))
   )
     throw new MediaError(
       `Use a single public HTTPS ${p.name} video URL, not a profile or collection.`,
@@ -108,6 +121,10 @@ export function canonicalProviderUrl(raw, key = identifyProvider(raw)) {
     !/^\d+$/.test(u.searchParams.get("v") || "")
   )
     throw new MediaError("The Facebook watch link must identify one video.");
+  if (u.hostname === "v.redd.it") {
+    u.hash = "";
+    return u.href;
+  }
   if (key === "dailymotion" && u.hostname === "dai.ly")
     return `https://www.dailymotion.com/video/${u.pathname.slice(1).replace(/\/$/, "")}`;
   if (key === "vimeo" && /^\/\d+\/?$/.test(u.pathname))
@@ -182,19 +199,35 @@ export async function extractProvider(
   const key = identifyProvider(raw),
     p = providers[key],
     canonical = canonicalProviderUrl(raw, key);
-  const info = await runExtractor(canonical, {
-    extractor: p.extractor,
-    source: p.name,
-    allowedHosts: p.hosts,
-    allowedSuffixes: p.suffixes,
-    signal,
-    onDiagnostic,
-  });
+  let info;
+  if (key === "threads") info = await publicPost(canonical, p, signal);
+  else if (canonical.startsWith("https://v.redd.it/"))
+    info = { formats: [{ url: canonical, protocol: "https", ext: "mp4" }] };
+  else
+    info = await runExtractor(canonical, {
+      extractor: p.extractor,
+      source: p.name,
+      allowedHosts: p.hosts,
+      allowedSuffixes: p.suffixes,
+      signal,
+      onDiagnostic,
+    }).catch(async (error) => {
+      if (key !== "facebook" || error.status !== 502 || signal?.aborted)
+        throw error;
+      return publicPost(canonical, p, signal).catch(() => {
+        throw error;
+      });
+    });
   const formats = selectProviderFormats(info, p, maxBytes);
+  if (canonical.startsWith("https://v.redd.it/") && formats.length)
+    formats[0].label = "Original MP4 · may have no audio";
   if (!formats.length && !info.is_live && info._type !== "playlist") {
     const hls = (info.formats || []).filter((f) => {
       if (
-        f.protocol !== "m3u8_native" ||
+        !(
+          f.protocol === "m3u8_native" ||
+          (key === "reddit" && f.protocol === "https")
+        ) ||
         f.ext !== "mp4" ||
         f.has_drm ||
         typeof f.format_id !== "string" ||

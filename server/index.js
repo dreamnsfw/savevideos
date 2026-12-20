@@ -210,6 +210,9 @@ const requestHandler = async (req, res) => {
           422,
         );
       const expectedSource = input.page && pageSource(input.page);
+      if (input.page?.includes("instagram-stories") &&
+          !/^https:\/\/(www\.)?instagram\.com\/stories\//i.test(input.url))
+        throw new MediaError("Paste a link to one active public Instagram Story video.", 422);
       if (
         operation === "video" &&
         expectedSource &&

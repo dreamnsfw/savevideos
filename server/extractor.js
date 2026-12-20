@@ -49,6 +49,7 @@ export async function runExtractor(
       "--no-plugin-dirs",
       "--no-cache-dir",
       "--no-playlist",
+      ...(source === "Vimeo" ? ["--check-formats"] : []),
       "--use-extractors",
       extractor,
       "--skip-download",
@@ -121,7 +122,7 @@ export async function runExtractor(
         `This ${source} video is not publicly available.`,
         404,
       );
-    if (/sign.?in|log.?in|login required|age.restricted/i.test(diagnostic))
+    if (/sign.?in|log.?in|login required|account authentication|age.restricted/i.test(diagnostic))
       throw new MediaError(
         `This ${source} video requires sign-in or age verification. Only public content is supported.`,
         422,

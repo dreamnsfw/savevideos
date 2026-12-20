@@ -48,6 +48,8 @@ const secondary = [
   ["reddit.com", "reddit", "/13TA/reddit-video-downloader"],
   ["pinterest.com", "pinterest", "/download-from-pinterest"],
   ["Threads", "threads", "/22-threads-downloader-7rb.html"],
+  ["Instagram Video Viewer", "instagram", "/26-instagram-viewer-7ZD.html"],
+  ["Instagram Stories", "instagram", "/20-download-instagram-stories-3cK.html"],
   ["MP4 Converter", "mp3", "/107-convert-to-mp4.html"],
   ["MP4 to MP3", "convert-mp3", "/108-mp4-to-mp3.html"],
   ["MOV to MP4", "convert-mov", "/109-mov-to-mp4.html"],
@@ -230,7 +232,7 @@ export function renderPage(
     if (source === "youtube") return youtubeEnabled;
     if (source === "instagram") return instagramEnabled;
     if (source === "tiktok") return tiktokEnabled;
-    if (source === "threads") return false;
+    if (source === "threads") return true;
     if (source) return extractorInstalled;
     return true;
   };
@@ -423,7 +425,7 @@ export function renderPage(
         : source === "tiktok"
           ? tiktokEnabled
           : source === "threads"
-            ? false
+            ? true
             : extractorInstalled;
   const serviceUnavailable =
     operation === "unavailable" ||
@@ -541,7 +543,7 @@ export function renderPage(
   );
   html = html.replace(
     "/app.js?v=20261023-seo1",
-    "/app.js?v=20261027-download-recovery",
+    "/app.js?v=public-video-viewer-1",
   );
   return applySeo(html, pathname, {
     publicOrigin,

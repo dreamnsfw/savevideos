@@ -19,6 +19,7 @@ export function pageSource(path) {
 }
 export function pageOperation(path) {
   if (conversionForPage(path)) return "convert";
+  if (/reddit-video-downloader|threads-downloader|instagram-stories|instagram-viewer/.test(path)) return "video";
   if (
     /27-tiktok-mp3|download-from-pinterest|11-how-to-download-vimeo|9-how-to-download-facebook|10-how-to-download-dailymotion|7-how-to-download-vk/.test(
       path,

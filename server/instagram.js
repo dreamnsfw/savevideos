@@ -18,19 +18,22 @@ export function canonicalInstagramUrl(raw) {
   } catch {
     throw new MediaError("Enter a valid Instagram video URL.");
   }
-  const match = /^\/(reel|p|tv)\/([A-Za-z0-9_-]{5,30})\/?$/.exec(u.pathname);
+  const match = /^\/(reels?|p|tv)\/([A-Za-z0-9_-]{5,30})\/?$/.exec(u.pathname);
+  const story = /^\/stories\/([\w.]{1,30})\/(\d{5,25})\/?$/.exec(u.pathname);
   if (
     u.protocol !== "https:" ||
     u.username ||
     u.password ||
     u.port ||
     !["www.instagram.com", "instagram.com"].includes(u.hostname) ||
-    !match
+    (!match && (!story || story[1] === "highlights"))
   )
     throw new MediaError(
-      "Use a single public HTTPS Instagram reel or post URL.",
+      "Use a public Instagram Reel, video post or individual Story link with its numeric ID.",
     );
-  return `https://www.instagram.com/${match[1]}/${match[2]}/`;
+  if (story)
+    return `https://www.instagram.com/stories/${story[1]}/${story[2]}/`;
+  return `https://www.instagram.com/${match[1] === "reels" ? "reel" : match[1]}/${match[2]}/`;
 }
 export function selectInstagramFormats(info, maxBytes) {
   if (
@@ -82,8 +85,9 @@ export function selectInstagramFormats(info, maxBytes) {
 export async function extractInstagram(raw, { maxBytes, signal } = {}) {
   if (!instagramEnabled)
     throw new MediaError("Instagram extraction is not enabled.", 503);
-  const info = await runExtractor(canonicalInstagramUrl(raw), {
-    extractor: "Instagram",
+  const canonical = canonicalInstagramUrl(raw);
+  const info = await runExtractor(canonical, {
+    extractor: canonical.includes("/stories/") ? "InstagramStory" : "Instagram",
     source: "Instagram",
     allowedHosts: ["www.instagram.com", "instagram.com", "i.instagram.com"],
     allowedSuffixes: ["fbcdn.net", "cdninstagram.com"],
