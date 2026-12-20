@@ -1,10 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "api/index.js": {
-      "maxDuration": 60
-    }
-  },
+  "framework": "container",
   "redirects": [
     {
       "source": "/102-youtube-music-downloader-17xN.html",

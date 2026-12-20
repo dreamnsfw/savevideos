@@ -157,11 +157,11 @@ const requestHandler = async (req, res) => {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
     if (
       req.headers.origin &&
-      ![
-        publicOrigin,
-        `http://127.0.0.1:${port}`,
-        `http://localhost:${port}`,
-      ].includes(req.headers.origin)
+      req.headers.origin !== publicOrigin &&
+      !(deploymentHosts.includes(req.headers.host) &&
+        req.headers.origin === `https://${req.headers.host}`) &&
+      !([`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host) &&
+        req.headers.origin === `http://${req.headers.host}`)
     )
       throw new MediaError("Cross-origin requests are not allowed.", 403);
     if (u.pathname === "/api/health" && req.method === "GET")

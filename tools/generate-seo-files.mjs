@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { sitemapPaths } from "../server/seo.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const origin = new URL(process.env.SEO_ORIGIN || "https://savevideos.us");
+const origin = new URL(process.env.SEO_ORIGIN || "https://www.savevideos.us");
 if (origin.protocol !== "https:" || origin.pathname !== "/")
   throw new Error("SEO_ORIGIN must be the site's HTTPS origin only.");
 

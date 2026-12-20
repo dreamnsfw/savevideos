@@ -193,9 +193,9 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   else if (unavailablePage)
     page = {
       ...page,
-      heading: `${page.heading} is not available here`,
+      heading: page.heading,
       title: `${page.heading} unavailable | SaveVideos`,
-      description: `${page.heading} is not enabled on this deployment because its media processor is not installed. Direct HTTPS media downloads remain available from configured hosts.`,
+      description: `${page.heading} is currently unavailable. Direct HTTPS media downloads remain available from configured hosts.`,
     };
   const e = escapeSeo,
     canonical = publicOrigin + page.canonical,
@@ -226,7 +226,7 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
       /<h1 id="page-title">[\s\S]*?<\/h1>/,
       `<h1 id="page-title">${e(page.heading)}</h1>`,
     )
-    .replace(/<meta property="og:(?:title|description|url|type)"[^>]*>/g, "")
+    .replace(/<meta property="og:(?:title|description|url|type|site_name)"[^>]*>/g, "")
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
   const social = `<meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(page.description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:site_name" content="SaveVideos"><meta property="og:locale" content="en_US"><meta property="og:image" content="${e(publicOrigin)}/assets/social-card.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SaveVideos: video, audio and caption tools"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(page.description)}"><meta name="twitter:image" content="${e(publicOrigin)}/assets/social-card.svg"><script type="application/ld+json">${JSON.stringify(structuredData(page, publicOrigin, !unavailablePage)).replace(/</g, "\\u003c")}</script>`;
   html = html.replace("</head>", social + "</head>");
@@ -261,7 +261,8 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
         "</div>" +
         html.slice(end);
     } else if (unavailablePage) {
-      // Do not append SEO copy describing a downloader that is disabled here.
+      html = html.replace("</main>",
+        `<article class="seo-article"><h2>Other ways to save your media</h2><p>Check the original post for a download option. If you own the video, you can also export it from your account or ask the creator for a copy.</p><p><a href="/">Check supported links</a> or <a href="${links.how}">read the download guide</a>.</p></article></main>`);
     } else
       html = html.replace(
         "</main>",

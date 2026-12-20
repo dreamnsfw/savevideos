@@ -45,7 +45,7 @@ for (const [index, pagePath] of [...pagePaths].entries()) {
 const robots = indexable
   ? `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`
   : "User-agent: *\nDisallow: /\n";
-await fs.writeFile(path.join(publicDir, "robots.txt"), robots);
+if (indexable) await fs.writeFile(path.join(publicDir, "robots.txt"), robots);
 
 const sitemap = indexable ? sitemapPaths(availability) : [];
 const xml = [
@@ -54,6 +54,6 @@ const xml = [
   ...sitemap.map((page) => `<url><loc>${origin}${page}</loc></url>`),
   "</urlset>",
 ].join("");
-await fs.writeFile(path.join(publicDir, "sitemap.xml"), xml);
+if (indexable) await fs.writeFile(path.join(publicDir, "sitemap.xml"), xml);
 
 console.log(`Generated ${pagePaths.size} routes for ${origin}.`);

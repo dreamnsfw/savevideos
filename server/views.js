@@ -2,6 +2,8 @@ import fs from "node:fs";
 import { pageOperation, pageSource } from "./capabilities.js";
 import { mergeEnabled } from "./merge.js";
 import { extractorInstalled } from "./extractor.js";
+import { tiktokEnabled as installedTikTok } from "./tiktok.js";
+import { instagramEnabled as installedInstagram } from "./instagram.js";
 import { applySeo } from "./seo.js";
 export const escape = (value) =>
   String(value ?? "").replace(
@@ -200,9 +202,9 @@ export function renderPage(
     publicOrigin = "http://127.0.0.1:3000",
     indexable = false,
     allowedHosts = [],
-    youtubeEnabled = false,
-    instagramEnabled = false,
-    tiktokEnabled = false,
+    youtubeEnabled = extractorInstalled,
+    instagramEnabled = installedInstagram,
+    tiktokEnabled = installedTikTok,
     processingEnabled = mergeEnabled,
   } = {},
 ) {
@@ -487,7 +489,7 @@ export function renderPage(
     );
   if (serviceUnavailable) {
     const service = pageSource(pathname) || route.label;
-    const unavailableMain = `<main id="main"><nav class="breadcrumbs content" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>${escape(route.label)}</span></nav><section class="content unavailable-page"><h1 id="page-title">${escape(heading)} is not available here</h1><p role="status">${escape(service)} downloading is not enabled on this deployment because its media processor is not installed. This page cannot fetch or convert that source yet.</p><p>Direct HTTPS media files from configured hosts are available on the home page.</p><a class="download-link" href="/">Open direct media downloader</a></section></main>`;
+    const unavailableMain = `<main id="main"><nav class="breadcrumbs content" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>${escape(route.label)}</span></nav><section class="content unavailable-page"><h1 id="page-title">${escape(heading)} is not available here</h1><p role="status">${escape(service)} downloading is currently unavailable. This page cannot fetch or convert that source yet.</p><p>Direct HTTPS media files from configured hosts are available on the home page.</p><a class="download-link" href="/">Open direct media downloader</a></section></main>`;
     html = html.replace(/<main id="main">[\s\S]*?<\/main>/, unavailableMain);
   }
   if (operation === "information" && kind === "service") {
@@ -547,7 +549,7 @@ export function renderPage(
     youtubeEnabled,
     instagramEnabled,
     tiktokEnabled,
-    processingEnabled: mergeEnabled,
+    processingEnabled,
   });
 }
 export function renderNotFound() {
