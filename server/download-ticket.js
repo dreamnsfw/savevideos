@@ -1,18 +1,25 @@
 import {
   createCipheriv,
   createDecipheriv,
-  createHash,
+  createHmac,
   randomBytes,
 } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 
-const version = "v1";
-const aad = Buffer.from("savevideos-download-ticket-v1");
+const version = "v2";
+const aad = Buffer.from("savevideos-download-ticket-v2");
+const secret = process.env.DOWNLOAD_TICKET_SECRET?.trim();
+if (process.env.VERCEL === "1" && process.env.RUNTIME_DIR && !secret)
+  throw new Error("Configure DOWNLOAD_TICKET_SECRET for this deployment.");
+const serverKey = secret || randomBytes(32);
 
 function keyFor(owner) {
   if (!/^[a-f0-9]{64}$/.test(owner || ""))
     throw new Error("A valid download session is required.");
-  return createHash("sha256").update("savevideos:").update(owner).digest();
+  return createHmac("sha256", serverKey)
+    .update("savevideos:")
+    .update(owner)
+    .digest();
 }
 
 export function createDownloadTicket({

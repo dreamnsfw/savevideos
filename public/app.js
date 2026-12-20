@@ -233,6 +233,8 @@
         AbortSignal.timeout(430000),
       ]);
       link.setAttribute("aria-disabled", "true");
+      const selectors = result.querySelectorAll("select");
+      for (const control of selectors) control.disabled = true;
       setStatus(
         data.formats.find((f) => f.id === chosen)?.requiresProcessing
           ? data.formats.find((f) => f.id === chosen)?.extension === "mp3"
@@ -416,6 +418,7 @@
           status.append(retry);
         }
       } finally {
+        for (const control of selectors) control.disabled = false;
         link.removeAttribute("aria-disabled");
       }
     };

@@ -43,7 +43,7 @@ const youtubeMaxBytes = Number(
     512 * 1024 * 1024,
 );
 const downloadTimeoutMs = Number(process.env.DOWNLOAD_TIMEOUT_MS || 180000);
-const indexable = publicIndexingEnabled(
+const indexingEnabled = publicIndexingEnabled(
   publicOrigin,
   process.env.INDEXABLE === "true",
 );
@@ -112,6 +112,23 @@ async function withSlot(action) {
     active--;
   }
 }
+// Only requests admitted by withSlot can wait here, bounding the queue.
+// Hold the slot through cleanup because the temporary file still uses disk.
+let preparationTail = Promise.resolve();
+async function withMediaProcessor(signal, action) {
+  const previous = preparationTail;
+  let release;
+  preparationTail = new Promise((resolve) => {
+    release = resolve;
+  });
+  await previous;
+  try {
+    signal.throwIfAborted();
+    return await action();
+  } finally {
+    release();
+  }
+}
 const requestHandler = async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
@@ -126,6 +143,10 @@ const requestHandler = async (req, res) => {
   );
   try {
     const expectedHost = new URL(publicOrigin).host;
+    const indexable =
+      indexingEnabled &&
+      req.headers.host === expectedHost &&
+      process.env.VERCEL_ENV !== "preview";
     const deploymentHosts = [
       process.env.VERCEL_URL,
       process.env.VERCEL_BRANCH_URL,
@@ -205,6 +226,18 @@ const requestHandler = async (req, res) => {
         );
       const owner = session(req, res, true),
         input = await body(req);
+      if (
+        typeof input.url !== "string" ||
+        !input.url.trim() ||
+        input.url.length > 4096
+      )
+        throw new MediaError("Enter a valid HTTPS media URL.");
+      if (
+        input.page !== undefined &&
+        input.page !== "/" &&
+        !routes.has(input.page)
+      )
+        throw new MediaError("Choose an existing downloader page.", 422);
       const operation = input.operation || "video";
       if (!["video", "subtitles", "transcript"].includes(operation))
         throw new MediaError("This operation is not supported.", 422);
@@ -301,6 +334,7 @@ const requestHandler = async (req, res) => {
                             id: format.id,
                             height: format.height,
                             extension: format.extension,
+                            label: format.label,
                           }
                         : format,
                     ...(format.localFile ||
@@ -415,11 +449,16 @@ const requestHandler = async (req, res) => {
           "This download has expired or is unavailable. Submit the link again.",
           404,
         );
+      const controller = new AbortController();
+      res.once("close", () => {
+        if (!res.writableEnded) controller.abort();
+      });
       if (ticket?.inputUrl) {
         job.media = await withSlot(() =>
           resolveSource(ticket.inputUrl, {
             ...options,
             maxBytes: job.maxBytes,
+            signal: controller.signal,
             audioOnly:
               ticket.page === "/youtube-music-downloader/" ||
               /27-tiktok-mp3/.test(ticket.page || ""),
@@ -432,7 +471,8 @@ const requestHandler = async (req, res) => {
             .filter(
               (f) =>
                 f.height === selected.height &&
-                f.extension === selected.extension,
+                f.extension === selected.extension &&
+                f.label === selected.label,
             )
             .slice(0, 1)
             .map((f) => ({ ...f, id: selected.id }));
@@ -447,33 +487,30 @@ const requestHandler = async (req, res) => {
         throw new MediaError("This format is not available.");
       }
       const jobMaxBytes = job.maxBytes || maxBytes;
-      const controller = new AbortController();
-      res.once("close", () => {
-        if (!res.writableEnded) controller.abort();
-      });
       try {
         await withSlot(async () => {
           if (format.merge || format.segmented) {
-            const merged = await (
-              format.segmented ? prepareSegmented : prepareMerged
-            )(format, {
-              maxBytes: jobMaxBytes,
-              signal: controller.signal,
-            });
-            try {
-              res.writeHead(200, {
-                "Content-Type": format.mime,
-                "Content-Length": merged.size,
-                "Content-Disposition": `attachment; filename="media.${format.extension}"`,
-                "Cache-Control": "no-store",
-              });
-              await pipeline(createReadStream(merged.file), res, {
+            return withMediaProcessor(controller.signal, async () => {
+              const merged = await (
+                format.segmented ? prepareSegmented : prepareMerged
+              )(format, {
+                maxBytes: jobMaxBytes,
                 signal: controller.signal,
               });
-            } finally {
-              await merged.cleanup();
-            }
-            return;
+              try {
+                res.writeHead(200, {
+                  "Content-Type": format.mime,
+                  "Content-Length": merged.size,
+                  "Content-Disposition": `attachment; filename="media.${format.extension}"`,
+                  "Cache-Control": "no-store",
+                });
+                await pipeline(createReadStream(merged.file), res, {
+                  signal: controller.signal,
+                });
+              } finally {
+                await merged.cleanup();
+              }
+            });
           }
           if (format.caption) {
             const bytes = await downloadCaptions(format, controller.signal);
