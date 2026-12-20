@@ -28,7 +28,7 @@ export async function runExtractor(
 ) {
   if (!extractorInstalled)
     throw new MediaError(
-      "Public media extraction is not installed. See the optional media setup in README.",
+      "Video processing is unavailable on this server. Please try again later.",
       503,
     );
   const proxy = await createEgressProxy({

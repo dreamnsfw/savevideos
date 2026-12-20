@@ -282,8 +282,11 @@ const requestHandler = async (req, res) => {
                     owner,
                     expires,
                     maxBytes: resolveMaxBytes,
-                    format,
-                    ...(format.localFile
+                    // Resolve temporary YouTube URLs on the worker serving the file.
+                    format: operation === "video" && media.source === "YouTube"
+                      ? { id: format.id, height: format.height, extension: format.extension }
+                      : format,
+                    ...(format.localFile || (operation === "video" && media.source === "YouTube")
                       ? { inputUrl: input.url, page: input.page || "" }
                       : {}),
                   }),
@@ -405,6 +408,13 @@ const requestHandler = async (req, res) => {
           }),
         );
         job.transientMedia = true;
+        if (job.media.source === "YouTube") {
+          const selected = ticket.format;
+          job.media.formats = job.media.formats
+            .filter(f => f.height === selected.height && f.extension === selected.extension)
+            .slice(0, 1)
+            .map(f => ({ ...f, id: selected.id }));
+        }
       }
       const format = job.media.formats.find(
         (f) =>

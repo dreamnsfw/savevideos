@@ -36,5 +36,10 @@ COPY server ./server
 COPY public ./public
 COPY tools/ytdlp_entry.py ./tools/ytdlp_entry.py
 
+# Fail the build if the actual isolated launcher or media tools cannot run.
+RUN "$YTDLP_PYTHON" -I tools/ytdlp_entry.py --version \
+    && "$FFMPEG_PATH" -version \
+    && node --input-type=module -e "import { youtubeEnabled } from './server/youtube.js'; import { mergeEnabled } from './server/merge.js'; if (!youtubeEnabled || !mergeEnabled) throw new Error('Missing media runtime')"
+
 EXPOSE 80
 CMD ["node", "server/index.js"]
