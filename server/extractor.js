@@ -113,6 +113,8 @@ export async function runExtractor(
         `The ${source} service requested a verification challenge. It is not bypassed.`,
         503,
       );
+    if (/format.*not available|no video formats|DRM protected/i.test(diagnostic))
+      throw new MediaError(`No accessible download format was found for this ${source} video. Check the owner's download settings.`,422);
     if (
       /private video|video unavailable|video is private|not available|has been removed|has been deleted/i.test(
         diagnostic,

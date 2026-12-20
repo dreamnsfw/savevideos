@@ -55,3 +55,11 @@ test("public previews must point to approved HTTPS video hosts", () => {
   ])
     assert.equal(parse(u), undefined);
 });
+test("direct provider MP4 links retain query parameters and enforce hosts",()=>{
+  for(const host of ["cdn.example.fbcdn.net","video.vimeocdn.com"]){
+    const file="https://"+host+"/clip.mp4?expires=123";
+    assert.equal(canonicalProviderUrl(file),file);
+    assert.throws(()=>canonicalProviderUrl(file.replace("https:","http:")));
+    assert.throws(()=>canonicalProviderUrl(file.replace(host,host+".invalid")));
+  }
+});

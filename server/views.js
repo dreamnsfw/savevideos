@@ -445,9 +445,15 @@ export function renderPage(
     .filter(Boolean)
     .join(", ");
   const supportText = `Supported here: ${available}. Video and file conversion services appear only when their required components are installed.`;
+  const hint = {
+    facebook: "Some Facebook links are unavailable from this server. You can also use a direct public MP4 link from fbcdn.net.",
+    vimeo: "Use a public Vimeo link or an owner-provided MP4 link from vimeocdn.com. Protected streams cannot be downloaded.",
+    reddit: "Use a public post or a direct v.redd.it MP4 link. Some posts require sign-in and some video tracks have no audio.",
+    threads: "Only public posts with a direct video in their link preview are supported.",
+  }[source] || (pathname.includes("instagram-stories") ? "Use one active public video Story link with its numeric ID. Stories requiring sign-in are unavailable." : "");
   html = html.replace(
     /(<p id="enabled-sources"[^>]*>)[\s\S]*?<\/p>/g,
-    `$1${escape(supportText)}</p>`,
+    `$1${escape(hint || supportText)}</p>`,
   );
   html = html.replaceAll(
     "Downloaded media is streamed rather than stored on disk. Restarting the server clears active jobs and sessions.",

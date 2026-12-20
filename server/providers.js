@@ -84,12 +84,18 @@ export const providers = {
 export function identifyProvider(raw) {
   try {
     const u = new URL(raw);
+    if (directProvider(u)) return directProvider(u);
     return Object.entries(providers).find(([, p]) =>
       p.hosts.includes(u.hostname),
     )?.[0];
   } catch {
     return undefined;
   }
+}
+function directProvider(u) {
+  if (!/\.mp4$/i.test(u.pathname)) return;
+  if (u.hostname.endsWith(".vimeocdn.com")) return "vimeo";
+  if (u.hostname.endsWith(".fbcdn.net")) return "facebook";
 }
 export function canonicalProviderUrl(raw, key = identifyProvider(raw)) {
   const p = providers[key];
@@ -99,6 +105,9 @@ export function canonicalProviderUrl(raw, key = identifyProvider(raw)) {
     u = new URL(raw);
   } catch {
     throw new MediaError("Enter a valid source URL.");
+  }
+  if (directProvider(u) === key && key) {
+    return validateMediaUrl(raw, [], key === "vimeo" ? ["vimeocdn.com"] : ["fbcdn.net"]).href;
   }
   if (
     u.protocol !== "https:" ||
@@ -201,7 +210,7 @@ export async function extractProvider(
     canonical = canonicalProviderUrl(raw, key);
   let info;
   if (key === "threads") info = await publicPost(canonical, p, signal);
-  else if (canonical.startsWith("https://v.redd.it/"))
+  else if (directProvider(new URL(canonical)) || canonical.startsWith("https://v.redd.it/"))
     info = { formats: [{ url: canonical, protocol: "https", ext: "mp4" }] };
   else
     info = await runExtractor(canonical, {
