@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { pageOperation, pageSource } from "./capabilities.js";
 import { mergeEnabled } from "./merge.js";
 import { extractorInstalled } from "./extractor.js";
@@ -19,6 +20,10 @@ const inventory = new Map(
   ).map((route) => [route.path, route]),
 );
 export const routes = inventory;
+const appVersion = createHash("sha256")
+  .update(fs.readFileSync(new URL("../public/app.js", import.meta.url)))
+  .digest("hex")
+  .slice(0, 16);
 const paths = {
   youtube: "/1-youtube-video-downloader-22wW/",
   facebook: "/9-how-to-download-facebook-video-8GJ.html",
@@ -548,8 +553,8 @@ export function renderPage(
     "The source host can observe requests from this server. YouTube thumbnails are loaded from i.ytimg.com by your browser without a referrer.",
   );
   html = html.replace(
-    "/app.js?v=20261023-seo1",
-    "/app.js?v=source-verification",
+    "/app.js?v=20261215-savevideos1",
+    `/app.js?v=${appVersion}`,
   );
   html=html.replace("style.css?v=20261216-cards1","style.css?v=facebook-player-2");
   if (processingEnabled && pathname === "/youtube-music-downloader/") {
