@@ -549,8 +549,13 @@ export function renderPage(
   );
   html = html.replace(
     "/app.js?v=20261023-seo1",
-    "/app.js?v=public-video-viewer-1",
+    "/app.js?v=facebook-player-2",
   );
+  html=html.replace("style.css?v=20261216-cards1","style.css?v=facebook-player-2");
+  if (processingEnabled && pathname === "/youtube-music-downloader/") {
+    html=html.replace("</head>",'<script src="/converter.js?v=1" defer></script></head>')
+      .replace(/<p id="enabled-sources"/, `<details id="mp3-upload" class="conversion-panel"><summary>Convert an MP4 from your device</summary><form id="conversion-form" data-tool="mp4-to-mp3"><label for="conversion-file">Upload an MP4 you have permission to convert (up to 100 MiB)</label><input id="conversion-file" type="file" accept=".mp4,video/mp4" required><button id="convert-submit" type="submit">Convert file to MP3</button></form><p id="convert-status" role="status"></p><div id="convert-result"></div></details><p id="enabled-sources"`);
+  }
   return applySeo(html, pathname, {
     publicOrigin,
     indexable,

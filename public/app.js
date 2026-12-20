@@ -143,6 +143,20 @@
     const link = document.createElement("a");
     link.className = "download-link";
     link.textContent = "Download file";
+    const facebook = data.source === "Facebook" && operation === "video";
+    if (facebook) {
+      const preview = data.formats.find((f) => !f.requiresProcessing);
+      if (preview) {
+        const player = document.createElement("video");
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = "metadata";
+        player.className = "result-thumbnail";
+        player.setAttribute("aria-label", "Facebook video preview");
+        player.src = `/api/download/${encodeURIComponent(preview.downloadId || data.id)}?format=${encodeURIComponent(preview.id)}`;
+        result.prepend(player);
+      }
+    }
     const updateLink = () => {
       const selected = data.formats.find(
         (format) => format.id === select.value,
@@ -332,14 +346,14 @@
           }
         }
         const objectURL = URL.createObjectURL(blob);
-        if (viewer && !save) {
+        if ((viewer || facebook) && !save) {
           clearPreview();
           previewURL = objectURL;
           const player = document.createElement("video");
           player.controls = true;
           player.playsInline = true;
           player.className = "result-thumbnail";
-          player.setAttribute("aria-label", "Instagram video");
+          player.setAttribute("aria-label", data.source + " video");
           player.addEventListener("error", () => {
             if (player.isConnected)
               setStatus(
@@ -383,6 +397,13 @@
         link.removeAttribute("aria-disabled");
       }
     };
+    if (facebook && !result.querySelector("video")) {
+      const preview = document.createElement("button");
+      preview.type = "button";
+      preview.textContent = "Preview selected video";
+      preview.addEventListener("click", () => transfer(false));
+      result.append(preview);
+    }
     if (viewer) select.addEventListener("change", () => transfer(false));
     link.addEventListener("click", (event) => {
       event.preventDefault();
@@ -417,6 +438,7 @@
     event.preventDefault();
     clearPreview();
     if (submit.disabled) return;
+    const upload = document.querySelector("#mp3-upload");
     const url = input.value.trim();
     if (!url) {
       setStatus("Paste a video link to continue.", "error");
@@ -457,6 +479,18 @@
         );
       });
       if (version !== requestVersion) return;
+      if (
+        !response.ok &&
+        upload &&
+        data.error?.code === "SOURCE_VERIFICATION"
+      ) {
+        upload.open = true;
+        setStatus(
+          "YouTube requires verification and cannot provide this video right now. If you have the MP4, convert it below.",
+          "error",
+        );
+        return;
+      }
       if (!response.ok)
         throw new Error(
           data.error?.message ||

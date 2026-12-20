@@ -41,7 +41,7 @@ export async function runExtractor(
   try {
     const projection = captions
       ? '{"metadata":%(.{id,title,duration,is_live,live_status,_type,subtitles,automatic_captions})j}'
-      : '{"metadata":%(.{id,title,duration,is_live,live_status,_type,language})j,"formats":%(formats.:.{format_id,url,protocol,ext,vcodec,acodec,height,filesize,has_drm,language,language_preference,format_note,abr})j}';
+      : '{"metadata":%(.{id,title,duration,is_live,live_status,_type,language})j,"formats":%(formats.:.{format_id,url,protocol,ext,vcodec,acodec,width,height,tbr,filesize,has_drm,language,language_preference,format_note,abr})j}';
     const args = [
       "-I",
       path.join(root, "tools/ytdlp_entry.py"),

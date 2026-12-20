@@ -107,7 +107,11 @@ export function canonicalProviderUrl(raw, key = identifyProvider(raw)) {
     throw new MediaError("Enter a valid source URL.");
   }
   if (directProvider(u) === key && key) {
-    return validateMediaUrl(raw, [], key === "vimeo" ? ["vimeocdn.com"] : ["fbcdn.net"]).href;
+    return validateMediaUrl(
+      raw,
+      [],
+      key === "vimeo" ? ["vimeocdn.com"] : ["fbcdn.net"],
+    ).href;
   }
   if (
     u.protocol !== "https:" ||
@@ -180,7 +184,7 @@ export function selectProviderFormats(info, p, maxBytes) {
   const seen = new Set();
   return formats
     .filter((f) => {
-      const k = f.height || "original";
+      const k = f.height || facebookTier(f, p) || "original";
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
@@ -189,7 +193,7 @@ export function selectProviderFormats(info, p, maxBytes) {
     .map((f, i) => ({
       id: `${p.name.toLowerCase()}-${i}`,
       url: f.url,
-      label: `MP4${f.height ? " · " + f.height + "p" : " · Original"}`,
+      label: `MP4 · ${f.height ? f.height + "p" : facebookTier(f, p) || "Original"}`,
       extension: "mp4",
       mime: "video/mp4",
       height: f.height || null,
@@ -198,6 +202,66 @@ export function selectProviderFormats(info, p, maxBytes) {
         allowedHosts: p.hosts,
         allowedSuffixes: p.suffixes,
         ...(p.name === "VK" ? { mediaProfile: "vk" } : {}),
+      },
+    }));
+}
+function facebookTier(f, p) {
+  return p === providers.facebook && /^(sd|hd)$/i.test(f.format_id)
+    ? f.format_id.toUpperCase()
+    : "";
+}
+export function facebookTracks(info, canonical, maxBytes) {
+  const p = providers.facebook;
+  const tracks = info.formats.filter((f) => {
+    if (
+      f.protocol !== "https" ||
+      f.has_drm ||
+      !/^[\w.-]+$/.test(f.format_id || "") ||
+      f.filesize > maxBytes
+    )
+      return false;
+    try {
+      validateMediaUrl(f.url, p.hosts, p.suffixes);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  const audio = tracks.find(
+    (f) => f.vcodec === "none" && f.acodec !== "none" && f.ext === "m4a",
+  );
+  if (!audio) return [];
+  const seen = new Set();
+  return tracks
+    .filter(
+      (f) =>
+        f.ext === "mp4" &&
+        f.acodec === "none" &&
+        f.vcodec !== "none" &&
+        f.height >= 300 &&
+        f.width >= 300 &&
+        (f.filesize || 0) + (audio.filesize || 0) <= maxBytes,
+    )
+    .sort((a, b) => b.height - a.height || (b.tbr || 0) - (a.tbr || 0))
+    .filter((f) => {
+      if (seen.has(f.height)) return false;
+      seen.add(f.height);
+      return true;
+    })
+    .slice(0, 6)
+    .map((f) => ({
+      id: "facebook-video-" + f.height,
+      label: `MP4 · ${Math.min(f.width, f.height)}p · ${f.width}×${f.height} · Video + audio`,
+      height: f.height,
+      extension: "mp4",
+      mime: "video/mp4",
+      size: null,
+      url: f.url,
+      networkPolicy: { allowedHosts: p.hosts, allowedSuffixes: p.suffixes },
+      segmented: {
+        canonical,
+        extractor: p.extractor,
+        ids: [f.format_id, audio.format_id],
       },
     }));
 }
@@ -210,7 +274,10 @@ export async function extractProvider(
     canonical = canonicalProviderUrl(raw, key);
   let info;
   if (key === "threads") info = await publicPost(canonical, p, signal);
-  else if (directProvider(new URL(canonical)) || canonical.startsWith("https://v.redd.it/"))
+  else if (
+    directProvider(new URL(canonical)) ||
+    canonical.startsWith("https://v.redd.it/")
+  )
     info = { formats: [{ url: canonical, protocol: "https", ext: "mp4" }] };
   else
     info = await runExtractor(canonical, {
@@ -228,6 +295,8 @@ export async function extractProvider(
       });
     });
   const formats = selectProviderFormats(info, p, maxBytes);
+  if (key === "facebook")
+    formats.push(...facebookTracks(info, canonical, maxBytes));
   if (canonical.startsWith("https://v.redd.it/") && formats.length)
     formats[0].label = "Original MP4 · may have no audio";
   if (!formats.length && !info.is_live && info._type !== "playlist") {

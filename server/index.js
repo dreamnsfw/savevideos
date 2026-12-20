@@ -613,7 +613,9 @@ const requestHandler = async (req, res) => {
     sendJSON(res, status, {
       error: {
         code:
-          status === 500
+          status === 503 && e.message.includes("verification challenge")
+            ? "SOURCE_VERIFICATION"
+            : status === 500
             ? "INTERNAL_ERROR"
             : status === 504
               ? "TIMEOUT"

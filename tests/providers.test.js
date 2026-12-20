@@ -96,3 +96,37 @@ test("new converters and public tools render real controls without stale unavail
     /File conversion unavailable|Conversion is not implemented/,
   );
 });
+import { facebookTracks } from "../server/providers.js";
+test("Facebook keeps both unnamed heights and pairs vertical tracks with audio", () => {
+  const base = {
+    protocol: "https",
+    ext: "mp4",
+    url: "https://cdn.fbcdn.net/media.mp4",
+  };
+  const formats = ["sd", "hd"].map((format_id) => ({ ...base, format_id }));
+  assert.deepEqual(
+    selectProviderFormats({ formats }, providers.facebook, 1000).map(
+      (f) => f.label,
+    ),
+    ["MP4 · SD", "MP4 · HD"],
+  );
+  const video = {
+    ...base,
+    width: 720,
+    height: 1280,
+    format_id: "video1",
+    acodec: "none",
+    vcodec: "av01",
+  };
+  formats.push(video);
+  assert.equal(facebookTracks({ formats }, "", 1000).length, 0);
+  formats.push(
+    { ...base, ext: "m4a", vcodec: "none", acodec: "aac", format_id: "sound" },
+    { ...video, format_id: "video2", tbr: 1500 },
+    { ...video, has_drm: true, height: 1920 },
+  );
+  const tracks = facebookTracks({ formats }, "", 1000);
+  assert.equal(tracks.length, 1);
+  assert.match(tracks[0].label, /720p/);
+  assert.deepEqual(tracks[0].segmented.ids, ["video2", "sound"]);
+});

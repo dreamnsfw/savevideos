@@ -1596,6 +1596,12 @@ a {
     margin: 0 0 16px;
   }
 }
+video.result-thumbnail {
+  object-fit: contain;
+  aspect-ratio: auto;
+  max-height: 380px;
+  background: #111;
+}
 .seo-article {
   text-align: left;
   line-height: 1.75;
