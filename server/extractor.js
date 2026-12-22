@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { setTimeout as delay } from "node:timers/promises";
 import { createEgressProxy } from "./egress-proxy.js";
 import {
   MediaError,
@@ -18,6 +19,22 @@ export const extractorInstalled =
     process.env.YTDLP_PACKAGE_PATH ||
       runtimePath("yt-dlp", "yt_dlp", "__init__.py"),
   );
+export function transientExtraction(source, diagnostic) {
+  if (
+    requiresSourceVerification(diagnostic) ||
+    /403|401|429|private video|sign.?in|log.?in|DRM protected|geo.restrict/i.test(
+      diagnostic,
+    )
+  )
+    return false;
+  return (
+    /timed? out|connection reset|temporary failure|HTTP Error (?:502|503|504)/i.test(
+      diagnostic,
+    ) ||
+    (source === "Dailymotion" &&
+      /requested format is not available|no video formats/i.test(diagnostic))
+  );
+}
 export async function runExtractor(
   canonical,
   {
@@ -45,7 +62,7 @@ export async function runExtractor(
   try {
     const projection = captions
       ? '{"metadata":%(.{id,title,duration,is_live,live_status,_type,subtitles,automatic_captions})j}'
-      : '{"metadata":%(.{id,title,duration,is_live,live_status,_type,language})j,"formats":%(formats.:.{format_id,url,protocol,ext,vcodec,acodec,width,height,tbr,filesize,has_drm,language,language_preference,format_note,abr})j}';
+      : '{"metadata":%(.{id,title,duration,is_live,live_status,_type,language,thumbnail})j,"formats":%(formats.:.{format_id,url,protocol,ext,vcodec,acodec,width,height,tbr,filesize,has_drm,language,language_preference,format_note,abr})j}';
     const args = [
       "-I",
       path.join(root, "tools/ytdlp_entry.py"),
@@ -58,6 +75,7 @@ export async function runExtractor(
       extractor,
       "--skip-download",
       ...(captions ? ["--ignore-no-formats-error"] : []),
+      ...(source === "Dailymotion" ? ["--format", "best/bestvideo"] : []),
       "--print",
       projection,
       "--socket-timeout",
@@ -69,7 +87,7 @@ export async function runExtractor(
       "--no-js-runtimes",
       "--js-runtimes",
       `node:${process.execPath}`,
-      "--no-warnings",
+      ...(captions || source === "Dailymotion" ? [] : ["--no-warnings"]),
       "--xff",
       "never",
       "--proxy",
@@ -77,19 +95,33 @@ export async function runExtractor(
       "--",
       canonical,
     ];
-    const { stdout } = await exec(process.env.YTDLP_PYTHON || "python", args, {
-      cwd: root,
-      windowsHide: true,
-      timeout: 55000,
-      maxBuffer: 4 * 1024 * 1024,
-      signal,
-      env: {
-        ...process.env,
-        NO_PROXY: "",
-        no_proxy: "",
-        PYTHONIOENCODING: "utf-8",
-      },
+    const start = Date.now();
+    const run = () =>
+      exec(process.env.YTDLP_PYTHON || "python", args, {
+        cwd: root,
+        windowsHide: true,
+        timeout: Math.max(1, 55000 - (Date.now() - start)),
+        maxBuffer: 4 * 1024 * 1024,
+        signal,
+        env: {
+          ...process.env,
+          NO_PROXY: "",
+          no_proxy: "",
+          PYTHONIOENCODING: "utf-8",
+        },
+      });
+    const { stdout, stderr } = await run().catch(async (error) => {
+      if (
+        signal?.aborted ||
+        Date.now() - start > 35000 ||
+        !transientExtraction(source, String(error.stderr || ""))
+      )
+        throw error;
+      await delay(850, undefined, { signal });
+      return run();
     });
+    if (captions && requiresSourceVerification(stderr))
+      throw sourceVerificationError(source);
     try {
       const result = JSON.parse(stdout);
       return { ...result.metadata, formats: result.formats };

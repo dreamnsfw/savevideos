@@ -40,12 +40,7 @@ try {
       "https://vk.com/video205387401_165548505",
       true,
     ],
-    [
-      "vimeo",
-      "/vimeo-video-downloader/",
-      "https://vimeo.com/1084537",
-      false,
-    ],
+    ["vimeo", "/vimeo-video-downloader/", "https://vimeo.com/1084537", false],
     [
       "dailymotion",
       "/dailymotion-video-downloader/",
@@ -70,7 +65,10 @@ try {
         );
       const choice =
         choices.find((x) => /360p|480p/.test(x.label)) || choices[0];
-      await page.locator("#format-select").selectOption(choice.id);
+      if (choices.length > 1)
+        await page
+          .getByRole("radio", { name: choice.label, exact: true })
+          .check();
       if (download) {
         const pending = page.waitForEvent("download", { timeout: 420000 });
         await page.locator("#result .download-link").click();

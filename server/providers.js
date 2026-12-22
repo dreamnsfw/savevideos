@@ -150,6 +150,12 @@ export function canonicalProviderUrl(raw, key = identifyProvider(raw)) {
         : "";
   return u.origin + u.pathname + query;
 }
+export function videoQuality({ width, height }) {
+  if (!height) return "";
+  return Number.isSafeInteger(width) && width > 0 && width < height
+    ? `${width}p · ${width}×${height}`
+    : `${height}p`;
+}
 export function selectProviderFormats(info, p, maxBytes) {
   if (
     !info ||
@@ -193,7 +199,7 @@ export function selectProviderFormats(info, p, maxBytes) {
     .map((f, i) => ({
       id: `${p.name.toLowerCase()}-${i}`,
       url: f.url,
-      label: `MP4 · ${f.height ? f.height + "p" : facebookTier(f, p) || "Original"}`,
+      label: `MP4 · ${videoQuality(f) || facebookTier(f, p) || "Original"}`,
       extension: "mp4",
       mime: "video/mp4",
       height: f.height || null,
@@ -332,7 +338,7 @@ export async function extractProvider(
       seen.add(f.height);
       formats.push({
         id: `${key}-hls-${formats.length}`,
-        label: `MP4 · ${f.height}p`,
+        label: `MP4 · ${videoQuality(f)}`,
         extension: "mp4",
         mime: "video/mp4",
         height: f.height,
@@ -358,6 +364,10 @@ export async function extractProvider(
     );
   return {
     title: String(info.title || p.name + " video").slice(0, 180),
+    ...(key === "dailymotion" &&
+    /^https:\/\/s\d+\.dmcdn\.net\/v\/[\w-]+\/x\d+$/.test(info.thumbnail)
+      ? { thumbnail: info.thumbnail }
+      : {}),
     source: p.name,
     duration: Number.isFinite(info.duration) ? info.duration : null,
     formats,

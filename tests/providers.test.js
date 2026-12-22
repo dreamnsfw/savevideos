@@ -8,6 +8,27 @@ import {
 } from "../server/providers.js";
 import { pageSource } from "../server/capabilities.js";
 import { sourceKind } from "../server/source-resolver.js";
+import { transientExtraction } from "../server/extractor.js";
+test("retry transient failures only, never verification or explicit access limits", () => {
+  assert.ok(
+    transientExtraction("Dailymotion", "Requested format is not available"),
+  );
+  assert.ok(transientExtraction("Vimeo", "HTTP Error 503"));
+  for (const error of [
+    "HTTP Error 403",
+    "HTTP Error 429",
+    "confirm you're not a bot",
+    "sign in",
+    "DRM protected",
+  ])
+    assert.equal(
+      transientExtraction(
+        "Dailymotion",
+        error + " Requested format is not available",
+      ),
+      false,
+    );
+});
 test("source-specific tools cannot silently perform another platform operation", () => {
   assert.equal(pageSource("/tiktok-to-mp3/"), "tiktok");
   assert.equal(
@@ -129,4 +150,23 @@ test("Facebook keeps both unnamed heights and pairs vertical tracks with audio",
   assert.equal(tracks.length, 1);
   assert.match(tracks[0].label, /720p/);
   assert.deepEqual(tracks[0].segmented.ids, ["video2", "sound"]);
+});
+
+test("portrait MP4 labels display the short edge and both dimensions", () => {
+  const formats = [
+    {
+      protocol: "https",
+      ext: "mp4",
+      width: 480,
+      height: 848,
+      url: "https://video.dmcdn.net/a.mp4",
+    },
+  ];
+  const [video] = selectProviderFormats(
+    { formats },
+    providers.dailymotion,
+    10000000,
+  );
+  assert.equal(video.label, "MP4 · 480p · 480×848");
+  assert.equal(video.height, 848);
 });

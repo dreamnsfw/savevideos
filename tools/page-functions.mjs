@@ -100,9 +100,10 @@ try {
     });
     report.captions.downloads = [];
     for (const extension of ["srt", "vtt", "txt"]) {
-      await page
-        .locator("#format-select")
-        .selectOption({ label: extension.toUpperCase() });
+      if (await page.getByRole("radio").count())
+        await page
+          .getByRole("radio", { name: extension.toUpperCase(), exact: true })
+          .check();
       const pending = page
         .waitForEvent("download", { timeout: 45000 })
         .catch(() => null);

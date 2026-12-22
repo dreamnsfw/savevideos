@@ -217,9 +217,10 @@
     result.replaceChildren(heading);
     if (
       typeof data.thumbnail === "string" &&
-      (/^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/.test(
-        data.thumbnail,
-      ) ||
+      (/^https:\/\/s\d+\.dmcdn\.net\/v\/[\w-]+\/x\d+$/.test(data.thumbnail) ||
+        /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/.test(
+          data.thumbnail,
+        ) ||
         /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(data.thumbnail))
     ) {
       const image = document.createElement("img");
@@ -274,7 +275,10 @@
     link.className = "download-link";
     link.textContent =
       form.dataset.mediaMode === "mp4" ? "Download MP4" : "Download file";
-    const facebook = data.source === "Facebook" && operation === "video";
+    const canPreview =
+      operation === "video" &&
+      !viewer &&
+      data.formats.some((f) => f.extension === "mp4" && f.requiresProcessing);
     if (operation === "video" && !viewer && !result.querySelector("img")) {
       const preview = data.formats.find(
         (f) => !f.requiresProcessing && f.extension === "mp4",
@@ -338,15 +342,48 @@
     select.addEventListener("change", updateLink);
     updateLink();
     result.append(label, select);
-    if (transcript || (operation === "video" && data.formats.length === 1)) {
-      label.hidden = select.hidden = true;
-      if (!transcript) {
+    const choices = document.createElement("fieldset");
+    choices.className = "format-choices";
+    const renderChoices = () => {
+      const legend = document.createElement("legend");
+      legend.textContent =
+        operation === "video" ? "Quality and format" : "Caption format";
+      choices.replaceChildren(legend);
+      for (const option of select.options) {
+        const item = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "media-format";
+        radio.value = option.value;
+        radio.checked = option.selected;
+        radio.addEventListener("change", () => {
+          select.value = radio.value;
+          select.dispatchEvent(new Event("change"));
+        });
+        item.append(radio, option.textContent);
+        choices.append(item);
+      }
+    };
+    if (!transcript) result.append(choices);
+    select.addEventListener("change", () => {
+      for (const radio of choices.querySelectorAll("input"))
+        radio.checked = radio.value === select.value;
+      if ((canPreview || viewer) && previewURL) {
+        clearPreview();
+        if (image) summary.prepend(image);
+        setStatus("");
+      }
+    });
+    label.hidden = select.hidden = true;
+    if (operation === "video") {
+      if (data.formats.length === 1) {
         const formatSummary = document.createElement("p");
         formatSummary.className = "format-summary";
         formatSummary.textContent = select.selectedOptions[0].textContent;
         result.append(formatSummary);
-      }
+      } else renderChoices();
     }
+    choices.hidden = operation === "video" && data.formats.length === 1;
     if (operation !== "video") {
       timestamps.addEventListener("change", updateLink);
       result.append(timing);
@@ -380,6 +417,7 @@
           option.selected = option.textContent === previous;
           select.append(option);
         }
+        if (!transcript) renderChoices();
         updateLink();
       };
       languages.addEventListener("change", updateFormats);
@@ -401,9 +439,7 @@
         AbortSignal.timeout(430000),
       ]);
       link.setAttribute("aria-disabled", "true");
-      const selectors = result.querySelectorAll(
-        "select, input[type=checkbox], button",
-      );
+      const selectors = result.querySelectorAll("select, input, button");
       for (const control of selectors) control.disabled = true;
       setStatus(
         transcript && !save
@@ -416,8 +452,9 @@
         "loading",
       );
       try {
+        const reusePreview = save && previewURL && (canPreview || viewer);
         let blob;
-        for (let attempt = 0; attempt < 2; attempt++) {
+        for (let attempt = 0; !reusePreview && attempt < 2; attempt++) {
           try {
             const response = await fetch(link.href, { signal: transferSignal });
             if (!response.ok) {
@@ -487,11 +524,6 @@
             data = refreshed;
             select.replaceChildren();
             for (const format of data.formats) {
-              if (
-                equivalent.language &&
-                format.language !== equivalent.language
-              )
-                continue;
               const option = document.createElement("option");
               option.value = format.id;
               option.textContent =
@@ -502,6 +534,10 @@
               select.append(option);
             }
             select.value = chosen = equivalent.id;
+            if (!choices.hidden) {
+              renderChoices();
+              choices.disabled = true;
+            }
             const summaryLabel = result.querySelector(".format-summary");
             if (summaryLabel)
               summaryLabel.textContent = select.selectedOptions[0].textContent;
@@ -530,9 +566,10 @@
             return;
           }
         }
-        const objectURL = URL.createObjectURL(blob);
-        if ((viewer || facebook) && !save) {
+        const objectURL = reusePreview ? previewURL : URL.createObjectURL(blob);
+        if ((viewer || canPreview) && !save) {
           clearPreview();
+          image?.remove();
           previewURL = objectURL;
           const player = document.createElement("video");
           player.controls = true;
@@ -555,7 +592,8 @@
         anchor.href = objectURL;
         anchor.download = `${(data.title || "media").replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").slice(0, 100)}.${extension}`;
         anchor.click();
-        setTimeout(() => URL.revokeObjectURL(objectURL), 60000);
+        if (!reusePreview)
+          setTimeout(() => URL.revokeObjectURL(objectURL), 60000);
         setStatus(
           "File downloaded. You can choose another available format.",
           "success",
@@ -574,20 +612,28 @@
           const retry = document.createElement("button");
           retry.type = "button";
           retry.className = "retry-button";
-          retry.textContent = transcript && !save ? "Reload transcript" : "Retry download";
+          retry.textContent =
+            transcript && !save ? "Reload transcript" : "Retry download";
           retry.addEventListener("click", () => transfer(save));
           status.append(retry);
         }
       } finally {
+        choices.disabled = false;
         for (const control of selectors) control.disabled = false;
         link.removeAttribute("aria-disabled");
       }
     };
     result.append(actions);
     actions.append(link);
-    if (facebook && !result.querySelector("video")) {
+    if (canPreview && !result.querySelector("video")) {
       const preview = document.createElement("button");
       preview.type = "button";
+      const updatePreview = () => {
+        preview.hidden =
+          data.formats.find((f) => f.id === select.value)?.extension !== "mp4";
+      };
+      updatePreview();
+      select.addEventListener("change", updatePreview);
       preview.textContent = "Preview selected video";
       preview.addEventListener("click", () => transfer(false));
       actions.append(preview);

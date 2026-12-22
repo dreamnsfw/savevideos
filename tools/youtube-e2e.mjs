@@ -67,7 +67,8 @@ try {
         throw new Error(
           `Requested quality ${process.env.TEST_QUALITY} missing: ${options.join(", ")}`,
         );
-      await page.locator("#format-select").selectOption({ label: choice });
+      if (await page.getByRole("radio").count())
+        await page.getByRole("radio", { name: choice, exact: true }).check();
       result.selectedQuality = choice;
     }
     await page.waitForFunction(

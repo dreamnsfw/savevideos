@@ -146,7 +146,7 @@ export async function prepareSegmented(
         "--retries",
         "0",
         "--fragment-retries",
-        "0",
+        "2",
         "--abort-on-unavailable-fragments",
         "--extractor-retries",
         "0",

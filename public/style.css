@@ -555,15 +555,26 @@ select {
   gap: 18px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.device-guides, .missing {
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px 24px;
-  margin-top:36px;
+.device-guides,
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 36px;
 }
-.device-guides h2 { width:100%; }
-.device-guides a { padding-block:10px; }
-.missing { flex-direction:column; align-items:center; text-align:center; gap:22px; padding:5vh 0; }
+.device-guides h2 {
+  width: 100%;
+}
+.device-guides a {
+  padding-block: 10px;
+}
+.missing {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+  padding: 5vh 0;
+}
 .tool-directory {
   align-items: stretch;
 }
@@ -1095,4 +1106,49 @@ th {
   .media-summary {
     align-items: flex-start;
   }
+}
+.format-choices {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 10px;
+}
+.format-choices legend {
+  font-weight: 700;
+  padding: 0 0 10px;
+}
+#result .format-choices label {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 10px;
+  line-height: 1.45;
+  font-size: 0.9rem;
+}
+.format-choices input {
+  flex: none;
+  accent-color: var(--green);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+#result .format-choices label:has(:checked) {
+  background: var(--wash);
+  border-color: var(--green);
+  color: var(--dark);
+  font-weight: 700;
+}
+.format-choices label:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+#result img[src*=".dmcdn.net/"] {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+#status .retry-button[href] {
+  color: var(--dark);
+  background: white;
+  border: 1px solid var(--line);
 }
