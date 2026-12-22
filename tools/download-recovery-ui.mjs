@@ -33,6 +33,7 @@ try {
     const audio = scenario === "audio-language-changed";
     const format = {
       id: "old-format",
+      requiresProcessing: true,
       label: audio
         ? "Audio · MP3 · Arabic (original)"
         : "MP4 · 720p · Video + audio",
@@ -90,13 +91,23 @@ try {
       await page.locator("#video-url").fill(source);
       await page.locator("#submit-button").click();
       await page.locator("#result:not([hidden])").waitFor();
-      if (scenario === "source-input-edited")
+      if (scenario === "source-input-edited") {
         await page
           .locator("#video-url")
           .fill("https://www.youtube.com/watch?v=bbbbbbbbbbb");
+        assert.equal(await page.locator("#result").isHidden(), true);
+        assert.equal(downloads, 0);
+        report.tests.push({ scenario, status: "PASS", resolves, downloads });
+        continue;
+      }
       await page.locator("#result .download-link").click();
       if (scenario === "cancel-refresh") {
-        await refreshReady;
+        await Promise.race([
+          refreshReady,
+          page.waitForTimeout(5000).then(() => {
+            throw new Error("Refresh not started");
+          }),
+        ]);
         await page.locator("#clear-button").click();
         await page.waitForTimeout(650);
         assert.equal(await page.locator("#result").isHidden(), true);
@@ -122,6 +133,7 @@ try {
         } else {
           assert.match(message, /File downloaded/);
           assert.equal(downloads, 2);
+          if (!saved) await page.waitForEvent("download", { timeout: 3000 });
           assert.ok(saved);
           assert.equal(payloads[1], source);
           assert.match(
