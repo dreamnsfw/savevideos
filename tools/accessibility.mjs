@@ -90,9 +90,9 @@ for (const row of contrast)
 const catalog = JSON.parse(await fs.readFile("server/catalog.json", "utf8"));
 for (const route of [
   "/",
-  "/100-how-to-1QT.html",
-  "/1/terms.html",
-  "/1/faq.php",
+  "/how-to/",
+  "/terms/",
+  "/faq/",
 ]) {
   await page.goto("http://127.0.0.1:3000" + route, {
     waitUntil: "domcontentloaded",

@@ -3,21 +3,21 @@ import { conversionProfiles } from "./conversion.js";
 // Search volumes guide priorities; they are never shown as promises or ratings.
 const P = {
   home: "/",
-  youtube: "/1-youtube-video-downloader-22wW/",
+  youtube: "/youtube-video-downloader/",
   mp3: "/youtube-music-downloader/",
-  mp4: "/21-youtube-to-mp4-40LR.html",
-  shorts: "/23-youtube-shorts-downloader-8iv.html",
-  instagram: "/15xA/download-from-instagram",
-  reels: "/25-instagram-reels-download-5Ie.html",
-  tiktok: "/16Em/download-from-tiktok",
+  mp4: "/youtube-to-mp4/",
+  shorts: "/youtube-shorts-downloader/",
+  instagram: "/instagram-video-downloader/",
+  reels: "/instagram-reels-downloader/",
+  tiktok: "/tiktok-video-downloader/",
   ttmp4: "/tiktok-to-mp4/",
-  subtitles: "/114-youtube-subtitles-download.html",
-  transcript: "/113-youtube-transcript.html",
-  how: "/100-how-to-1QT.html",
-  faq: "/1/faq.php",
-  privacy: "/3tZ/privacy-policy.html",
-  terms: "/1/terms.html",
-  install: "/1OD/user.php",
+  subtitles: "/youtube-subtitles/",
+  transcript: "/youtube-transcript/",
+  how: "/how-to/",
+  faq: "/faq/",
+  privacy: "/privacy-policy/",
+  terms: "/terms/",
+  install: "/browser-downloader/",
 };
 export const links = P;
 export const REVIEWED = "2026-10-23";
@@ -395,7 +395,7 @@ add(
       "Yes. Choose TikTok MP3 below the download form to save the soundtrack from the same public video.",
     ),
   ],
-  [P.ttmp4, "/27-tiktok-mp3-4sA.html", "/browser-guide/", P.faq],
+  [P.ttmp4, "/tiktok-to-mp3/", "/browser-guide/", P.faq],
 );
 add(
   P.instagram,
@@ -591,10 +591,10 @@ add(
     q("Will a vertical TikTok clip stay vertical?", "Yes. SaveVideos keeps the source dimensions. A portrait video can have empty space on either side when played on a wide screen."),
     q("Why is my MP4 silent?", "Check the player volume and try the original post. If the available file has no audio track, saving it as MP4 cannot restore the missing sound."),
   ],
-  [P.tiktok, "/27-tiktok-mp3-4sA.html", "/108-mp4-to-mp3.html", "/browser-guide/"],
+  [P.tiktok, "/tiktok-to-mp3/", "/mp4-to-mp3/", "/browser-guide/"],
 );
 add(
-  "/19-ssyoutube-8AZ.html",
+  "/ssyoutube/",
   "ssYouTube Links: Use a Public YouTube Video URL",
   "Using a YouTube Link Without a URL Shortcut",
   "Understand ssYouTube-style links and use a normal public YouTube URL with this browser downloader. No hostname shortcut or helper extension is required.",
@@ -617,7 +617,7 @@ add(
   [P.youtube, P.mp3, P.how],
 );
 add(
-  "/15-how-to-download-youtube-video-on-iphone-5kS.html",
+  "/youtube-downloader-iphone/",
   "Save YouTube Videos on iPhone: Browser Download Guide",
   "Save a Public YouTube Video on iPhone",
   "Use a browser to save an available public YouTube MP4 on iPhone. Find browser downloads, check the file and move it to Photos when supported.",
@@ -644,7 +644,7 @@ add(
   [P.youtube, P.mp3, P.transcript],
 );
 add(
-  "/16-youtube-downloader-app-6mm.html",
+  "/youtube-downloader-android/",
   "YouTube Downloads on Android: No APK Required",
   "Download Public YouTube Videos on Android",
   "Save an available public YouTube MP4 or MP3 in your Android browser. No APK is distributed here; use browser downloads to locate the finished file.",
@@ -669,7 +669,7 @@ add(
 // Guides for unimplemented resources: useful distinctions, explicit availability and noindex.
 const unavailable = [
   [
-    "/9-how-to-download-facebook-video-8GJ.html",
+    "/facebook-video-downloader/",
     "Facebook Video Downloads: Availability Guide",
     "Facebook video downloads",
     "A Facebook post can contain a video, photos, a live stream or several attachments. A saved post inside an account is not necessarily a downloaded media file.",
@@ -677,7 +677,7 @@ const unavailable = [
     "If a creator or an official interface offers a download control for a video you may save, use that available control. Keep private group posts, messages and account credentials outside this downloader.",
   ],
   [
-    "/10-how-to-download-dailymotion-video-2YB.html",
+    "/dailymotion-video-downloader/",
     "Dailymotion Download Guide: Links & Access",
     "Dailymotion downloads",
     "A Dailymotion page address identifies a hosted video, while an expiring media URL identifies one delivery resource. They are not interchangeable file formats.",
@@ -685,7 +685,7 @@ const unavailable = [
     "Regional availability, uploader settings and account access can affect playback and file access separately. This application does not use a login or bypass those restrictions.",
   ],
   [
-    "/11-how-to-download-vimeo-video-1.html",
+    "/vimeo-video-downloader/",
     "Vimeo Download Guide: Owner-Enabled Files",
     "Vimeo downloads",
     "A Vimeo video can have owner-controlled download permissions. Public playback metadata alone does not prove that a downloadable original file is available.",
@@ -693,7 +693,7 @@ const unavailable = [
     "Look for the download option made available by the owner or use an authorized owner workflow. A private file API requires proper access; copying a player configuration is not a substitute.",
   ],
   [
-    "/7-how-to-download-vk-music-videos-photos-5Sw.html",
+    "/vk-video-downloader/",
     "VK Media Guide: Video, Audio & Access Limits",
     "VK media downloads",
     "VK video, music and photo resources have different formats and access rules. A page containing several resources cannot be represented by one generic download URL.",
@@ -701,7 +701,7 @@ const unavailable = [
     "Do not enter VK credentials into this service. A private resource or a file needing an authorized session is outside the supported public-media workflow.",
   ],
   [
-    "/13TA/reddit-video-downloader",
+    "/reddit-video-downloader/",
     "Reddit Video Guide: Picture and Sound Tracks",
     "Reddit video downloads",
     "Some hosted video delivery separates picture from sound. Downloading a video-only track can therefore produce a playable picture with no audio.",
@@ -709,7 +709,7 @@ const unavailable = [
     "Check whether an allowed source provides a complete file. A Reddit post can link to another website rather than a Reddit-hosted video; that external source needs its own verified integration.",
   ],
   [
-    "/download-from-pinterest",
+    "/pinterest-video-downloader/",
     "Pinterest Video Guide: Pins, Images & Boards",
     "Pinterest video downloads",
     "A Pin may be a still image, an outbound link or a video. A board is a collection rather than one downloadable video file.",
@@ -717,7 +717,7 @@ const unavailable = [
     "Use an owner-provided download or export option when available and permitted. Do not infer video quality or file availability from the thumbnail of a Pin.",
   ],
   [
-    "/22-threads-downloader-7rb.html",
+    "/threads-downloader/",
     "Threads Media Guide: Posts and Video Links",
     "Threads video downloads",
     "A Threads post can contain text, images or video. Its social post address is not itself an MP4 file address.",
@@ -725,7 +725,7 @@ const unavailable = [
     "Treat public visibility and reuse permission as separate questions. Multi-item posts and signed-in account browsing require capabilities that are not provided here.",
   ],
   [
-    "/20-download-instagram-stories-3cK.html",
+    "/instagram-stories-downloader/",
     "Instagram Stories: Download Availability & Limits",
     "Instagram Stories",
     "Stories have a different lifecycle and access pattern from Reels or permanent video posts. A Reel downloader should not be described as a Story downloader.",
@@ -733,7 +733,7 @@ const unavailable = [
     "For content you control, use an available owner export or saving workflow. For supported public Reels, use the dedicated Reel page instead.",
   ],
   [
-    "/26-instagram-viewer-7ZD.html",
+    "/instagram-viewer/",
     "Instagram Viewer Guide: Profiles vs Video Posts",
     "Instagram profile viewing",
     "Viewing a profile, browsing its grid and saving one video are different tasks. A post link does not provide permission to enumerate private account content.",
@@ -741,7 +741,7 @@ const unavailable = [
     "Use the Instagram post or Reel URL on its matching video page. Do not submit passwords, profile exports or session cookies to this application.",
   ],
   [
-    "/27-tiktok-mp3-4sA.html",
+    "/tiktok-to-mp3/",
     "TikTok Audio Guide: MP3 Availability",
     "TikTok audio and MP3",
     "An MP4 can contain audio, but renaming it to .mp3 does not convert that audio. A sound page and a video page also identify different resources.",
@@ -769,7 +769,7 @@ for (const [path, title, topic, a, b, c] of unavailable)
     false,
   );
 add(
-  "/26-instagram-viewer-7ZD.html",
+  "/instagram-viewer/",
   "Instagram Video Viewer",
   "Instagram Video Viewer",
   "Paste a public Instagram Reel or video post link. Wait for the player and press play. Profile browsing and private posts are unavailable.",
@@ -789,7 +789,7 @@ add(
   false,
 );
 add(
-  "/20-download-instagram-stories-3cK.html",
+  "/instagram-stories-downloader/",
   "Instagram Story Video Downloader",
   "Instagram Story Video Downloader",
   "Paste one active public video Story URL with its numeric ID. Expired Stories, photos and Stories requiring login cannot be retrieved.",
@@ -809,7 +809,7 @@ add(
   false,
 );
 add(
-  "/22-threads-downloader-7rb.html",
+  "/threads-downloader/",
   "Threads Video Downloader",
   "Threads Video Downloader",
   "Paste a public threads.com or threads.net post link. Only posts publishing a direct video file in their public preview can be downloaded.",
@@ -829,7 +829,7 @@ add(
   false,
 );
 add(
-  "/13TA/reddit-video-downloader",
+  "/reddit-video-downloader/",
   "Reddit Video Downloader",
   "Reddit Video Downloader",
   "Use a single public Reddit video post or a direct v.redd.it MP4 link. A direct video track may be silent. Posts that require sign-in cannot be processed.",
@@ -850,42 +850,42 @@ add(
 );
 const conversions = [
   [
-    "/107-convert-to-mp4.html",
+    "/mp4-converter/",
     "Video to MP4 Guide: Container and Codec",
     "Convert video to MP4",
     "MP4 describes a container, while H.264, HEVC and AAC describe codecs inside a file. Moving compatible streams to a new container is remuxing; changing the encoding is transcoding.",
     "Before converting, identify the video codec, audio codec and player you need. A .mp4 extension alone does not guarantee that a phone or browser can decode the contents.",
   ],
   [
-    "/108-mp4-to-mp3.html",
+    "/mp4-to-mp3/",
     "MP4 to MP3 Guide: Extract Audio Correctly",
     "MP4 to MP3 conversion",
     "MP4 can contain both video and audio. MP3 is an audio format, so conversion discards the picture and encodes the audio rather than changing only the filename.",
     "Keep an original copy and check the audio language before conversion. A larger output bitrate cannot restore information already lost from a compressed source. Public YouTube audio has its own working MP3 page here.",
   ],
   [
-    "/109-mov-to-mp4.html",
+    "/mov-to-mp4/",
     "MOV to MP4 Guide: Remux or Re-encode?",
     "MOV to MP4 conversion",
     "MOV and MP4 containers can hold related codec families. Whether a lossless container change works depends on the actual tracks, not just the extensions.",
     "An iPhone recording may use a codec your intended player does not support. Check whether you need a container change or video re-encoding, and verify audio, orientation and duration after processing.",
   ],
   [
-    "/110-mp4-to-gif.html",
+    "/mp4-to-gif/",
     "MP4 to GIF Guide: Size, Frames and No Audio",
     "MP4 to GIF conversion",
     "GIF represents animation frames rather than a normal video/audio container. An animated GIF has no audio track and can be much larger than a short compressed video.",
     "Choose a short time range, practical dimensions and frame rate before conversion. Keep MP4 when sound, longer playback or efficient file size matters. This page does not offer a local upload or conversion control.",
   ],
   [
-    "/111-mkv-to-mp4.html",
+    "/mkv-to-mp4/",
     "MKV to MP4 Guide: Keep Compatible Tracks",
     "MKV to MP4 conversion",
     "An MKV can hold several audio and subtitle tracks. MP4 does not support every MKV track type, so a container change can require choosing or converting individual tracks.",
     "Check the required audio language and subtitles before processing. A successful file opening is not proof that every track survived; compare duration and the specific tracks you wanted.",
   ],
   [
-    "/112-webm-to-mp4.html",
+    "/webm-to-mp4/",
     "WebM to MP4 Guide: Codec Compatibility",
     "WebM to MP4 conversion",
     "WebM often uses codecs such as VP9 or AV1 with Opus audio. Whether an MP4 player supports those combinations depends on the device and software.",
@@ -1018,7 +1018,7 @@ add(
   [P.home, P.how, P.faq],
 );
 add(
-  "/2cC/apk",
+  "/android-downloader/",
   "Android Downloader Guide: No APK Distributed",
   "Android Browser Downloads — No APK Required",
   "Use the supported web downloader on Android. This project has no APK download; learn how to save and find files through your browser.",
@@ -1034,7 +1034,7 @@ add(
     ),
   ],
   [],
-  [P.home, "/16-youtube-downloader-app-6mm.html", P.how],
+  [P.home, "/youtube-downloader-android/", P.how],
 );
 add(
   P.privacy,
@@ -1075,7 +1075,7 @@ add(
   [P.privacy, P.faq],
 );
 add(
-  "/1/EULA.html",
+  "/eula/",
   "SaveVideos Web Application Use Agreement",
   "Web Application Use Agreement",
   "Review the scope of this independent web build. No official helper extension, mobile installer or reference-service software licence is provided.",
@@ -1095,7 +1095,7 @@ add(
   false,
 );
 add(
-  "/1/contact.php",
+  "/contact/",
   "Report a Download Problem: Details to Include",
   "Report a Download Problem",
   "Learn what to include in a useful download error report: page, source, chosen format, language and exact error, without private tokens.",
@@ -1115,7 +1115,7 @@ add(
   false,
 );
 add(
-  "/1/api.php",
+  "/api-guide/",
   "Local Media API: Resolve, Formats and Download Jobs",
   "Local Media API Guide",
   "Understand the local same-origin media API, operation types, session-bound format downloads, errors and five-minute job expiry.",
@@ -1139,7 +1139,7 @@ add(
   false,
 );
 add(
-  "/1/webmaster.php",
+  "/webmasters/",
   "Webmaster Information: Local Integration Limits",
   "Information for Webmasters",
   "Review integration limits for this local downloader. No partner programme, advertising widget, public remote API or revenue-sharing scheme is configured.",
@@ -1155,11 +1155,11 @@ add(
     ),
   ],
   [],
-  ["/1/api.php", P.privacy, P.how],
+  ["/api-guide/", P.privacy, P.how],
   false,
 );
 add(
-  "/1/advertising.php",
+  "/advertising/",
   "Advertising Information: No Ads in This Build",
   "Advertising Information",
   "This independent downloader has no configured advertising inventory, campaign submission service or verified audience statistics.",
@@ -1175,7 +1175,7 @@ add(
     ),
   ],
   [],
-  [P.privacy, "/1/webmaster.php"],
+  [P.privacy, "/webmasters/"],
   false,
 );
 pages
@@ -1228,7 +1228,7 @@ for (const [tool, profile] of Object.entries(conversionProfiles)) {
 }
 for (const [path, name, intro, sections] of [
   [
-    "/7-how-to-download-vk-music-videos-photos-5Sw.html",
+    "/vk-video-downloader/",
     "VK Video Downloader",
     "Download an accessible public VK or VK Video clip as MP4. Paste a single video link and choose an available source quality.",
     [
@@ -1243,7 +1243,7 @@ for (const [path, name, intro, sections] of [
     ],
   ],
   [
-    "/10-how-to-download-dailymotion-video-2YB.html",
+    "/dailymotion-video-downloader/",
     "Dailymotion Video Downloader",
     "Download a public Dailymotion video as MP4. Paste one video link, select an available source quality and save the prepared file.",
     [
@@ -1258,7 +1258,7 @@ for (const [path, name, intro, sections] of [
     ],
   ],
   [
-    "/11-how-to-download-vimeo-video-1.html",
+    "/vimeo-video-downloader/",
     "Vimeo Video Downloader",
     "Download an accessible public Vimeo video as MP4. Paste its video or public player URL and choose an available source quality.",
     [
@@ -1273,7 +1273,7 @@ for (const [path, name, intro, sections] of [
     ],
   ],
   [
-    "/9-how-to-download-facebook-video-8GJ.html",
+    "/facebook-video-downloader/",
     "Facebook Video Downloader",
     "Save an accessible public Facebook video as MP4. Paste a video, Reel or watch link and review the returned file before downloading.",
     [
@@ -1288,7 +1288,7 @@ for (const [path, name, intro, sections] of [
     ],
   ],
   [
-    "/download-from-pinterest",
+    "/pinterest-video-downloader/",
     "Pinterest Video Downloader",
     "Paste a public video Pin URL to download its available MP4. Review its title and duration before saving the file.",
     [
@@ -1303,7 +1303,7 @@ for (const [path, name, intro, sections] of [
     ],
   ],
   [
-    "/27-tiktok-mp3-4sA.html",
+    "/tiktok-to-mp3/",
     "TikTok to MP3 Converter",
     "Convert the audio from one public TikTok video into a real MP3 file. Paste the complete video link, wait for conversion, then download the audio.",
     [
@@ -1342,8 +1342,7 @@ add("/browser-guide/", "Where to Find Downloaded Videos on Your Device", "Find y
    s("Android phones", "Open Downloads from the browser menu or the Downloads folder in your file manager. If there are several copies, check the newest file first."),
    s("If the file is missing", "Check whether the browser lists a failed transfer. Keep the page open while a file is being prepared. If the link has expired, submit the original public video address again.")],
   [], ["/tools/", P.install, P.faq]);
-pages.get("/27-tiktok-mp3-4sA.html").related = [P.ttmp4, P.tiktok, "/108-mp4-to-mp3.html"];
-pages.set("/19wr/", { ...pages.get("/"), path: "/19wr/", canonical: "/" });
+pages.get("/tiktok-to-mp3/").related = [P.ttmp4, P.tiktok, "/mp4-to-mp3/"];
 export function getSeoPage(path) {
   return pages.get(path);
 }

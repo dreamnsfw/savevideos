@@ -199,14 +199,14 @@ try {
   });
   assert("cross-origin API rejected", forbidden.status() === 403);
   const paths = [
-    "/1-youtube-video-downloader-22wW/",
-    "/9-how-to-download-facebook-video-8GJ.html",
-    "/15xA/download-from-instagram",
-    "/100-how-to-1QT.html",
-    "/1/terms.html",
-    "/3tZ/privacy-policy.html",
-    "/107-convert-to-mp4.html",
-    "/1OD/user.php",
+    "/youtube-video-downloader/",
+    "/facebook-video-downloader/",
+    "/instagram-video-downloader/",
+    "/how-to/",
+    "/terms/",
+    "/privacy-policy/",
+    "/mp4-converter/",
+    "/browser-downloader/",
   ];
   for (const route of paths) {
     const response = await page.goto(base + route, {

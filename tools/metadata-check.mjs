@@ -9,8 +9,8 @@ try {
   const page = await browser.newPage();
   for (const path of [
     "/",
-    "/114-youtube-subtitles-download.html",
-    "/113-youtube-transcript.html",
+    "/youtube-subtitles/",
+    "/youtube-transcript/",
   ]) {
     await page.goto("http://127.0.0.1:3000" + path);
     await page

@@ -9,13 +9,13 @@ import {
 import { pageSource } from "../server/capabilities.js";
 import { sourceKind } from "../server/source-resolver.js";
 test("source-specific tools cannot silently perform another platform operation", () => {
-  assert.equal(pageSource("/27-tiktok-mp3-4sA.html"), "tiktok");
+  assert.equal(pageSource("/tiktok-to-mp3/"), "tiktok");
   assert.equal(
     sourceKind("https://www.youtube.com/watch?v=BaW_jenozKc"),
     "youtube",
   );
   assert.notEqual(
-    pageSource("/27-tiktok-mp3-4sA.html"),
+    pageSource("/tiktok-to-mp3/"),
     sourceKind("https://www.youtube.com/watch?v=BaW_jenozKc"),
   );
   assert.equal(pageSource("/"), null);
@@ -80,7 +80,7 @@ test("progressive provider formats exclude DRM, separate audio/video, low qualit
 });
 test("new converters and public tools render real controls without stale unavailable messages", async () => {
   const { renderPage } = await import("../server/views.js");
-  for (const path of ["/download-from-pinterest", "/27-tiktok-mp3-4sA.html"]) {
+  for (const path of ["/pinterest-video-downloader/", "/tiktok-to-mp3/"]) {
     const html = renderPage(path);
     assert.match(html, /id="download-form"/);
     assert.doesNotMatch(html, /This service is not available in this build/);
@@ -89,7 +89,7 @@ test("new converters and public tools render real controls without stale unavail
       /conversion is not implemented here|Pin extraction.*not connected/,
     );
   }
-  const html = renderPage("/108-mp4-to-mp3.html");
+  const html = renderPage("/mp4-to-mp3/");
   assert.match(html, /id="conversion-form"/);
   assert.doesNotMatch(
     html,

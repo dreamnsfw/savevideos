@@ -70,7 +70,7 @@ try {
       actions,
     });
   }
-  await page.goto(base + "/114-youtube-subtitles-download.html");
+  await page.goto(base + "/youtube-subtitles/");
   await page
     .locator("#video-url")
     .fill("https://www.youtube.com/watch?v=nDLn8s0nlrE");
@@ -147,11 +147,11 @@ try {
       () => document.querySelector("#status").dataset.state === "error",
     );
     report.captions.expiryHandled =
-      page.url().endsWith("/114-youtube-subtitles-download.html") &&
+      page.url().endsWith("/youtube-subtitles/") &&
       (await page.locator("#status").innerText()).includes("expired");
     await page.unroute("**/api/download/**");
   }
-  await page.goto(base + "/113-youtube-transcript.html");
+  await page.goto(base + "/youtube-transcript/");
   await page
     .locator("#video-url")
     .fill("https://www.youtube.com/watch?v=nDLn8s0nlrE");

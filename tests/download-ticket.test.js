@@ -20,7 +20,7 @@ test("download tickets are short-lived, session-bound, and hide source URLs", ()
       localFile: "C:/private/cache.mp4",
     },
     inputUrl: "https://www.tiktok.com/@creator/video/1234567890123456789",
-    page: "/16Em/download-from-tiktok",
+    page: "/tiktok-video-downloader/",
   });
 
   assert.ok(!ticket.includes("media.example"));
@@ -35,7 +35,7 @@ test("download tickets are short-lived, session-bound, and hide source URLs", ()
       url: "https://media.example/video?secret=signature",
     },
     inputUrl: "https://www.tiktok.com/@creator/video/1234567890123456789",
-    page: "/16Em/download-from-tiktok",
+    page: "/tiktok-video-downloader/",
   });
   assert.equal(readDownloadTicket(ticket, "b".repeat(64), now), null);
   assert.equal(readDownloadTicket(ticket, owner, now + 60_001), null);

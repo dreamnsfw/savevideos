@@ -87,9 +87,9 @@ try {
     if (
       [
         "/",
-        "/16Em/download-from-tiktok",
+        "/tiktok-video-downloader/",
         "/youtube-music-downloader/",
-        "/114-youtube-subtitles-download.html",
+        "/youtube-subtitles/",
       ].includes(profile.path)
     ) {
       for (const width of [1440, 390]) {
@@ -151,7 +151,7 @@ try {
   });
   const home = await (await fetch(base + "/")).text(),
     unsupported = await (
-      await fetch(base + "/22-threads-downloader-7rb.html")
+      await fetch(base + "/threads-downloader/")
     ).text();
   report.production.push({
     name: "production home indexable",

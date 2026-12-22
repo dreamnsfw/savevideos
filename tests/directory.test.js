@@ -5,6 +5,26 @@ import { routeAliases } from "../server/route-aliases.js";
 import { renderCaptions } from "../server/captions.js";
 import { getSeoPage } from "../server/seo-pages.js";
 import { sitemapPaths } from "../server/seo.js";
+import { audioPage, pageOperation } from "../server/capabilities.js";
+
+test("all page links point to clean canonical routes", () => {
+  const origin = "https://www.savevideos.us";
+  const paths = new Set(["/", ...routes.keys()]);
+  for (const path of paths) {
+    assert.match(path, /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?$/);
+    const html = renderPage(path, { ...flags, publicOrigin: origin, indexable: true });
+    assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`), path);
+    for (const [, href] of html.matchAll(/<a\b[^>]* href="([^"]+)"/g)) {
+      const url = new URL(href, origin + path);
+      if (url.origin === origin) assert.ok(paths.has(url.pathname), path + " links to " + href);
+    }
+  }
+  assert.equal(pageOperation("/youtube-transcript/"), "transcript");
+  assert.equal(pageOperation("/youtube-subtitles/"), "subtitles");
+  assert.equal(pageOperation("/mp4-to-mp3/"), "convert");
+  assert.ok(audioPage(routeAliases.get("/27-tiktok-mp3-4sA.html")));
+  assert.ok(!audioPage("/tiktok-to-mp4/"));
+});
 
 test("TikTok MP4 is an independent indexable video tool", () => {
   const path = "/tiktok-to-mp4/";
@@ -46,10 +66,10 @@ test("directory groups tools with unique working routes and direct TikTok audio 
   assert.equal(new Set(links).size, links.length);
   for (const link of links) assert.ok(routes.has(link), link);
   assert.equal(directory.match(/class="tool-group"/g).length, 6);
-  const mp3 = "/27-tiktok-mp3-4sA.html";
+  const mp3 = "/tiktok-to-mp3/";
   assert.ok(links.includes(mp3));
   for (const path of [
-    "/16Em/download-from-tiktok",
+    "/tiktok-video-downloader/",
     mp3,
     "/tiktok-to-mp4/",
   ]) {
@@ -68,7 +88,7 @@ test("directory groups tools with unique working routes and direct TikTok audio 
     assert.ok(tools.includes(`href="${path}" aria-current="page"`));
   }
   assert.doesNotMatch(
-    renderPage("/108-mp4-to-mp3.html", flags),
+    renderPage("/mp4-to-mp3/", flags),
     /Not available/,
   );
 });

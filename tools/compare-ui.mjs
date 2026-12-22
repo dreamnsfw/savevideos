@@ -25,16 +25,16 @@ const report = {
   comparisons: [],
 };
 let templates = [
-  ["home", "/19wr/"],
-  ["service-youtube", "/1-youtube-video-downloader-22wW/"],
-  ["service-facebook", "/9-how-to-download-facebook-video-8GJ.html"],
-  ["how-to", "/100-how-to-1QT.html"],
-  ["terms", "/1/terms.html"],
-  ["privacy", "/3tZ/privacy-policy.html"],
-  ["converter", "/108-mp4-to-mp3.html"],
-  ["install", "/1OD/user.php"],
-  ["faq", "/1/faq.php"],
-  ["contact", "/1/contact.php"],
+  ["home", "/", "/19wr/"],
+  ["service-youtube", "/youtube-video-downloader/", "/1-youtube-video-downloader-22wW/"],
+  ["service-facebook", "/facebook-video-downloader/", "/9-how-to-download-facebook-video-8GJ.html"],
+  ["how-to", "/how-to/", "/100-how-to-1QT.html"],
+  ["terms", "/terms/", "/1/terms.html"],
+  ["privacy", "/privacy-policy/", "/3tZ/privacy-policy.html"],
+  ["converter", "/mp4-to-mp3/", "/108-mp4-to-mp3.html"],
+  ["install", "/browser-downloader/", "/1OD/user.php"],
+  ["faq", "/faq/", "/1/faq.php"],
+  ["contact", "/contact/", "/1/contact.php"],
 ];
 if (process.env.COMPARE_TEMPLATES) {
   const selected = process.env.COMPARE_TEMPLATES.split(",");
@@ -58,10 +58,10 @@ const artifact = async (filename) => {
     data_base64: b.toString("base64"),
   };
 };
-for (const [name, route] of templates) {
+for (const [name, route, referencePath] of templates) {
   let refReady = false;
   try {
-    await ref.goto("https://en1.savefrom.net" + route, {
+    await ref.goto("https://en1.savefrom.net" + referencePath, {
       waitUntil: "domcontentloaded",
       timeout: 45000,
     });

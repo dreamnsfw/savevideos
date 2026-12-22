@@ -1,176 +1,177 @@
 [
-  { "path": "/tools/", "label": "All tools", "heading": "All download and conversion tools" },
-  { "path": "/browser-guide/", "label": "Browser guide", "heading": "Save videos in your browser" },
   {
-    "path": "/1-youtube-video-downloader-22wW/",
+    "path": "/tools/",
+    "label": "All tools",
+    "heading": "All download and conversion tools"
+  },
+  {
+    "path": "/browser-guide/",
+    "label": "Browser guide",
+    "heading": "Save videos in your browser"
+  },
+  {
+    "path": "/youtube-video-downloader/",
     "label": "YouTube",
     "heading": "YouTube Video Downloader",
     "referenceTitle": "Download Youtube Videos for Free - SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/9-how-to-download-facebook-video-8GJ.html",
+    "path": "/facebook-video-downloader/",
     "label": "Facebook",
     "heading": "Download Facebook Videos",
     "referenceTitle": "Facebook Video Downloader - Free & Fast | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/15xA/download-from-instagram",
+    "path": "/instagram-video-downloader/",
     "label": "Instagram",
     "heading": "Download Instagram Videos & Photos Without Watermark",
     "referenceTitle": "Instagram Video & Photo Downloader Without Watermark",
     "referenceStatus": 200
   },
   {
-    "path": "/16Em/download-from-tiktok",
+    "path": "/tiktok-video-downloader/",
     "label": "TikTok",
     "heading": "TikTok Video Downloader",
     "referenceTitle": "TikTok HD Video Downloads - Quick & Easy with SaveFrom",
     "referenceStatus": 200
   },
   {
-    "path": "/100-how-to-1QT.html",
+    "path": "/how-to/",
     "label": "How to",
     "heading": "How to",
     "referenceTitle": "How-To Guides | Download & Convert with SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/1OD/user.php",
+    "path": "/browser-downloader/",
     "label": "Install",
     "heading": "Download files from the most popular websites via Savefrom.net helper!",
     "referenceTitle": "Youtube Downloader: all in one extension to get Vimeo, Facebook, Dailymotion videos for free",
     "referenceStatus": 200
   },
   {
-    "path": "/19wr/",
-    "label": "Video downloader",
-    "heading": "",
-    "referenceTitle": "Free Online Video Downloader - SaveFrom.net",
-    "referenceStatus": 200
-  },
-  {
-    "path": "/1/terms.html",
+    "path": "/terms/",
     "label": "Terms of Service",
     "heading": "Savefrom™ Terms of Service",
     "referenceTitle": "Terms of Service",
     "referenceStatus": 200
   },
   {
-    "path": "/3tZ/privacy-policy.html",
+    "path": "/privacy-policy/",
     "label": "Privacy Policy",
     "heading": "SAVEFROM™ PRIVACY POLICY",
     "referenceTitle": "Privacy Policy",
     "referenceStatus": 200
   },
   {
-    "path": "/10-how-to-download-dailymotion-video-2YB.html",
+    "path": "/dailymotion-video-downloader/",
     "label": "dailymotion.com",
     "heading": "Dailymotion Video Downloader",
     "referenceTitle": "Dailymotion Video Downloader - Online and Free!",
     "referenceStatus": 200
   },
   {
-    "path": "/11-how-to-download-vimeo-video-1.html",
+    "path": "/vimeo-video-downloader/",
     "label": "vimeo.com",
     "heading": "Vimeo Video Downloader",
     "referenceTitle": "Vimeo Video Downloader - Download Vimeo Videos Online",
     "referenceStatus": 200
   },
   {
-    "path": "/7-how-to-download-vk-music-videos-photos-5Sw.html",
+    "path": "/vk-video-downloader/",
     "label": "vk.com",
     "heading": "VK Video Downloader",
     "referenceTitle": "VK Video Downloader - Save VK Photo, Music & Videos Online",
     "referenceStatus": 200
   },
   {
-    "path": "/13TA/reddit-video-downloader",
+    "path": "/reddit-video-downloader/",
     "label": "reddit.com",
     "heading": "Reddit Video Downloader",
     "referenceTitle": "SaveFrom.net - Reddit Video Downloader | Download Reddit Videos Easily",
     "referenceStatus": 200
   },
   {
-    "path": "/download-from-pinterest",
+    "path": "/pinterest-video-downloader/",
     "label": "pinterest.com",
     "heading": "Pinterest Video Downloader - Download HD Videos Without Watermark",
     "referenceTitle": "Pinterest Video Downloader - HD, No Watermark, Free",
     "referenceStatus": 200
   },
   {
-    "path": "/22-threads-downloader-7rb.html",
+    "path": "/threads-downloader/",
     "label": "Threads",
     "heading": "Download Videos from Threads",
     "referenceTitle": "Download Threads Videos & Photos with SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/107-convert-to-mp4.html",
+    "path": "/mp4-converter/",
     "label": "MP4 Converter",
     "heading": "Convert Video to MP4 Online Free - MP4 Converter",
     "referenceTitle": "Convert Video to MP4 Online Free - MP4 Converter | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/108-mp4-to-mp3.html",
+    "path": "/mp4-to-mp3/",
     "label": "MP4 to MP3",
     "heading": "MP4 to MP3 Converter - Download Video to MP3 Free Online",
     "referenceTitle": "MP4 to MP3 Converter - Download Video to MP3 Free Online | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/109-mov-to-mp4.html",
+    "path": "/mov-to-mp4/",
     "label": "MOV to MP4",
     "heading": "Convert MOV to MP4 Online - Fast & Free Video Conversion",
     "referenceTitle": "MOV to MP4 Converter: Free Online Conversion | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/110-mp4-to-gif.html",
+    "path": "/mp4-to-gif/",
     "label": "MP4 to GIF",
     "heading": "Converting MP4 to GIF and GIF to MP4: Your Complete Guide",
     "referenceTitle": "MP4 to GIF Converter: Create GIFs from Videos Online | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/111-mkv-to-mp4.html",
+    "path": "/mkv-to-mp4/",
     "label": "MKV to MP4",
     "heading": "MKV to MP4 Converter – Convert MKV to MP4 Online for Free",
     "referenceTitle": "MKV to MP4 Converter: Free and Lossless Online Conversion",
     "referenceStatus": 200
   },
   {
-    "path": "/112-webm-to-mp4.html",
+    "path": "/webm-to-mp4/",
     "label": "WEBM to MP4",
     "heading": "WEBM to MP4 Converter – Professional Online Conversion",
     "referenceTitle": "WEBM to MP4 Converter: Fast and Free Online | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/113-youtube-transcript.html",
+    "path": "/youtube-transcript/",
     "label": "YouTube Transcript",
     "heading": "YouTube Transcript Generator - Copy or Download Video Text",
     "referenceTitle": "YouTube Transcript Generator - Copy or Download Video Text | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/114-youtube-subtitles-download.html",
+    "path": "/youtube-subtitles/",
     "label": "YouTube Subtitles",
     "heading": "Download YouTube Subtitles - SRT, VTT and TXT Files",
     "referenceTitle": "Download YouTube Subtitles - Save SRT, VTT or TXT Files | SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/21-youtube-to-mp4-40LR.html",
+    "path": "/youtube-to-mp4/",
     "label": "YouTube to mp4",
     "heading": "Download YouTube Videos in MP4 Format",
     "referenceTitle": "Convert YouTube Videos to MP4 Files - Free YouTube to MP4 Converter",
     "referenceStatus": 200
   },
   {
-    "path": "/23-youtube-shorts-downloader-8iv.html",
+    "path": "/youtube-shorts-downloader/",
     "label": "YouTube Shorts",
     "heading": "YouTube Shorts Downloader",
     "referenceTitle": "YouTube Shorts Downloader - Fast and Free | SaveFrom.ne",
@@ -184,42 +185,42 @@
     "referenceStatus": 200
   },
   {
-    "path": "/19-ssyoutube-8AZ.html",
+    "path": "/ssyoutube/",
     "label": "ssYouTube",
     "heading": "Download Youtube videos via ssyoutube.com",
     "referenceTitle": "ssYoutube - Download a YouTube Video via ssYouTube.com",
     "referenceStatus": 200
   },
   {
-    "path": "/15-how-to-download-youtube-video-on-iphone-5kS.html",
+    "path": "/youtube-downloader-iphone/",
     "label": "iPhone",
     "heading": "Download YouTube Videos on iPhone, iPad, or Mac",
     "referenceTitle": "Download Youtube Video on Iphone, Ipad or Mac",
     "referenceStatus": 200
   },
   {
-    "path": "/16-youtube-downloader-app-6mm.html",
+    "path": "/youtube-downloader-android/",
     "label": "APP",
     "heading": "Download YouTube Videos on Android",
     "referenceTitle": "Youtube Video Downloader App for Android (APK)",
     "referenceStatus": 200
   },
   {
-    "path": "/20-download-instagram-stories-3cK.html",
+    "path": "/instagram-stories-downloader/",
     "label": "IG stories",
     "heading": "Instagram Stories Downloader",
     "referenceTitle": "Instagram Story Download - SaveFrom.net",
     "referenceStatus": 200
   },
   {
-    "path": "/25-instagram-reels-download-5Ie.html",
+    "path": "/instagram-reels-downloader/",
     "label": "Instagram reels",
     "heading": "Instagram Reels Downloader",
     "referenceTitle": "Instagram Reels Downloader - Without Watermark, Free",
     "referenceStatus": 200
   },
   {
-    "path": "/26-instagram-viewer-7ZD.html",
+    "path": "/instagram-viewer/",
     "label": "Instagram viewer",
     "heading": "Free Instagram Viewer",
     "referenceTitle": "Unlock Instagram's Secrets with Our Free Instagram Viewer - SaveFrom.net",
@@ -233,56 +234,56 @@
     "referenceStatus": 200
   },
   {
-    "path": "/27-tiktok-mp3-4sA.html",
+    "path": "/tiktok-to-mp3/",
     "label": "TikTok mp3",
     "heading": "Download TikTok Videos as MP3s for Free",
     "referenceTitle": "Tiktok to mp3 - Download Music from Tiktok for Free",
     "referenceStatus": 200
   },
   {
-    "path": "/2cC/apk",
+    "path": "/android-downloader/",
     "label": "APK",
     "heading": "Download YouTube    videos right to your Android phone",
     "referenceTitle": "Download music to Android phone from Youtube - SaveFrom.Net App for Android (Apk)",
     "referenceStatus": 200
   },
   {
-    "path": "/1/faq.php",
+    "path": "/faq/",
     "label": "FAQ",
     "heading": "FAQ - Frequently Asked Questions",
     "referenceTitle": "Savefrom.net not working? Find solution here!",
     "referenceStatus": 200
   },
   {
-    "path": "/1/webmaster.php",
+    "path": "/webmasters/",
     "label": "For webmasters",
     "heading": "Partnership Program for Webmasters",
     "referenceTitle": "Savefrom.net partnership program for webmasters",
     "referenceStatus": 200
   },
   {
-    "path": "/1/contact.php",
+    "path": "/contact/",
     "label": "Feedback",
     "heading": "Feedback",
     "referenceTitle": "Feedback",
     "referenceStatus": 200
   },
   {
-    "path": "/1/api.php",
+    "path": "/api-guide/",
     "label": "API",
     "heading": "SaveFrom API",
     "referenceTitle": "API",
     "referenceStatus": 200
   },
   {
-    "path": "/1/advertising.php",
+    "path": "/advertising/",
     "label": "Advertising",
     "heading": "Advertising Terms",
     "referenceTitle": "Advertising",
     "referenceStatus": 200
   },
   {
-    "path": "/1/EULA.html",
+    "path": "/eula/",
     "label": "EULA",
     "heading": "Savefrom™ END USER LICENSE AGREEMENT",
     "referenceTitle": "EULA",

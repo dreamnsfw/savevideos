@@ -27,7 +27,7 @@ function availableForIndex(path, availability = {}) {
   const operation = pageOperation(path);
   if (operation === "unavailable") return false;
   if (
-    (path === "/" || path === "/19wr/") &&
+    path === "/" &&
     (availability.youtubeEnabled === false ||
       availability.instagramEnabled === false ||
       availability.tiktokEnabled === false ||
@@ -37,9 +37,8 @@ function availableForIndex(path, availability = {}) {
   if (operation === "convert" && availability.processingEnabled === false)
     return false;
   if (
-    /1-youtube-video-downloader|youtube-music-downloader|21-youtube-to-mp4|23-youtube-shorts|27-tiktok-mp3|15-how-to-download-youtube-video-on-iphone|16-youtube-downloader-app/.test(
-      path,
-    ) &&
+    [links.youtube, links.mp3, links.mp4, links.shorts, "/tiktok-to-mp3/",
+     "/youtube-downloader-iphone/", "/youtube-downloader-android/"].includes(path) &&
     availability.processingEnabled === false
   )
     return false;
@@ -143,7 +142,7 @@ export function structuredData(page, origin, available = true) {
       dateModified: REVIEWED,
     },
   ];
-  if (page.path !== links.home && page.path !== "/19wr/")
+  if (page.path !== links.home)
     graph.push({
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -175,7 +174,7 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   let page = getSeoPage(path);
   if (!page) return html;
   const directOnly =
-    (path === "/" || path === "/19wr/") &&
+    path === "/" &&
     !availability.youtubeEnabled &&
     !availability.instagramEnabled &&
     !availability.tiktokEnabled &&
@@ -232,17 +231,17 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   html = html.replace("</head>", social + "</head>");
   const documentPaths = [
     "/browser-guide/",
-    "/1OD/user.php",
-    "/2cC/apk",
+    "/browser-downloader/",
+    "/android-downloader/",
     links.faq,
     links.how,
     links.privacy,
     links.terms,
-    "/1/EULA.html",
-    "/1/contact.php",
-    "/1/api.php",
-    "/1/webmaster.php",
-    "/1/advertising.php",
+    "/eula/",
+    "/contact/",
+    "/api-guide/",
+    "/webmasters/",
+    "/advertising/",
   ];
   if (documentPaths.includes(path)) {
     const start = html.indexOf('<main id="main">'),
@@ -272,7 +271,7 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
         `<section class="content supplementary-guide">${content(page)}</section></main>`,
       );
   }
-  if (!html.includes('class="breadcrumbs') && path !== "/" && path !== "/19wr/")
+  if (!html.includes('class="breadcrumbs') && path !== "/")
     html = html.replace(
       '<main id="main">',
       `<main id="main"><nav class="breadcrumbs content" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>${e(page.heading)}</span></nav>`,
@@ -289,7 +288,7 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
     html = html.replace('id="download-form"', 'id="download-form" data-media-mode="mp4"')
       .replace('type="submit">Download</button>', 'type="submit">Get MP4</button>')
       .replace('placeholder="Enter the URL"', 'placeholder="Paste a TikTok video link"');
-  if (path === links.mp3 || /27-tiktok-mp3/.test(path))
+  if (path === links.mp3 || path === "/tiktok-to-mp3/")
     html = html
       .replace(
         'id="download-form"',

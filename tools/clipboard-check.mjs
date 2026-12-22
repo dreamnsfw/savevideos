@@ -9,7 +9,7 @@ try {
     permissions: ["clipboard-read", "clipboard-write"],
   });
   const page = await context.newPage();
-  await page.goto("http://127.0.0.1:3000/113-youtube-transcript.html");
+  await page.goto("http://127.0.0.1:3000/youtube-transcript/");
   const original = await fs.readFile(
     "audit/downloads/captions-user.txt",
     "utf8",

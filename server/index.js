@@ -11,7 +11,7 @@ import { extractCaptions, downloadCaptions } from "./captions.js";
 import { routeAliases } from "./route-aliases.js";
 import { mergeEnabled, prepareMerged } from "./merge.js";
 import { prepareSegmented } from "./segmented-download.js";
-import { pageOperation, pageSource } from "./capabilities.js";
+import { audioPage, pageOperation, pageSource } from "./capabilities.js";
 import { publicIndexingEnabled, sitemapPaths } from "./seo.js";
 import { getSeoPage } from "./seo-pages.js";
 import { convertUpload } from "./conversion.js";
@@ -168,13 +168,6 @@ const requestHandler = async (req, res) => {
       u.pathname = rewrittenApiPath;
       u.searchParams.delete("__path");
     }
-    if (u.pathname === "/102-youtube-music-downloader-17xN.html") {
-      res.writeHead(301, {
-        Location: new URL("/youtube-music-downloader/", publicOrigin).href,
-        "Cache-Control": "public,max-age=3600",
-      });
-      return res.end();
-    }
     if (u.pathname.startsWith("/api/"))
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
     if (
@@ -233,6 +226,7 @@ const requestHandler = async (req, res) => {
         input.url.length > 4096
       )
         throw new MediaError("Enter a valid HTTPS media URL.");
+      if (routeAliases.has(input.page)) input.page = routeAliases.get(input.page);
       if (
         input.page !== undefined &&
         input.page !== "/" &&
@@ -277,9 +271,7 @@ const requestHandler = async (req, res) => {
               ...options,
               maxBytes: resolveMaxBytes,
               signal: controller.signal,
-              audioOnly:
-                input.page === "/youtube-music-downloader/" ||
-                /27-tiktok-mp3/.test(input.page || ""),
+              audioOnly: audioPage(input.page),
             })
           : extractCaptions(input.url, {
               signal: controller.signal,
@@ -476,9 +468,7 @@ const requestHandler = async (req, res) => {
             ...options,
             maxBytes: job.maxBytes,
             signal: controller.signal,
-            audioOnly:
-              ticket.page === "/youtube-music-downloader/" ||
-              /27-tiktok-mp3/.test(ticket.page || ""),
+            audioOnly: audioPage(routeAliases.get(ticket.page) || ticket.page),
           }),
         );
         job.transientMedia = true;
@@ -648,7 +638,8 @@ const requestHandler = async (req, res) => {
       });
       return res.end(req.method === "HEAD" ? undefined : bytes);
     }
-    const canonicalPath = routeAliases.get(u.pathname) || getSeoPage(u.pathname)?.canonical;
+    const canonicalPath = routeAliases.get(u.pathname) ||
+      (routes.has(u.pathname + "/") ? u.pathname + "/" : getSeoPage(u.pathname)?.canonical);
     if (canonicalPath && canonicalPath !== u.pathname) {
       res.writeHead(301, {
         Location: new URL(canonicalPath, publicOrigin).href,
@@ -656,8 +647,7 @@ const requestHandler = async (req, res) => {
       });
       return res.end();
     }
-    const found =
-      u.pathname === "/" || u.pathname === "/19wr/" || routes.has(u.pathname);
+    const found = u.pathname === "/" || routes.has(u.pathname);
     session(req, res, true);
     res.writeHead(found ? 200 : 404, {
       "Content-Type": "text/html; charset=utf-8",

@@ -18,37 +18,37 @@ try {
   for (const [key, path, url, download] of [
     [
       "facebook",
-      "/9-how-to-download-facebook-video-8GJ.html",
+      "/facebook-video-downloader/",
       "https://www.facebook.com/video.php?v=274175099429670",
       true,
     ],
     [
       "pinterest",
-      "/download-from-pinterest",
+      "/pinterest-video-downloader/",
       "https://www.pinterest.com/pin/664281013778109217/",
       true,
     ],
     [
       "tiktok-mp3",
-      "/27-tiktok-mp3-4sA.html",
+      "/tiktok-to-mp3/",
       "https://www.tiktok.com/@islam_baraa11/video/7689546577026829589",
       true,
     ],
     [
       "vk",
-      "/7-how-to-download-vk-music-videos-photos-5Sw.html",
+      "/vk-video-downloader/",
       "https://vk.com/video205387401_165548505",
       true,
     ],
     [
       "vimeo",
-      "/11-how-to-download-vimeo-video-1.html",
+      "/vimeo-video-downloader/",
       "https://vimeo.com/1084537",
       false,
     ],
     [
       "dailymotion",
-      "/10-how-to-download-dailymotion-video-2YB.html",
+      "/dailymotion-video-downloader/",
       "https://www.dailymotion.com/video/x93blhi",
       true,
     ],

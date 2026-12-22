@@ -25,15 +25,15 @@ const appVersion = createHash("sha256")
   .digest("hex")
   .slice(0, 16);
 const paths = {
-  youtube: "/1-youtube-video-downloader-22wW/",
-  facebook: "/9-how-to-download-facebook-video-8GJ.html",
-  instagram: "/15xA/download-from-instagram",
-  tiktok: "/16Em/download-from-tiktok",
-  how: "/100-how-to-1QT.html",
-  install: "/1OD/user.php",
-  terms: "/1/terms.html",
-  privacy: "/3tZ/privacy-policy.html",
-  faq: "/1/faq.php",
+  youtube: "/youtube-video-downloader/",
+  facebook: "/facebook-video-downloader/",
+  instagram: "/instagram-video-downloader/",
+  tiktok: "/tiktok-video-downloader/",
+  how: "/how-to/",
+  install: "/browser-downloader/",
+  terms: "/terms/",
+  privacy: "/privacy-policy/",
+  faq: "/faq/",
 };
 const groups = [
   [
@@ -41,7 +41,7 @@ const groups = [
     [
       ["TikTok Video Downloader", "tiktok", paths.tiktok],
       ["TikTok to MP4", "tiktok", "/tiktok-to-mp4/"],
-      ["TikTok MP3", "tiktok", "/27-tiktok-mp3-4sA.html"],
+      ["TikTok MP3", "tiktok", "/tiktok-to-mp3/"],
     ],
   ],
   [
@@ -49,20 +49,20 @@ const groups = [
     [
       ["YouTube Video", "youtube", paths.youtube],
       ["YouTube MP3", "youtube", "/youtube-music-downloader/"],
-      ["YouTube MP4", "youtube", "/21-youtube-to-mp4-40LR.html"],
-      ["YouTube Shorts", "youtube", "/23-youtube-shorts-downloader-8iv.html"],
+      ["YouTube MP4", "youtube", "/youtube-to-mp4/"],
+      ["YouTube Shorts", "youtube", "/youtube-shorts-downloader/"],
     ],
   ],
   [
     "Instagram",
     [
       ["Instagram Video", "instagram", paths.instagram],
-      ["Instagram Reels", "instagram", "/25-instagram-reels-download-5Ie.html"],
-      ["Instagram Video Viewer", "instagram", "/26-instagram-viewer-7ZD.html"],
+      ["Instagram Reels", "instagram", "/instagram-reels-downloader/"],
+      ["Instagram Video Viewer", "instagram", "/instagram-viewer/"],
       [
         "Instagram Stories",
         "instagram",
-        "/20-download-instagram-stories-3cK.html",
+        "/instagram-stories-downloader/",
       ],
     ],
   ],
@@ -73,35 +73,35 @@ const groups = [
       [
         "Dailymotion",
         "dailymotion",
-        "/10-how-to-download-dailymotion-video-2YB.html",
+        "/dailymotion-video-downloader/",
       ],
-      ["Vimeo", "vimeo", "/11-how-to-download-vimeo-video-1.html"],
-      ["VK", "vk", "/7-how-to-download-vk-music-videos-photos-5Sw.html"],
+      ["Vimeo", "vimeo", "/vimeo-video-downloader/"],
+      ["VK", "vk", "/vk-video-downloader/"],
 
-      ["Reddit", "reddit", "/13TA/reddit-video-downloader"],
-      ["Pinterest", "pinterest", "/download-from-pinterest"],
-      ["Threads", "threads", "/22-threads-downloader-7rb.html"],
+      ["Reddit", "reddit", "/reddit-video-downloader/"],
+      ["Pinterest", "pinterest", "/pinterest-video-downloader/"],
+      ["Threads", "threads", "/threads-downloader/"],
     ],
   ],
   [
     "File converters",
     [
-      ["MP4 Converter", "mp3", "/107-convert-to-mp4.html"],
-      ["MP4 to MP3", "convert-mp3", "/108-mp4-to-mp3.html"],
-      ["MOV to MP4", "convert-mov", "/109-mov-to-mp4.html"],
-      ["MP4 to GIF", "convert-gif", "/110-mp4-to-gif.html"],
-      ["MKV to MP4", "convert-mkv", "/111-mkv-to-mp4.html"],
-      ["WEBM to MP4", "convert-webm", "/112-webm-to-mp4.html"],
+      ["MP4 Converter", "mp3", "/mp4-converter/"],
+      ["MP4 to MP3", "convert-mp3", "/mp4-to-mp3/"],
+      ["MOV to MP4", "convert-mov", "/mov-to-mp4/"],
+      ["MP4 to GIF", "convert-gif", "/mp4-to-gif/"],
+      ["MKV to MP4", "convert-mkv", "/mkv-to-mp4/"],
+      ["WEBM to MP4", "convert-webm", "/webm-to-mp4/"],
     ],
   ],
   [
     "Captions & transcripts",
     [
-      ["YouTube Transcript", "yt-transcript", "/113-youtube-transcript.html"],
+      ["YouTube Transcript", "yt-transcript", "/youtube-transcript/"],
       [
         "YouTube Subtitles",
         "yt-subtitles",
-        "/114-youtube-subtitles-download.html",
+        "/youtube-subtitles/",
       ],
     ],
   ],
@@ -184,7 +184,7 @@ function instructions() {
 function faqs() {
   return `<section id="faq"><h2>Frequently Asked Questions</h2>${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>`;
 }
-const contactPath = "/1/contact.php";
+const contactPath = "/contact/";
 function pageKind(route, home) {
   if (home) return "home";
   if (
@@ -195,7 +195,7 @@ function pageKind(route, home) {
     return "legal";
   if (route.path === contactPath) return "contact";
   if (route.path === paths.faq) return "faq";
-  if (route.path === paths.install || route.path === "/2cC/apk")
+  if (route.path === paths.install || route.path === "/android-downloader/")
     return "install";
   if (/convert|mp4-to|mov-to|mkv-to|webm-to/i.test(route.path))
     return "converter";
@@ -271,7 +271,7 @@ function pageContent(route, home) {
     return `<section class="article"><h2>Privacy Policy</h2><p>Your submitted media URL is held in server memory for up to five minutes, then removed. The host of the media file receives requests from this server. Download jobs are tied to an anonymous session cookie.</p><p>This build includes no advertising, analytics or third-party tracking scripts. It does not store cookies or credentials from the reference website. Downloaded files are streamed and are not stored on the server.</p><p>Restarting the server clears active jobs and sessions. The session cookie expires after one hour.</p></section>`;
   if (route.path === paths.how || route.path === paths.faq)
     return instructions() + faqs();
-  if (route.path === paths.install || route.path === "/2cC/apk")
+  if (route.path === paths.install || route.path === "/android-downloader/")
     return `<section class="article"><h2>Use the downloader in your browser</h2><p>This local build does not require an installation. A browser extension and Android application are separate products and are not included.</p><a href="/">Return to the downloader</a></section>`;
   return `<section class="article"><h2>${escape(route.label)}</h2><p>This page follows a service route discovered on the reference website. ${/convert|mp3|gif|mov|mkv|webm/i.test(route.path) ? "Media conversion is not enabled in this build." : "An extraction integration for this platform is not enabled in this build."}</p><p>You can use a direct media URL from an enabled source in the downloader above. Unsupported links produce a clear error instead of a simulated result.</p><a href="/#how-to">See the supported download workflow</a></section>${instructions()}${faqs()}`;
 }
@@ -287,7 +287,7 @@ export function renderPage(
     processingEnabled = mergeEnabled,
   } = {},
 ) {
-  const home = pathname === "/" || pathname === "/19wr/";
+  const home = pathname === "/";
   const route = home
     ? { path: pathname, label: "Free Online Video Downloader" }
     : routes.get(pathname);
@@ -318,8 +318,8 @@ export function renderPage(
     ["YouTube MP3", "/youtube-music-downloader/"],
     ["Instagram", paths.instagram],
     ["TikTok", paths.tiktok],
-    ["TikTok MP3", "/27-tiktok-mp3-4sA.html"],
-    ["Captions", "/114-youtube-subtitles-download.html"],
+    ["TikTok MP3", "/tiktok-to-mp3/"],
+    ["Captions", "/youtube-subtitles/"],
     ["How to", paths.how],
     ["Tools", "/tools/"],
   ];
@@ -340,7 +340,6 @@ export function renderPage(
   let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261216-cards1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="page-width-inner"><a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44" aria-hidden="true"></a><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false">☰</button><nav id="nav-top" aria-label="Main navigation">${nav.map(([t, h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header><div class="top-banner" aria-hidden="true"></div><main id="main"><section class="hero" aria-labelledby="page-title"><h1 id="page-title">${escape(heading)}</h1><div class="form-container"><form id="download-form" novalidate><div class="form-block"><label class="sr-only" for="video-url">Media URL</label><div class="input-wrap"><input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status"><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button></div><button id="submit-button" type="submit">Download</button></div><p class="terms">By using our service you accept our <a href="${paths.terms}">Terms of Service</a> and <a href="${paths.privacy}">Privacy Policy</a></p></form><div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">▶</span> How to download?</button><span>Read the guide</span></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><section id="result" aria-label="Media result" hidden></section></div><p class="support-note">${escape(supportNote)}</p><p class="build-note">${escape(buildNote)}</p></section><section class="services-section content" aria-label="Reference services">${directory(routeAvailable)}<p id="enabled-sources" class="availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>Social platform extraction and format conversion are not connected.</p></section><div class="content editorial">${pageContent(route, home)}</div></main><footer class="footer"><div class="content"><p class="footer-brand">SaveVideos <span>Independent video downloader</span></p><nav aria-label="Footer">${[
     ...routes.values(),
   ]
-    .filter((r) => r.path !== "/19wr/")
     .map((r) => `<a href="${escape(r.path)}">${escape(r.label)}</a>`)
     .join(
       "",
@@ -564,15 +563,15 @@ export function renderPage(
   }
   if (operation === "information" && kind === "service") {
     const details = {
-      "/1/api.php": [
+      "/api-guide/": [
         "Local API",
         "POST /api/resolve accepts a JSON URL and operation (video, subtitles or transcript). Download the chosen format through the returned session-bound job. Links expire after five minutes. This API is for same-origin local use; no public API keys are issued.",
       ],
-      "/1/webmaster.php": [
+      "/webmasters/": [
         "For webmasters",
         "This local build has no partnership or embed programme. Use the local downloader directly. No advertising or revenue sharing is configured.",
       ],
-      "/1/advertising.php": [
+      "/advertising/": [
         "Advertising",
         "This local build has no advertising service or campaign submission system.",
       ],
@@ -593,7 +592,7 @@ export function renderPage(
       /<section class="hero"[\s\S]*?<\/section>(?=<div class="content how-directory")/,
       '<section class="content document-page"><h1 id="page-title">How to download</h1><p>Choose a supported service, paste a public video URL, then select an available format. For captions, use the dedicated YouTube Subtitles or Transcript page.</p></section>',
     );
-  if (/EULA/.test(pathname))
+  if (pathname === "/eula/")
     html = html.replaceAll("Terms of Service", "Local build use agreement");
   if (mergeEnabled) {
     html = html.replaceAll(

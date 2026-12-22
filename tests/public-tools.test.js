@@ -6,10 +6,10 @@ import { canonicalInstagramUrl } from "../server/instagram.js";
 import { pageOperation } from "../server/capabilities.js";
 test("single public media URLs only", () => {
   for (const path of [
-    "/13TA/reddit-video-downloader",
-    "/22-threads-downloader-7rb.html",
-    "/20-download-instagram-stories-3cK.html",
-    "/26-instagram-viewer-7ZD.html",
+    "/reddit-video-downloader/",
+    "/threads-downloader/",
+    "/instagram-stories-downloader/",
+    "/instagram-viewer/",
   ])
     assert.equal(pageOperation(path), "video");
   for (const u of [
