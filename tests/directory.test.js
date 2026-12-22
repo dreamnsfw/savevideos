@@ -4,6 +4,17 @@ import { renderPage, routes } from "../server/views.js";
 import { routeAliases } from "../server/route-aliases.js";
 import { renderCaptions } from "../server/captions.js";
 import { getSeoPage } from "../server/seo-pages.js";
+import { sitemapPaths } from "../server/seo.js";
+
+test("TikTok MP4 is an independent indexable video tool", () => {
+  const path = "/tiktok-to-mp4/";
+  const html = renderPage(path, {...flags, indexable:true, publicOrigin:"https://www.savevideos.us"});
+  assert.ok(sitemapPaths(flags).includes(path));
+  assert.ok(html.includes('rel="canonical" href="https://www.savevideos.us/tiktok-to-mp4/"'));
+  assert.match(html, /name="robots" content="index,follow[",]/);
+  assert.ok(html.includes('data-media-mode="mp4"'));
+  assert.equal(routeAliases.get("/28-tiktok-mp4-3Bu.html"), path);
+});
 
 test("reference links lead directly to canonical pages", () => {
   for (const [from, to] of routeAliases) {
@@ -40,7 +51,7 @@ test("directory groups tools with unique working routes and direct TikTok audio 
   for (const path of [
     "/16Em/download-from-tiktok",
     mp3,
-    "/28-tiktok-mp4-3Bu.html",
+    "/tiktok-to-mp4/",
   ]) {
     const html = renderPage(path, flags);
     assert.ok(html.split("</nav>")[0].includes(mp3));
@@ -52,7 +63,9 @@ test("directory groups tools with unique working routes and direct TikTok audio 
     assert.match(tools, /Video \(MP4\)/);
     assert.match(tools, /Audio \(MP3\)/);
     assert.ok(tools.includes(mp3));
-    assert.ok(tools.includes(`href="${path}" aria-current="page"`));
+    assert.ok(tools.includes('href="/tiktok-to-mp4/"'));
+    if (path !== "/16Em/download-from-tiktok")
+      assert.ok(tools.includes(`href="${path}" aria-current="page"`));
   }
   assert.doesNotMatch(
     renderPage("/108-mp4-to-mp3.html", flags),

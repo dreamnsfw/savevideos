@@ -35,7 +35,9 @@ export const routeAliases = new Map([
     "/16-youtube-downloader-app-8Nc.html",
     "/16-youtube-downloader-app-6mm.html",
   ],
-  ["/28-tiktok-mp4-4bP.html", "/16Em/download-from-tiktok"],
+  ["/28-tiktok-mp4-4bP.html", "/tiktok-to-mp4/"],
+  ["/28-tiktok-mp4-3Bu.html", "/tiktok-to-mp4/"],
+  ["/tiktok-to-mp4", "/tiktok-to-mp4/"],
   ["/27-tiktok-mp3-5Et.html", "/27-tiktok-mp3-4sA.html"],
   ["/2nk/contact.php", "/1/contact.php"],
 ]);

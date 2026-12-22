@@ -285,6 +285,10 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
     "This route recreates the converter page structure discovered on the reference site. ",
     "",
   );
+  if (path === links.ttmp4)
+    html = html.replace('id="download-form"', 'id="download-form" data-media-mode="mp4"')
+      .replace('type="submit">Download</button>', 'type="submit">Get MP4</button>')
+      .replace('placeholder="Enter the URL"', 'placeholder="Paste a TikTok video link"');
   if (path === links.mp3 || /27-tiktok-mp3/.test(path))
     html = html
       .replace(

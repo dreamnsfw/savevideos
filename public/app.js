@@ -205,7 +205,7 @@
     }
     const link = document.createElement("a");
     link.className = "download-link";
-    link.textContent = "Download file";
+    link.textContent = form.dataset.mediaMode === "mp4" ? "Download MP4" : "Download file";
     const facebook = data.source === "Facebook" && operation === "video";
     if (operation === "video" && !viewer && !result.querySelector("img")) {
       const preview = data.formats.find((f) => !f.requiresProcessing && f.extension === "mp4");

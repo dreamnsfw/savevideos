@@ -10,7 +10,7 @@ const P = {
   instagram: "/15xA/download-from-instagram",
   reels: "/25-instagram-reels-download-5Ie.html",
   tiktok: "/16Em/download-from-tiktok",
-  ttmp4: "/28-tiktok-mp4-3Bu.html",
+  ttmp4: "/tiktok-to-mp4/",
   subtitles: "/114-youtube-subtitles-download.html",
   transcript: "/113-youtube-transcript.html",
   how: "/100-how-to-1QT.html",
@@ -348,9 +348,9 @@ add(
 );
 add(
   P.tiktok,
-  "TikTok Video Downloader: Save Public Videos as MP4",
   "TikTok Video Downloader",
-  "Save a public TikTok video as MP4 from its full video link. Learn supported URL formats, mobile download steps and practical limits before saving.",
+  "TikTok Video Downloader",
+  "Paste a public TikTok link to save a video or choose audio only. Learn which links work and how to find your download on your phone.",
   "Paste the full link to a public TikTok video and save its available MP4 file. Confirm the title and actual media result before downloading; no account password or browser extension is required.",
   [
     {
@@ -392,10 +392,10 @@ add(
     ),
     q(
       "Can I download TikTok audio as MP3 here?",
-      "The TikTok integration currently returns MP4 video. The separate MP3 conversion implemented in this build is for public YouTube audio.",
+      "Yes. Select Audio (MP3) above the link field to open the audio converter. It uses the soundtrack from the same public video.",
     ),
   ],
-  [P.ttmp4, P.instagram, P.youtube, P.faq],
+  [P.ttmp4, "/27-tiktok-mp3-4sA.html", "/browser-guide/", P.faq],
 );
 add(
   P.instagram,
@@ -560,10 +560,10 @@ add(
 );
 add(
   P.ttmp4,
-  "TikTok to MP4: Save an Available Public Video",
-  "Save a TikTok Video as MP4",
-  "Download a public TikTok MP4 from a full video URL. Understand file quality, mobile playback and the supported single-video workflow.",
-  "MP4 is the available video output of this TikTok integration. Paste a full public /@user/video/ID URL to request that video, then inspect the result before saving.",
+  "TikTok to MP4 – Download Videos Online",
+  "TikTok to MP4",
+  "Download a public TikTok video as an MP4 file. Preview the clip, check its size and duration, then save the video with its available audio.",
+  "Choose MP4 when you want to keep the moving picture and soundtrack together. Paste the full link to one public TikTok post and check the preview before saving.",
   [
     s(
       "Container and picture quality",
@@ -574,21 +574,24 @@ add(
       "Short share redirects, profiles, playlists and photo collections are not supported by this workflow. Open a shared short link in your browser and copy the full resolved video address first. The browser-source file limit is 32 MiB.",
     ),
     s(
-      "Keep playback separate from file placement",
-      "After a browser download, open the MP4 in a compatible player to check sound and picture. Saving the file to Photos or Gallery can be a separate device step. An empty download or error page should not be treated as a successful video.",
+      "Where to find your MP4",
+      "On iPhone, open Downloads in Files. To keep the clip in Photos, open it and look for Save Video in the share menu. On Android, open Downloads in your file manager. On a computer, open the browser download list and select the folder beside the file.",
     ),
     {
       heading: "Save the MP4",
       steps: [
         "Copy the full link to one public TikTok video.",
-        "Paste it and wait for the public source check.",
-        "Choose the available MP4 file and save it.",
+        "Paste it above and select Get MP4. Check the preview and duration to confirm the clip.",
+        "Select Download MP4 and open the saved file to check playback.",
       ],
       id: "how-to",
     },
   ],
-  [],
-  [P.tiktok, P.instagram, P.how],
+  [
+    q("Will a vertical TikTok clip stay vertical?", "Yes. SaveVideos keeps the source dimensions. A portrait video can have empty space on either side when played on a wide screen."),
+    q("Why is my MP4 silent?", "Check the player volume and try the original post. If the available file has no audio track, saving it as MP4 cannot restore the missing sound."),
+  ],
+  [P.tiktok, "/27-tiktok-mp3-4sA.html", "/108-mp4-to-mp3.html", "/browser-guide/"],
 );
 add(
   "/19-ssyoutube-8AZ.html",
@@ -1199,7 +1202,6 @@ pages
       "SaveVideos operates independently of the media platforms. Access and download links can change without notice. Use only media you have permission to save. The web tools require no installer.",
     ),
   );
-// TikTok MP4 serves the same single-format tool and search intent.
 for (const [tool, profile] of Object.entries(conversionProfiles)) {
   const page = pages.get(profile.path);
   page.title =
@@ -1340,7 +1342,7 @@ add("/browser-guide/", "Where to Find Downloaded Videos on Your Device", "Find y
    s("Android phones", "Open Downloads from the browser menu or the Downloads folder in your file manager. If there are several copies, check the newest file first."),
    s("If the file is missing", "Check whether the browser lists a failed transfer. Keep the page open while a file is being prepared. If the link has expired, submit the original public video address again.")],
   [], ["/tools/", P.install, P.faq]);
-pages.get(P.ttmp4).canonical = P.tiktok;
+pages.get("/27-tiktok-mp3-4sA.html").related = [P.ttmp4, P.tiktok, "/108-mp4-to-mp3.html"];
 pages.set("/19wr/", { ...pages.get("/"), path: "/19wr/", canonical: "/" });
 export function getSeoPage(path) {
   return pages.get(path);

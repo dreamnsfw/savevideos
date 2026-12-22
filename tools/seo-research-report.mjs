@@ -33,7 +33,7 @@ const map = new Map([
   [links.instagram, "instagram video downloader"],
   [links.reels, "instagram reels downloader"],
   [links.tiktok, "tiktok video downloader"],
-  [links.ttmp4, "tiktok downloader"],
+  [links.ttmp4, "tiktok to mp4"],
   [links.subtitles, "youtube subtitle downloader"],
   [links.transcript, "youtube transcript"],
 ]);
