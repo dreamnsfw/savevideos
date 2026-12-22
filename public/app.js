@@ -11,15 +11,33 @@
   let controller;
   let downloadController;
   let requestVersion = 0;
-  menu?.addEventListener("click", () => {
-    const expanded = menu.getAttribute("aria-expanded") !== "true";
+  function setMenu(expanded) {
+    if (!menu) return;
     menu.setAttribute("aria-expanded", String(expanded));
     nav?.classList.toggle("is-open", expanded);
+  }
+  menu?.addEventListener("click", () =>
+    setMenu(menu.getAttribute("aria-expanded") !== "true"),
+  );
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav?.classList.contains("is-open")) {
+      setMenu(false);
+      menu.focus();
+    }
   });
+  for (const type of ["click", "focusin"])
+    document.addEventListener(type, (event) => {
+      if (!menu?.contains(event.target) && !nav?.contains(event.target))
+        setMenu(false);
+    });
+  nav?.addEventListener("click", () => setMenu(false));
+  matchMedia("(max-width: 940px)").addEventListener("change", () =>
+    setMenu(false),
+  );
   document.querySelector("#tutorial-button")?.addEventListener("click", () => {
     const section = document.querySelector("#how-to");
     if (!section) {
-      location.assign("/#how-to");
+      location.assign("/how-to/");
       return;
     }
     section?.scrollIntoView({
@@ -37,7 +55,7 @@
         const title = group.querySelector("h3").textContent;
         for (const item of group.querySelectorAll("a")) {
           const name = (title + " " + item.textContent).toLowerCase();
-          item.hidden = !words.every(word => name.includes(word));
+          item.hidden = !words.every((word) => name.includes(word));
           if (!item.hidden) count++;
         }
         group.hidden = !group.querySelector("a:not([hidden])");
@@ -84,10 +102,26 @@
     original.textContent = "Open original video";
     status.append(" ", original);
   }
+  const paste = document.querySelector("#paste-button");
   const updateClear = () => {
     if (clear) clear.hidden = !input.value;
+    if (paste) paste.hidden = !!input.value || !navigator.clipboard?.readText;
   };
-  const switcher = document.querySelector('.tool-switch:not([aria-label="More platforms"])');
+  paste?.addEventListener("click", async () => {
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (input.value) return;
+      if (!text) throw new Error();
+      input.value = text;
+      input.dispatchEvent(new Event("input"));
+    } catch {
+      setStatus("Paste the video link directly into the field.", "error");
+    }
+    input.focus();
+  });
+  const switcher = document.querySelector(
+    '.tool-switch:not([aria-label="More platforms"])',
+  );
   if (switcher) {
     const key = "savevideos:format-switch";
     try {
@@ -99,27 +133,51 @@
     } catch {}
     switcher.addEventListener("click", (event) => {
       const link = event.target.closest("a");
-      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (
+        !link ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
       if (link.pathname === location.pathname) return event.preventDefault();
       try {
         const url = input.value.trim();
         if (url && url.length <= 4096)
-          sessionStorage.setItem(key, JSON.stringify({
-            url, path: link.pathname, expires: Date.now() + 30000,
-          }));
+          sessionStorage.setItem(
+            key,
+            JSON.stringify({
+              url,
+              path: link.pathname,
+              expires: Date.now() + 30000,
+            }),
+          );
       } catch {}
     });
   }
   input.addEventListener("input", () => {
     updateClear();
     input.removeAttribute("aria-invalid");
+    if (!result.hidden || submit.disabled || status.textContent) {
+      requestVersion++;
+      controller?.abort();
+      downloadController?.abort();
+      clearPreview();
+      result.hidden = true;
+      result.replaceChildren();
+      setStatus("");
+      submit.disabled = false;
+      submit.textContent = defaultLabel;
+      form.removeAttribute("aria-busy");
+    }
   });
   updateClear();
   document.querySelector("#sample-link")?.addEventListener("click", (event) => {
     event.preventDefault();
     input.value =
       "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
-    updateClear();
+    input.dispatchEvent(new Event("input"));
     form.scrollIntoView({
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
@@ -161,7 +219,8 @@
       typeof data.thumbnail === "string" &&
       (/^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/.test(
         data.thumbnail,
-      ) || /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(data.thumbnail))
+      ) ||
+        /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(data.thumbnail))
     ) {
       const image = document.createElement("img");
       image.className = "result-thumbnail";
@@ -187,6 +246,14 @@
       source.textContent = `Source: ${data.source}`;
       result.append(source);
     }
+    const summary = document.createElement("div");
+    summary.className = "media-summary";
+    const info = document.createElement("div");
+    const image = result.querySelector("img");
+    if (image) summary.append(image);
+    info.append(...result.children);
+    summary.append(info);
+    result.append(summary);
     const label = document.createElement("label");
     label.textContent =
       operation === "video" ? "Quality / format " : "Caption format ";
@@ -205,26 +272,58 @@
     }
     const link = document.createElement("a");
     link.className = "download-link";
-    link.textContent = form.dataset.mediaMode === "mp4" ? "Download MP4" : "Download file";
+    link.textContent =
+      form.dataset.mediaMode === "mp4" ? "Download MP4" : "Download file";
     const facebook = data.source === "Facebook" && operation === "video";
     if (operation === "video" && !viewer && !result.querySelector("img")) {
-      const preview = data.formats.find((f) => !f.requiresProcessing && f.extension === "mp4");
+      const preview = data.formats.find(
+        (f) => !f.requiresProcessing && f.extension === "mp4",
+      );
       if (preview) {
         const player = document.createElement("video");
         player.controls = true;
         player.playsInline = true;
         player.preload = "metadata";
         player.className = "result-thumbnail";
-        player.setAttribute("aria-label", (data.source || "Media") + " video preview");
+        player.setAttribute(
+          "aria-label",
+          (data.source || "Media") + " video preview",
+        );
         player.addEventListener("error", () => player.remove(), { once: true });
         player.src = `/api/download/${encodeURIComponent(preview.downloadId || data.id)}?format=${encodeURIComponent(preview.id)}#t=0.1`;
-        result.prepend(player);
+        summary.prepend(player);
       }
     }
     const timestamps = document.createElement("input");
     timestamps.type = "checkbox";
     const timing = document.createElement("label");
-    timing.append(timestamps, " Include timestamps in TXT");
+    timing.append(timestamps, " Include timestamps");
+    const transcript = operation === "transcript";
+    const actions = document.createElement("div");
+    actions.className = "result-actions";
+    const reader = document.createElement("section");
+    reader.className = "reader";
+    reader.hidden = true;
+    const previewText = document.createElement("textarea");
+    previewText.readOnly = true;
+    previewText.dir = "auto";
+    previewText.setAttribute("aria-label", "Transcript text");
+    const readerHeading = document.createElement("h3");
+    readerHeading.textContent = "Transcript";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "Copy transcript";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(previewText.value);
+        setStatus("Transcript copied.", "success");
+      } catch {
+        previewText.focus();
+        previewText.select();
+        setStatus("Select and copy the transcript text.");
+      }
+    });
+    reader.append(readerHeading, copy, previewText);
     const updateLink = () => {
       const selected = data.formats.find(
         (format) => format.id === select.value,
@@ -233,12 +332,21 @@
       link.href = `/api/download/${encodeURIComponent(downloadId)}?format=${encodeURIComponent(select.value)}`;
       timing.hidden = selected?.extension !== "txt";
       if (!timing.hidden && timestamps.checked) link.href += "&timestamps=1";
-      const preview = result.querySelector("textarea");
-      if (preview) preview.value = "";
+      reader.hidden = true;
+      previewText.value = "";
     };
     select.addEventListener("change", updateLink);
     updateLink();
-    result.append(label, select, link);
+    result.append(label, select);
+    if (transcript || (operation === "video" && data.formats.length === 1)) {
+      label.hidden = select.hidden = true;
+      if (!transcript) {
+        const formatSummary = document.createElement("p");
+        formatSummary.className = "format-summary";
+        formatSummary.textContent = select.selectedOptions[0].textContent;
+        result.append(formatSummary);
+      }
+    }
     if (operation !== "video") {
       timestamps.addEventListener("change", updateLink);
       result.append(timing);
@@ -279,9 +387,7 @@
       result.insertBefore(languages, label);
       updateFormats();
       link.textContent =
-        operation === "transcript"
-          ? "Download transcript"
-          : "Download subtitles";
+        operation === "transcript" ? "Download TXT" : "Download subtitles";
     }
     let expiryNote;
     const transfer = async (save = true) => {
@@ -295,14 +401,18 @@
         AbortSignal.timeout(430000),
       ]);
       link.setAttribute("aria-disabled", "true");
-      const selectors = result.querySelectorAll("select, input[type=checkbox]");
+      const selectors = result.querySelectorAll(
+        "select, input[type=checkbox], button",
+      );
       for (const control of selectors) control.disabled = true;
       setStatus(
-        data.formats.find((f) => f.id === chosen)?.requiresProcessing
-          ? data.formats.find((f) => f.id === chosen)?.extension === "mp3"
-            ? "Preparing MP3 audio. This may take a few minutes…"
-            : "Preparing selected quality and combining video with audio. This may take a few minutes…"
-          : "Downloading your file…",
+        transcript && !save
+          ? "Loading transcript…"
+          : data.formats.find((f) => f.id === chosen)?.requiresProcessing
+            ? data.formats.find((f) => f.id === chosen)?.extension === "mp3"
+              ? "Preparing MP3 audio. This may take a few minutes…"
+              : "Preparing selected quality and combining video with audio. This may take a few minutes…"
+            : "Downloading your file…",
         "loading",
       );
       try {
@@ -377,6 +487,11 @@
             data = refreshed;
             select.replaceChildren();
             for (const format of data.formats) {
+              if (
+                equivalent.language &&
+                format.language !== equivalent.language
+              )
+                continue;
               const option = document.createElement("option");
               option.value = format.id;
               option.textContent =
@@ -387,6 +502,9 @@
               select.append(option);
             }
             select.value = chosen = equivalent.id;
+            const summaryLabel = result.querySelector(".format-summary");
+            if (summaryLabel)
+              summaryLabel.textContent = select.selectedOptions[0].textContent;
             updateLink();
             if (expiryNote && data.expiresAt)
               expiryNote.textContent = `This download link expires at ${new Date(data.expiresAt).toLocaleTimeString()}.`;
@@ -401,33 +519,14 @@
           throw new Error("The downloaded file is empty. Please retry.");
         const extension =
           data.formats.find((f) => f.id === chosen)?.extension || "mp4";
-        if (operation === "transcript") {
-          let preview = result.querySelector("textarea");
-          if (!preview) {
-            preview = document.createElement("textarea");
-            preview.readOnly = true;
-            preview.dir = "auto";
-            preview.setAttribute("aria-label", "Transcript text");
-            preview.rows = 12;
-            result.append(preview);
-            const copy = document.createElement("button");
-            copy.type = "button";
-            copy.textContent = "Copy transcript";
-            copy.addEventListener("click", async () => {
-              try {
-                await navigator.clipboard.writeText(preview.value);
-                setStatus("Transcript copied.", "success");
-              } catch {
-                preview.focus();
-                preview.select();
-                setStatus("Select and copy the transcript text.");
-              }
-            });
-            result.append(copy);
-          }
-          preview.value = await blob.text();
+        if (transcript) {
+          const text = await blob.text();
+          if (version !== requestVersion) return;
+          previewText.value = text;
+          previewText.scrollTop = 0;
+          reader.hidden = false;
           if (!save) {
-            setStatus("Transcript ready to read or copy.", "success");
+            setStatus("");
             return;
           }
         }
@@ -448,7 +547,7 @@
               );
           });
           player.src = objectURL;
-          result.prepend(player);
+          summary.prepend(player);
           setStatus("Press play to watch the video.", "success");
           return;
         }
@@ -471,11 +570,11 @@
               : error.message,
           "error",
         );
-        if (operation === "video") {
+        if (operation === "video" || transcript) {
           const retry = document.createElement("button");
           retry.type = "button";
           retry.className = "retry-button";
-          retry.textContent = "Retry download";
+          retry.textContent = transcript && !save ? "Reload transcript" : "Retry download";
           retry.addEventListener("click", () => transfer(save));
           status.append(retry);
         }
@@ -484,26 +583,28 @@
         link.removeAttribute("aria-disabled");
       }
     };
+    result.append(actions);
+    actions.append(link);
     if (facebook && !result.querySelector("video")) {
       const preview = document.createElement("button");
       preview.type = "button";
       preview.textContent = "Preview selected video";
       preview.addEventListener("click", () => transfer(false));
-      result.append(preview);
+      actions.append(preview);
     }
     if (viewer) select.addEventListener("change", () => transfer(false));
     link.addEventListener("click", (event) => {
       event.preventDefault();
       transfer();
     });
-    if (operation === "transcript") {
-      const view = document.createElement("button");
-      view.type = "button";
-      view.textContent = "View transcript";
-      view.addEventListener("click", () => transfer(false));
-      result.append(view);
+    if (transcript) {
+      result.append(reader);
+      result
+        .querySelector("#language-select")
+        .addEventListener("change", () => transfer(false));
+      timestamps.addEventListener("change", () => transfer(false));
     }
-    if (data.expiresAt) {
+    if (!transcript && data.expiresAt) {
       const expiry = new Date(data.expiresAt);
       if (!Number.isNaN(expiry.valueOf())) {
         const note = document.createElement("p");
@@ -513,13 +614,8 @@
       }
     }
     result.hidden = false;
-    if (viewer) return transfer(false);
-    setStatus(
-      operation === "video"
-        ? "Ready. Choose a format and download your file."
-        : "Ready. Choose a language and caption format.",
-      "success",
-    );
+    if (viewer || transcript) return transfer(false);
+    setStatus("");
   };
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

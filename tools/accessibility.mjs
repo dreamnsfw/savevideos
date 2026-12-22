@@ -63,8 +63,8 @@ const contrast = await page.evaluate(() => {
     "#submit-button",
     ".terms a",
     "#tutorial-button",
-    ".tutorial>span",
-    ".build-note",
+    ".terms",
+    ".lead",
   ].map((selector) => {
     const e = document.querySelector(selector),
       style = getComputedStyle(e);

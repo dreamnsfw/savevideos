@@ -106,15 +106,41 @@ const groups = [
     ],
   ],
 ];
+function siteFooter() {
+  const sections = [
+    ["Downloaders", [paths.youtube, paths.tiktok, paths.instagram, paths.facebook, "/tools/"]],
+    ["Tools", ["/youtube-music-downloader/", "/tiktok-to-mp3/", "/mp4-to-mp3/", "/youtube-subtitles/", "/youtube-transcript/"]],
+    ["Help", [paths.how, paths.faq, "/browser-guide/", "/contact/", "/api-guide/"]],
+    ["About", [paths.terms, paths.privacy, "/eula/", "/webmasters/", "/advertising/"]],
+  ];
+  return `<footer class="footer"><div class="content">
+    <a class="footer-brand" href="/"><img src="/assets/savevideos-mark.svg" alt="" width="36" height="36">SaveVideos</a>
+    <nav aria-label="Footer">${sections.map(([title, urls]) =>
+      `<section><h2>${title}</h2>${urls.map(url =>
+        `<a href="${url}">${escape(routes.get(url).label.replace(/mp3/i, "MP3"))}</a>`).join("")}</section>`
+    ).join("")}</nav></div></footer>`;
+}
+function deviceGuides() {
+  return `<nav class="device-guides" aria-label="Device guides">
+    <h2>Browser and device guides</h2>
+    <a href="/browser-downloader/">Browser downloads</a>
+    <a href="/android-downloader/">Android downloads</a>
+    <a href="/youtube-downloader-iphone/">YouTube on iPhone</a>
+    <a href="/youtube-downloader-android/">YouTube on Android</a>
+    <a href="/ssyoutube/">YouTube link shortcuts</a>
+  </nav>`;
+}
 function directory(available) {
   const cards = groups
     .map(([name, tools]) => {
       const links = tools.filter(([, , url]) => available(url));
       if (!links.length) return "";
-      return `<section class="tool-group"><h3>${escape(name)}</h3>${links.map((item) => tile(item, available)).join("")}</section>`;
+      const branded = ["YouTube","TikTok","Instagram"].includes(name);
+      const icon = branded ? links[0][1] : name === "File converters" ? "mp3" : name === "More platforms" ? "video" : "yt-subtitles";
+      return `<section class="tool-group"><h3><img src="/assets/${icon}.svg" width="34" height="34" alt="">${escape(name)}</h3>${links.map((item) => tile(item, available)).join("")}</section>`;
     })
     .join("");
-  return `<h2 id="all-resources" class="all-resources">Browse tools</h2><div class="tool-directory">${cards}</div>`;
+  return `<div class="directory-title"><h2 id="all-resources">Browse tools</h2><a href="/tools/">All tools <span aria-hidden="true">→</span></a></div><div class="tool-directory">${cards}</div>`;
 }
 function relatedTools(path, available) {
   const source = pageSource(path);
@@ -323,27 +349,28 @@ export function renderPage(
     ["How to", paths.how],
     ["Tools", "/tools/"],
   ];
-  const supportNote = home
-    ? [
-        youtubeEnabled && "YouTube",
-        instagramEnabled && "Instagram",
-        tiktokEnabled && "TikTok",
-        "Direct media",
-        "Secure HTTPS downloads",
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "Original media · Secure HTTPS downloads";
-  const buildNote = publicOrigin.startsWith("https:")
-    ? "Independent build · No ads or tracking"
-    : "Independent local build · No ads or tracking";
-  let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261216-cards1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="page-width-inner"><a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44" aria-hidden="true"></a><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false">☰</button><nav id="nav-top" aria-label="Main navigation">${nav.map(([t, h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header><div class="top-banner" aria-hidden="true"></div><main id="main"><section class="hero" aria-labelledby="page-title"><h1 id="page-title">${escape(heading)}</h1><div class="form-container"><form id="download-form" novalidate><div class="form-block"><label class="sr-only" for="video-url">Media URL</label><div class="input-wrap"><input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status"><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button></div><button id="submit-button" type="submit">Download</button></div><p class="terms">By using our service you accept our <a href="${paths.terms}">Terms of Service</a> and <a href="${paths.privacy}">Privacy Policy</a></p></form><div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">▶</span> How to download?</button><span>Read the guide</span></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><section id="result" aria-label="Media result" hidden></section></div><p class="support-note">${escape(supportNote)}</p><p class="build-note">${escape(buildNote)}</p></section><section class="services-section content" aria-label="Reference services">${directory(routeAvailable)}<p id="enabled-sources" class="availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>Social platform extraction and format conversion are not connected.</p></section><div class="content editorial">${pageContent(route, home)}</div></main><footer class="footer"><div class="content"><p class="footer-brand">SaveVideos <span>Independent video downloader</span></p><nav aria-label="Footer">${[
-    ...routes.values(),
-  ]
-    .map((r) => `<a href="${escape(r.path)}">${escape(r.label)}</a>`)
-    .join(
-      "",
-    )}</nav><p>Original reference: <a href="https://en1.savefrom.net/19wr/" target="_blank" rel="noopener noreferrer">SaveFrom.net</a> · This build is not affiliated with the reference service.</p></div></footer></body></html>`;
+  let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261216-cards1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header">
+    <div class="page-width-inner">
+      <a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44"></a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false"><span></span></button>
+      <nav id="nav-top" aria-label="Main navigation">${nav.map(([t,h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+    </div></header><main id="main"><section class="hero" aria-labelledby="page-title">
+    <h1 id="page-title">${escape(heading)}</h1>
+    ${home ? '<p class="lead">Paste a public video link to save video or audio to your device.</p>' : ""}
+    <div class="form-container"><form id="download-form" novalidate>
+      <div class="form-block"><label class="sr-only" for="video-url">Media URL</label>
+        <div class="input-wrap">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
+          <input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status">
+          <button id="paste-button" type="button" hidden>Paste</button><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button>
+        </div><button id="submit-button" type="submit">Download</button></div>
+      <p class="terms">By using SaveVideos, you agree to our <a href="${paths.terms}">Terms</a> and <a href="${paths.privacy}">Privacy Policy</a>.</p>
+    </form>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="result" aria-label="Media result" hidden></section>
+    <div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">?</span> How to download</button></div>
+    </div></section><section class="services-section content" aria-label="Video and caption tools">${directory(routeAvailable)}<div id="enabled-sources" hidden></div></section>
+    <div class="content editorial">${pageContent(route, home)}</div></main>${siteFooter()}</body></html>`;
   html = html.replace(
     "<body>",
     `<body class="page-${kind}${route.path === paths.facebook ? " service-facebook" : ""}${route.path === paths.youtube ? " service-youtube" : ""}">`,
@@ -612,12 +639,12 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=social-tools-6");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-1");
   if (pathname === "/tools/") {
     html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () =>
       `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>
        <label class="tool-search">Find a tool<input type="search" id="tool-search" placeholder="Search TikTok, MP3, subtitles…" autocomplete="off"></label>
-       <p id="tool-count" role="status"></p>${directory(routeAvailable)}
+       <p id="tool-count" role="status"></p>${directory(routeAvailable)}${deviceGuides()}
        <div class="content editorial"></div></div></main>`);
   }
   if (processingEnabled && pathname === "/youtube-music-downloader/") {
@@ -646,5 +673,5 @@ export function renderPage(
   });
 }
 export function renderNotFound() {
-  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found</title><link rel="stylesheet" href="/style.css?v=20261023-seo1"><main class="content article"><h1>Page not found</h1><p>The requested page does not exist.</p><a href="/">Return to the downloader</a></main></html>';
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-1"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
 }

@@ -53,7 +53,7 @@ const limits =
 add(
   P.home,
   "Video Downloader: MP4, MP3 & Captions",
-  "Online Video Downloader for Public Videos",
+  "Online Video Downloader",
   "Use SaveVideos to download public YouTube, Instagram and TikTok videos. Choose available MP4 quality, original-language MP3 audio, or published captions.",
   "Save a public video, keep its original-language audio, or download its published captions. Paste a supported video link above; the result shows the title, duration and actual file choices before you download.",
   [
@@ -301,13 +301,13 @@ add(
   "YouTube Transcript: Read, Copy & Download TXT",
   "YouTube Transcript — Read, Copy or Download",
   "Read a public YouTube caption transcript, choose its language, copy the text, or download TXT. Existing captions are required; no audio transcription.",
-  "Turn an available YouTube caption track into readable text. Preview the words, copy them to your clipboard or download a TXT file without subtitle timestamps.",
+  "Read a published YouTube caption track as text. Choose a language, add optional timestamps and copy the transcript or download it as a TXT file.",
   [
     {
       heading: "How to get a YouTube transcript",
       steps: [
         "Paste one public YouTube URL and select Find captions.",
-        "Choose the source caption language, then View transcript.",
+        "The transcript opens automatically. Select a different language or turn on timestamps to update the preview.",
         "Read the preview, use Copy transcript, or download the TXT file.",
       ],
       id: "how-to",
@@ -318,7 +318,7 @@ add(
     ),
     s(
       "Read and quote the text accurately",
-      "Use a transcript to find a passage, then check the corresponding moment in the video before quoting it. Captions can omit punctuation or speaker labels. A TXT file removes cue timing and may contain short lines; it does not automatically turn speech into a polished article or summary.",
+      "Turn on timestamps to find a passage in the video before quoting it. Check the wording against the recording because captions may omit punctuation or speaker labels.",
       "For research notes, keep the video URL and the caption language with your copy. If you need exact cues for a subtitle editor, download SRT or VTT instead of TXT. This page does not generate summaries, translations or citations for you.",
     ),
     s(

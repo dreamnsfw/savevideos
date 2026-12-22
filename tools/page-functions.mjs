@@ -166,9 +166,6 @@ try {
     formats: await page.locator("#format-select option").allTextContents(),
   };
   if (report.transcript.formats.length) {
-    await page
-      .getByRole("button", { name: "View transcript", exact: true })
-      .click();
     await page.locator("textarea").waitFor({ timeout: 45000 });
     report.transcript.previewCharacters = (
       await page.locator("textarea").inputValue()
