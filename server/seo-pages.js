@@ -392,7 +392,7 @@ add(
     ),
     q(
       "Can I download TikTok audio as MP3 here?",
-      "Yes. Select Audio (MP3) above the link field to open the audio converter. It uses the soundtrack from the same public video.",
+      "Yes. Choose TikTok MP3 below the download form to save the soundtrack from the same public video.",
     ),
   ],
   [P.ttmp4, "/27-tiktok-mp3-4sA.html", "/browser-guide/", P.faq],

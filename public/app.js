@@ -87,7 +87,7 @@
   const updateClear = () => {
     if (clear) clear.hidden = !input.value;
   };
-  const switcher = document.querySelector(".format-switch");
+  const switcher = document.querySelector('.tool-switch:not([aria-label="More platforms"])');
   if (switcher) {
     const key = "savevideos:format-switch";
     try {

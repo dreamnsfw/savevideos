@@ -117,29 +117,23 @@ function directory(available) {
   return `<h2 id="all-resources" class="all-resources">Browse tools</h2><div class="tool-directory">${cards}</div>`;
 }
 function relatedTools(path, available) {
-  if (pageSource(path) === "tiktok") {
-    const audio = "/27-tiktok-mp3-4sA.html";
-    if (!available(audio) || !available(paths.tiktok)) return "";
-    const video = "/tiktok-to-mp4/";
-    return `<nav class="format-switch" aria-label="TikTok download format">${[
-      ["Video (MP4)", video],
-      ["Audio (MP3)", audio],
-    ].map(([label, url]) =>
-      `<a href="${url}"${path === url ? ' aria-current="page"' : ""}>${label}</a>`
-    ).join("")}</nav>`;
-  }
+  const source = pageSource(path);
+  if (!source) return "";
   const group = groups.find(([, tools]) =>
     tools.some(([, , url]) => url === path),
   );
-  if (!group || group[0] === "More platforms") return "";
-  const links = group[1].filter(([, , url]) => available(url));
+  const samePlatform = ["youtube", "tiktok", "instagram"].includes(source);
+  const items = samePlatform
+    ? groups.flatMap(([, tools]) => tools.filter(([, , url]) => pageSource(url) === source))
+    : group?.[1] || [];
+  const links = items.filter(([, , url]) => available(url));
   if (links.length < 2) return "";
-  return `<nav class="tool-switch" aria-label="${escape(group[0])} tools">${links
-    .map(
-      ([label, , url]) =>
-        `<a href="${url}"${url === path ? ' aria-current="page"' : ""}>${escape(label)}</a>`,
-    )
-    .join("")}</nav>`;
+  const title = samePlatform ? { youtube: "YouTube", tiktok: "TikTok", instagram: "Instagram" }[source] + " tools" : "More platforms";
+  return `<nav class="tool-switch" aria-label="${title}">${links.map(([name, icon, url]) => {
+    const label = name === "TikTok Video Downloader" ? "TikTok Video" :
+      name === "Instagram Video Viewer" ? "Instagram Viewer" : name;
+    return `<a href="${url}"${url === path ? ' aria-current="page"' : ""}><img src="/assets/${samePlatform ? source : icon}.svg" alt="" width="26" height="26"><span>${escape(label)}</span></a>`;
+  }).join("")}</nav>`;
 }
 const tile = ([name, icon, url], routeAvailable) =>
   `<a class="service" href="${url}"><img src="/assets/${icon}.svg" alt="" width="32" height="32"><span>${escape(name)}${routeAvailable(url) ? "" : '<small class="service-availability">Not available</small>'}</span></a>`;
@@ -379,9 +373,7 @@ export function renderPage(
       const related = relatedTools(pathname, routeAvailable);
       content =
         breadcrumbs(route) +
-        (pageSource(pathname) === "tiktok"
-          ? hero.replace('<form id="download-form"', related + '<form id="download-form"')
-          : hero + related) +
+        hero + related +
         `<p id="enabled-sources" class="availability service-availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>${escape(route.label)} extraction is not connected.</p><div class="content editorial service-editorial">${serviceContent(route)}</div>`;
     }
     html =
@@ -621,7 +613,7 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=directory-5");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=social-tools-6");
   if (pathname === "/tools/") {
     html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () =>
       `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>
@@ -639,6 +631,11 @@ export function renderPage(
         /<p id="enabled-sources"/,
         `<details id="mp3-upload" class="conversion-panel"><summary>Convert an MP4 from your device</summary><form id="conversion-form" data-tool="mp4-to-mp3"><label for="conversion-file">Upload an MP4 you have permission to convert (up to 100 MiB)</label><input id="conversion-file" type="file" accept=".mp4,video/mp4" required><button id="convert-submit" type="submit">Convert file to MP3</button></form><p id="convert-status" role="status"></p><div id="convert-result"></div></details><p id="enabled-sources"`,
       );
+  }
+  if (source && kind === "service") {
+    html = html.replace(/<p class="(?:support-note|build-note)">[^<]*<\/p>/g, "");
+    if (!hint) html = html.replace(/<p id="enabled-sources"[^>]*>[\s\S]*?<\/p>/, "")
+      .replace('aria-describedby="status enabled-sources"', 'aria-describedby="status"');
   }
   return applySeo(html, pathname, {
     publicOrigin,
