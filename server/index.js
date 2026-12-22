@@ -8,6 +8,7 @@ import { pipeline } from "node:stream/promises";
 import { openMedia, DEFAULT_MAX_BYTES } from "./media.js";
 import { resolveSource, sourceKind } from "./source-resolver.js";
 import { extractCaptions, downloadCaptions } from "./captions.js";
+import { routeAliases } from "./route-aliases.js";
 import { mergeEnabled, prepareMerged } from "./merge.js";
 import { prepareSegmented } from "./segmented-download.js";
 import { pageOperation, pageSource } from "./capabilities.js";
@@ -529,7 +530,7 @@ const requestHandler = async (req, res) => {
             });
           }
           if (format.caption) {
-            const bytes = await downloadCaptions(format, controller.signal);
+            const bytes = await downloadCaptions(format, controller.signal, u.searchParams.get("timestamps") === "1");
             res.writeHead(200, {
               "Content-Type": `${format.mime}; charset=utf-8`,
               "Content-Length": bytes.length,
@@ -647,7 +648,7 @@ const requestHandler = async (req, res) => {
       });
       return res.end(req.method === "HEAD" ? undefined : bytes);
     }
-    const canonicalPath = getSeoPage(u.pathname)?.canonical;
+    const canonicalPath = routeAliases.get(u.pathname) || getSeoPage(u.pathname)?.canonical;
     if (canonicalPath && canonicalPath !== u.pathname) {
       res.writeHead(301, {
         Location: new URL(canonicalPath, publicOrigin).href,

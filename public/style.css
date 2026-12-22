@@ -1810,6 +1810,12 @@ video.result-thumbnail {
 .format-switch a:hover { background: #fff; }
 .format-switch a[aria-current] { background: #176b36; color: #fff; }
 .form-container .format-switch + #download-form { margin-top: 0; }
+.tool-search { display: block; max-width: 600px; margin: 22px auto 0; font-weight: 600; }
+#tool-search { display: block; width: 100%; margin-top: 8px; border: 1px solid #97ae9a; padding: 14px; font: inherit; font-weight: 400; border-radius: 8px; }
+#tool-count { text-align: center; }
+#convert-result { display: grid; gap: 10px; overflow-wrap: anywhere; }
+#convert-result .download-link { white-space: normal; height: auto; }
+.tool-group[hidden], .tool-group a[hidden], #result label[hidden] { display: none; }
 img.result-thumbnail[src^="data:image/jpeg"] {
   width: auto;
   max-height: 290px;

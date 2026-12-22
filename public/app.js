@@ -28,6 +28,27 @@
         : "smooth",
     });
   });
+  const search = document.querySelector("#tool-search");
+  if (search) {
+    const filter = () => {
+      const words = search.value.trim().toLowerCase().split(/\s+/);
+      let count = 0;
+      for (const group of document.querySelectorAll(".tool-group")) {
+        const title = group.querySelector("h3").textContent;
+        for (const item of group.querySelectorAll("a")) {
+          const name = (title + " " + item.textContent).toLowerCase();
+          item.hidden = !words.every(word => name.includes(word));
+          if (!item.hidden) count++;
+        }
+        group.hidden = !group.querySelector("a:not([hidden])");
+      }
+      document.querySelector("#tool-count").textContent = count
+        ? count + (count === 1 ? " tool" : " tools")
+        : "No matches. Try a platform or file format.";
+    };
+    search.addEventListener("input", filter);
+    filter();
+  }
   if (!form || !input || !submit || !status || !result) return;
 
   const operation = form.dataset.operation || "video";
@@ -200,17 +221,27 @@
         result.prepend(player);
       }
     }
+    const timestamps = document.createElement("input");
+    timestamps.type = "checkbox";
+    const timing = document.createElement("label");
+    timing.append(timestamps, " Include timestamps in TXT");
     const updateLink = () => {
       const selected = data.formats.find(
         (format) => format.id === select.value,
       );
       const downloadId = selected?.downloadId || data.id;
       link.href = `/api/download/${encodeURIComponent(downloadId)}?format=${encodeURIComponent(select.value)}`;
+      timing.hidden = selected?.extension !== "txt";
+      if (!timing.hidden && timestamps.checked) link.href += "&timestamps=1";
+      const preview = result.querySelector("textarea");
+      if (preview) preview.value = "";
     };
     select.addEventListener("change", updateLink);
     updateLink();
     result.append(label, select, link);
     if (operation !== "video") {
+      timestamps.addEventListener("change", updateLink);
+      result.append(timing);
       const languageLabel = document.createElement("label");
       languageLabel.textContent = "Caption language ";
       languageLabel.htmlFor = "language-select";
@@ -264,7 +295,7 @@
         AbortSignal.timeout(430000),
       ]);
       link.setAttribute("aria-disabled", "true");
-      const selectors = result.querySelectorAll("select");
+      const selectors = result.querySelectorAll("select, input[type=checkbox]");
       for (const control of selectors) control.disabled = true;
       setStatus(
         data.formats.find((f) => f.id === chosen)?.requiresProcessing

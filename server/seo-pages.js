@@ -60,7 +60,7 @@ add(
     s(
       "Choose the right downloader",
       "YouTube supports source-provided MP4 video qualities from 360p upward when available, plus MP3 audio. Higher video qualities may arrive as separate audio and video streams; this tool combines compatible tracks before saving the file.",
-      "Instagram supports an accessible video in a single Reel or video post. TikTok accepts a full public video URL. Photos, Stories, private profiles and multi-item collections are not included. For readable words rather than a media file, use the dedicated subtitle or transcript tool.",
+      "Use Instagram Video for one Reel or post, or Instagram Stories for an active public video Story. TikTok accepts a full public video URL. Choose MP4 for video or MP3 for audio. Photos, private profiles and collections are outside these tools.",
     ),
     {
       heading: "What each file option gives you",
@@ -291,7 +291,7 @@ add(
     ),
     q(
       "Can I remove timing from the subtitles?",
-      "Choose TXT for plain caption text without cue timestamps. Choose SRT or VTT when you need synchronized subtitles.",
+      "Choose TXT and leave Include timestamps unchecked for plain text. Enable it to add the start time of each line. Choose SRT or VTT to synchronize subtitles with a player.",
     ),
   ],
   [P.transcript, P.youtube, P.mp3],
@@ -415,7 +415,7 @@ add(
     },
     s(
       "Reels, posts, photos and Stories are different",
-      "A Reel or a post containing one video is the supported case. A carousel can hold several images or videos and needs a different selection workflow, which is not connected here. Photo-only posts, Stories, private accounts and browsing an entire profile are outside this integration.",
+      "Paste a single Reel or video post here. For an active public Story, choose Instagram Stories from the tool menu. This page cannot select an item from a carousel, save photos or browse private profiles.",
     ),
     s(
       "Original files and quality claims",
@@ -964,7 +964,7 @@ add(
     ),
     s(
       "Check the chosen output",
-      "MP4 includes picture and sound. MP3 includes sound only. SRT and VTT are timed text, while TXT omits cue timestamps. An extension change does not transform one kind of file into another.",
+      "Choose MP4 for video or MP3 for audio. SRT and VTT contain timed captions. TXT provides readable lines with optional start times.",
     ),
   ],
   [
@@ -1038,7 +1038,7 @@ add(
   "Privacy Policy: Links, Cookies & Temporary Files",
   "Privacy Policy",
   "Understand how this independent downloader processes URLs, session cookies, source requests and temporary video or audio files.",
-  "This policy describes this local application and its source requests, not the privacy practices of the reference website.",
+  "This page explains how SaveVideos handles submitted links, uploaded files and the temporary results you request.",
   [
     s(
       "Your browser and source hosts",
@@ -1073,8 +1073,8 @@ add(
 );
 add(
   "/1/EULA.html",
-  "Local Build Use Agreement and Software Scope",
-  "Local Build Use Agreement",
+  "SaveVideos Web Application Use Agreement",
+  "Web Application Use Agreement",
   "Review the scope of this independent web build. No official helper extension, mobile installer or reference-service software licence is provided.",
   "This page concerns evaluation of the independent web build. It is not the software licence for a SaveFrom.net extension or mobile app.",
   [
@@ -1196,7 +1196,7 @@ pages
   .sections.push(
     s(
       "Independent service and availability",
-      "SaveVideos is an independent service, not the SaveFrom reference site or an official product of the media platforms. Access and download links can change without notice. The tool does not grant rights to private content, copyrighted media, platform trademarks or third-party visual assets. No account, payment or helper installer is required by the implemented web workflow.",
+      "SaveVideos operates independently of the media platforms. Access and download links can change without notice. Use only media you have permission to save. The web tools require no installer.",
     ),
   );
 // TikTok MP4 serves the same single-format tool and search intent.
@@ -1206,8 +1206,8 @@ for (const [tool, profile] of Object.entries(conversionProfiles)) {
     tool === "mp4"
       ? "Video to MP4 Converter Online"
       : profile.name + " Converter: Upload and Download";
-  page.heading = profile.name + " Converter";
-  page.description = `Upload ${profile.accept.map((x) => x.toUpperCase()).join(", ")} video and convert it to ${profile.extension.toUpperCase()}. Download the real converted file. Up to 100 MiB per file; no account required.`;
+  page.heading = tool === "mp4" ? "Video to MP4 Converter" : profile.name + " Converter";
+  page.description = `Convert ${profile.accept.map((x) => x.toUpperCase()).join(", ")} video to ${profile.extension.toUpperCase()} and save each result separately. Select up to five files with a combined size of 100 MiB.`;
   page.eligible = true;
   page.intro = `Choose a video file from your device and convert it to ${profile.extension.toUpperCase()}. The server processes the uploaded file and returns a downloadable result; renaming a file extension is not used as conversion.`;
   page.sections = page.sections.filter(
@@ -1216,7 +1216,7 @@ for (const [tool, profile] of Object.entries(conversionProfiles)) {
   page.sections.push(
     s(
       "Convert and download",
-      "Select a supported input file, start conversion, then use the download button when processing is complete. Keep the page open while uploading. Files are processed with a bounded time and a 100 MiB input/output limit. The finished download link is tied to your session and expires after five minutes.",
+      "Choose up to five files totaling 100 MiB. Keep the page open while each file converts. Save the results individually before leaving the page. If one conversion fails, check its message and save the other completed files.",
       "Temporary input files are removed after conversion. Output files are deleted when their download job expires, and abandoned files are cleaned while the server runs. " +
         (tool === "mp4-to-gif"
           ? "GIF has no sound. Set a start time and a duration between 1 and 30 seconds."
@@ -1326,6 +1326,20 @@ for (const [path, name, intro, sections] of [
     eligible: true,
   });
 }
+add("/tools/", "Video Downloaders, Audio & File Converters", "All tools",
+  "Find the right SaveVideos tool for a public video link, MP3 audio, a subtitle file, a readable transcript or a video on your device.",
+  "Choose a platform for a public link, or use a file converter for a recording already saved on your device.",
+  [s("Start with a link", "Copy the address of one post. Choose the platform, paste the address and check the title and duration before saving the file."),
+   s("Start with a file", "Choose a converter by input and output format. MP4 to MP3 extracts sound. MP4 to GIF creates a silent clip. Keep the original until you have checked the result.")],
+  [], [P.how, "/browser-guide/", P.faq]);
+add("/browser-guide/", "Where to Find Downloaded Videos on Your Device", "Find your downloaded videos",
+  "Locate an MP4, MP3 or subtitle file in Chrome, Edge, Safari or Firefox on your phone or computer and troubleshoot interrupted downloads.",
+  "Start with the download list in the browser you used to save the file. Look for the video title or the file extension.",
+  [s("Chrome, Edge and Firefox on a computer", "Open Downloads from the browser menu. On Windows, Ctrl+J opens the list. Use the folder icon beside a completed item to see where the browser saved it."),
+   s("Safari on iPhone or iPad", "Open Files and select Browse. Check Downloads under iCloud Drive and On My iPhone or On My iPad. A downloaded MP4 can appear in Files before you save it to Photos."),
+   s("Android phones", "Open Downloads from the browser menu or the Downloads folder in your file manager. If there are several copies, check the newest file first."),
+   s("If the file is missing", "Check whether the browser lists a failed transfer. Keep the page open while a file is being prepared. If the link has expired, submit the original public video address again.")],
+  [], ["/tools/", P.install, P.faq]);
 pages.get(P.ttmp4).canonical = P.tiktok;
 pages.set("/19wr/", { ...pages.get("/"), path: "/19wr/", canonical: "/" });
 export function getSeoPage(path) {

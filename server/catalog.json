@@ -1,4 +1,6 @@
 [
+  { "path": "/tools/", "label": "All tools", "heading": "All download and conversion tools" },
+  { "path": "/browser-guide/", "label": "Browser guide", "heading": "Save videos in your browser" },
   {
     "path": "/1-youtube-video-downloader-22wW/",
     "label": "YouTube",

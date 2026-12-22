@@ -1,6 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderPage, routes } from "../server/views.js";
+import { routeAliases } from "../server/route-aliases.js";
+import { renderCaptions } from "../server/captions.js";
+import { getSeoPage } from "../server/seo-pages.js";
+
+test("reference links lead directly to canonical pages", () => {
+  for (const [from, to] of routeAliases) {
+    assert.ok(!routes.has(from));
+    assert.ok(to === "/" || routes.has(to));
+    assert.equal(getSeoPage(to).canonical, to);
+  }
+});
+test("timestamped text is optional and leaves timed captions unchanged", () => {
+  const cues = { events: [{ tStartMs: 3661999, segs: [{ utf8: "Hello" }] }] };
+  assert.equal(renderCaptions(cues, "txt"), "Hello\n");
+  assert.equal(renderCaptions(cues, "txt", true), "[01:01:01] Hello\n");
+  for (const ext of ["srt", "vtt"])
+    assert.equal(renderCaptions(cues, ext), renderCaptions(cues, ext, true));
+});
 
 const flags = {
   youtubeEnabled: true,
@@ -28,7 +46,9 @@ test("directory groups tools with unique working routes and direct TikTok audio 
     assert.ok(html.split("</nav>")[0].includes(mp3));
     const tools = html.split('class="format-switch"')[1].split("</nav>")[0];
     assert.equal(tools.match(/<a /g).length, 2);
-    assert.ok(html.indexOf('class="format-switch"') < html.indexOf('id="video-url"'));
+    assert.ok(
+      html.indexOf('class="format-switch"') < html.indexOf('id="video-url"'),
+    );
     assert.match(tools, /Video \(MP4\)/);
     assert.match(tools, /Audio \(MP3\)/);
     assert.ok(tools.includes(mp3));

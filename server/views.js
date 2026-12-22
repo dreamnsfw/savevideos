@@ -326,7 +326,7 @@ export function renderPage(
     ["TikTok MP3", "/27-tiktok-mp3-4sA.html"],
     ["Captions", "/114-youtube-subtitles-download.html"],
     ["How to", paths.how],
-    ["Tools", "/#all-resources"],
+    ["Tools", "/tools/"],
   ];
   const supportNote = home
     ? [
@@ -620,12 +620,19 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=directory-4");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=directory-5");
+  if (pathname === "/tools/") {
+    html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () =>
+      `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>
+       <label class="tool-search">Find a tool<input type="search" id="tool-search" placeholder="Search TikTok, MP3, subtitles…" autocomplete="off"></label>
+       <p id="tool-count" role="status"></p>${directory(routeAvailable)}
+       <div class="content editorial"></div></div></main>`);
+  }
   if (processingEnabled && pathname === "/youtube-music-downloader/") {
     html = html
       .replace(
         "</head>",
-        '<script src="/converter.js?v=1" defer></script></head>',
+        '<script src="/converter.js?v=2" defer></script></head>',
       )
       .replace(
         /<p id="enabled-sources"/,

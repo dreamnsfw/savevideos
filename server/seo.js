@@ -231,6 +231,9 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   const social = `<meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(page.description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:site_name" content="SaveVideos"><meta property="og:locale" content="en_US"><meta property="og:image" content="${e(publicOrigin)}/assets/social-card.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SaveVideos: video, audio and caption tools"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(page.description)}"><meta name="twitter:image" content="${e(publicOrigin)}/assets/social-card.svg"><script type="application/ld+json">${JSON.stringify(structuredData(page, publicOrigin, !unavailablePage)).replace(/</g, "\\u003c")}</script>`;
   html = html.replace("</head>", social + "</head>");
   const documentPaths = [
+    "/browser-guide/",
+    "/1OD/user.php",
+    "/2cC/apk",
     links.faq,
     links.how,
     links.privacy,
@@ -299,14 +302,14 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   const converter = conversionForPage(path);
   if (converter) {
     const profile = conversionProfiles[converter];
-    const panel = `<section class="conversion-panel" aria-label="${e(profile.name)}"><form id="conversion-form" data-tool="${converter}"><label for="conversion-file">Choose ${profile.accept.map((x) => x.toUpperCase()).join(" / ")} video (up to 100 MiB)</label><input id="conversion-file" type="file" name="file" accept="${profile.accept.map((x) => "." + x).join(",")}" required>${converter === "mp4-to-gif" ? '<div class="gif-options"><label>Start in seconds <input type="number" name="start" value="0" min="0" max="86400" step="0.1"></label><label>Duration in seconds <input type="number" name="duration" value="10" min="1" max="30" step="0.1"></label></div>' : ""}<button id="convert-submit" type="submit">Convert to ${profile.extension.toUpperCase()}</button><button id="convert-cancel" type="button">Cancel</button><p id="convert-status" role="status" aria-live="polite"></p><div id="convert-result"></div></form></section>`;
+    const panel = `<section class="conversion-panel" aria-label="${e(profile.name)}"><form id="conversion-form" data-tool="${converter}"><label for="conversion-file">Choose ${profile.accept.map((x) => x.toUpperCase()).join(" / ")} videos (up to 5 files, 100 MiB total)</label><input id="conversion-file" type="file" multiple name="file" accept="${profile.accept.map((x) => "." + x).join(",")}" required>${converter === "mp4-to-gif" ? '<div class="gif-options"><label>Start in seconds <input type="number" name="start" value="0" min="0" max="86400" step="0.1"></label><label>Duration in seconds <input type="number" name="duration" value="10" min="1" max="30" step="0.1"></label></div>' : ""}<button id="convert-submit" type="submit">Convert to ${profile.extension.toUpperCase()}</button><button id="convert-cancel" type="button">Cancel</button><p id="convert-status" role="status" aria-live="polite"></p><div id="convert-result"></div></form></section>`;
     html = html.replace(
       /<section class="conversion-panel"[\s\S]*?<\/section>/,
       panel,
     );
     html = html.replace(
       "</head>",
-      '<script src="/converter.js?v=1" defer></script></head>',
+      '<script src="/converter.js?v=2" defer></script></head>',
     );
     html = html.replace(
       /<p class="notice">Conversion is not implemented\.[\s\S]*?<\/p>/,

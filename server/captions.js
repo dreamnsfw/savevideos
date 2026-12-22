@@ -78,7 +78,7 @@ export async function extractCaptions(
     formats,
   };
 }
-export function renderCaptions(data, extension) {
+export function renderCaptions(data, extension, timestamps = false) {
   if (!data || !Array.isArray(data.events))
     throw new MediaError("The source returned invalid captions.", 502);
   const cues = data.events
@@ -100,7 +100,13 @@ export function renderCaptions(data, extension) {
     .filter((e) => e.text);
   if (!cues.length)
     throw new MediaError("The source returned empty captions.", 422);
-  if (extension === "txt") return cues.map((e) => e.text).join("\n") + "\n";
+  if (extension === "txt") return cues.map((e) => {
+    if (!timestamps) return e.text;
+    const n = Math.floor(e.start / 1000);
+    const stamp = [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
+      .map(v => String(v).padStart(2, "0")).join(":");
+    return `[${stamp}] ${e.text}`;
+  }).join("\n") + "\n";
   if (!["srt", "vtt"].includes(extension))
     throw new MediaError("Unsupported caption format.");
   const stamp = (n) => {
@@ -123,7 +129,7 @@ export function renderCaptions(data, extension) {
       .join("\n")
   );
 }
-export async function downloadCaptions(format, signal) {
+export async function downloadCaptions(format, signal, timestamps = false) {
   const timeout = AbortSignal.timeout(30000);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
   let url = format.url;
@@ -178,7 +184,7 @@ export async function downloadCaptions(format, signal) {
           502,
         );
       }
-      return Buffer.from(renderCaptions(data, format.extension));
+      return Buffer.from(renderCaptions(data, format.extension, timestamps));
     }
     throw new MediaError("Too many caption redirects.", 502);
   } catch (error) {
