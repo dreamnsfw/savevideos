@@ -39,9 +39,8 @@ const groups = [
   [
     "TikTok",
     [
-      ["TikTok Video", "tiktok", paths.tiktok],
+      ["TikTok Video (MP4)", "tiktok", paths.tiktok],
       ["TikTok MP3", "tiktok", "/27-tiktok-mp3-4sA.html"],
-      ["TikTok MP4", "tiktok", "/28-tiktok-mp4-3Bu.html"],
     ],
   ],
   [
@@ -117,6 +116,17 @@ function directory(available) {
   return `<h2 id="all-resources" class="all-resources">Browse tools</h2><div class="tool-directory">${cards}</div>`;
 }
 function relatedTools(path, available) {
+  if (pageSource(path) === "tiktok") {
+    const audio = "/27-tiktok-mp3-4sA.html";
+    if (!available(audio) || !available(paths.tiktok)) return "";
+    const video = path === audio ? paths.tiktok : path;
+    return `<nav class="format-switch" aria-label="TikTok download format">${[
+      ["Video (MP4)", video],
+      ["Audio (MP3)", audio],
+    ].map(([label, url]) =>
+      `<a href="${url}"${path === url ? ' aria-current="page"' : ""}>${label}</a>`
+    ).join("")}</nav>`;
+  }
   const group = groups.find(([, tools]) =>
     tools.some(([, , url]) => url === path),
   );
@@ -335,7 +345,7 @@ export function renderPage(
   let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261216-cards1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="page-width-inner"><a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44" aria-hidden="true"></a><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false">☰</button><nav id="nav-top" aria-label="Main navigation">${nav.map(([t, h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header><div class="top-banner" aria-hidden="true"></div><main id="main"><section class="hero" aria-labelledby="page-title"><h1 id="page-title">${escape(heading)}</h1><div class="form-container"><form id="download-form" novalidate><div class="form-block"><label class="sr-only" for="video-url">Media URL</label><div class="input-wrap"><input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status"><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button></div><button id="submit-button" type="submit">Download</button></div><p class="terms">By using our service you accept our <a href="${paths.terms}">Terms of Service</a> and <a href="${paths.privacy}">Privacy Policy</a></p></form><div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">▶</span> How to download?</button><span>Read the guide</span></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><section id="result" aria-label="Media result" hidden></section></div><p class="support-note">${escape(supportNote)}</p><p class="build-note">${escape(buildNote)}</p></section><section class="services-section content" aria-label="Reference services">${directory(routeAvailable)}<p id="enabled-sources" class="availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>Social platform extraction and format conversion are not connected.</p></section><div class="content editorial">${pageContent(route, home)}</div></main><footer class="footer"><div class="content"><p class="footer-brand">SaveVideos <span>Independent video downloader</span></p><nav aria-label="Footer">${[
     ...routes.values(),
   ]
-    .filter((r) => r.path !== "/19wr/")
+    .filter((r) => r.path !== "/19wr/" && r.path !== "/28-tiktok-mp4-3Bu.html")
     .map((r) => `<a href="${escape(r.path)}">${escape(r.label)}</a>`)
     .join(
       "",
@@ -368,8 +378,9 @@ export function renderPage(
       const related = relatedTools(pathname, routeAvailable);
       content =
         breadcrumbs(route) +
-        hero +
-        related +
+        (pageSource(pathname) === "tiktok"
+          ? hero.replace('<form id="download-form"', related + '<form id="download-form"')
+          : hero + related) +
         `<p id="enabled-sources" class="availability service-availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>${escape(route.label)} extraction is not connected.</p><div class="content editorial service-editorial">${serviceContent(route)}</div>`;
     }
     html =
@@ -609,7 +620,7 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=directory-3");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=directory-4");
   if (processingEnabled && pathname === "/youtube-music-downloader/") {
     html = html
       .replace(

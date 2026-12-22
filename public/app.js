@@ -66,6 +66,29 @@
   const updateClear = () => {
     if (clear) clear.hidden = !input.value;
   };
+  const switcher = document.querySelector(".format-switch");
+  if (switcher) {
+    const key = "savevideos:format-switch";
+    try {
+      const saved = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      const draft = JSON.parse(saved);
+      if (draft?.path === location.pathname && draft.expires > Date.now())
+        input.value = draft.url;
+    } catch {}
+    switcher.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (link.pathname === location.pathname) return event.preventDefault();
+      try {
+        const url = input.value.trim();
+        if (url && url.length <= 4096)
+          sessionStorage.setItem(key, JSON.stringify({
+            url, path: link.pathname, expires: Date.now() + 30000,
+          }));
+      } catch {}
+    });
+  }
   input.addEventListener("input", () => {
     updateClear();
     input.removeAttribute("aria-invalid");

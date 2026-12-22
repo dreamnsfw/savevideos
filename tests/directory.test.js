@@ -26,7 +26,11 @@ test("directory groups tools with unique working routes and direct TikTok audio 
   ]) {
     const html = renderPage(path, flags);
     assert.ok(html.split("</nav>")[0].includes(mp3));
-    const tools = html.split('class="tool-switch"')[1].split("</nav>")[0];
+    const tools = html.split('class="format-switch"')[1].split("</nav>")[0];
+    assert.equal(tools.match(/<a /g).length, 2);
+    assert.ok(html.indexOf('class="format-switch"') < html.indexOf('id="video-url"'));
+    assert.match(tools, /Video \(MP4\)/);
+    assert.match(tools, /Audio \(MP3\)/);
     assert.ok(tools.includes(mp3));
     assert.ok(tools.includes(`href="${path}" aria-current="page"`));
   }

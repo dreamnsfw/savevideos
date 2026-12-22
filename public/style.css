@@ -1790,6 +1790,26 @@ video.result-thumbnail {
 }
 .tool-switch a { background: white; border: 1px solid #d3e3cf; }
 .tool-switch a[aria-current] { background: #e3f6dc; color: #165b22; border-color: #71b657; }
+.format-switch {
+  display: inline-flex;
+  margin: 26px auto 14px;
+  padding: 4px;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  background: #edf2ee;
+}
+.format-switch a {
+  padding: 0 clamp(10px, 3vw, 23px);
+  line-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #334638;
+}
+.format-switch a:hover { background: #fff; }
+.format-switch a[aria-current] { background: #176b36; color: #fff; }
+.form-container .format-switch + #download-form { margin-top: 0; }
 img.result-thumbnail[src^="data:image/jpeg"] {
   width: auto;
   max-height: 290px;
