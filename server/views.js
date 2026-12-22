@@ -35,35 +35,101 @@ const paths = {
   privacy: "/3tZ/privacy-policy.html",
   faq: "/1/faq.php",
 };
-const mainServices = [
-  ["facebook.com", "facebook", paths.facebook],
-  ["instagram.com", "instagram", paths.instagram],
-  ["youtube.com", "youtube", paths.youtube],
-  ["tiktok.com", "tiktok", paths.tiktok],
-];
-const secondary = [
+const groups = [
   [
-    "dailymotion.com",
-    "dailymotion",
-    "/10-how-to-download-dailymotion-video-2YB.html",
+    "TikTok",
+    [
+      ["TikTok Video", "tiktok", paths.tiktok],
+      ["TikTok MP3", "tiktok", "/27-tiktok-mp3-4sA.html"],
+      ["TikTok MP4", "tiktok", "/28-tiktok-mp4-3Bu.html"],
+    ],
   ],
-  ["vimeo.com", "vimeo", "/11-how-to-download-vimeo-video-1.html"],
-  ["vk.com", "vk", "/7-how-to-download-vk-music-videos-photos-5Sw.html"],
-  ["tiktok.com", "tiktok", paths.tiktok],
-  ["reddit.com", "reddit", "/13TA/reddit-video-downloader"],
-  ["pinterest.com", "pinterest", "/download-from-pinterest"],
-  ["Threads", "threads", "/22-threads-downloader-7rb.html"],
-  ["Instagram Video Viewer", "instagram", "/26-instagram-viewer-7ZD.html"],
-  ["Instagram Stories", "instagram", "/20-download-instagram-stories-3cK.html"],
-  ["MP4 Converter", "mp3", "/107-convert-to-mp4.html"],
-  ["MP4 to MP3", "convert-mp3", "/108-mp4-to-mp3.html"],
-  ["MOV to MP4", "convert-mov", "/109-mov-to-mp4.html"],
-  ["MP4 to GIF", "convert-gif", "/110-mp4-to-gif.html"],
-  ["MKV to MP4", "convert-mkv", "/111-mkv-to-mp4.html"],
-  ["WEBM to MP4", "convert-webm", "/112-webm-to-mp4.html"],
-  ["YouTube Transcript", "yt-transcript", "/113-youtube-transcript.html"],
-  ["YouTube Subtitles", "yt-subtitles", "/114-youtube-subtitles-download.html"],
+  [
+    "YouTube",
+    [
+      ["YouTube Video", "youtube", paths.youtube],
+      ["YouTube MP3", "youtube", "/youtube-music-downloader/"],
+      ["YouTube MP4", "youtube", "/21-youtube-to-mp4-40LR.html"],
+      ["YouTube Shorts", "youtube", "/23-youtube-shorts-downloader-8iv.html"],
+    ],
+  ],
+  [
+    "Instagram",
+    [
+      ["Instagram Video", "instagram", paths.instagram],
+      ["Instagram Reels", "instagram", "/25-instagram-reels-download-5Ie.html"],
+      ["Instagram Video Viewer", "instagram", "/26-instagram-viewer-7ZD.html"],
+      [
+        "Instagram Stories",
+        "instagram",
+        "/20-download-instagram-stories-3cK.html",
+      ],
+    ],
+  ],
+  [
+    "More platforms",
+    [
+      ["Facebook", "facebook", paths.facebook],
+      [
+        "Dailymotion",
+        "dailymotion",
+        "/10-how-to-download-dailymotion-video-2YB.html",
+      ],
+      ["Vimeo", "vimeo", "/11-how-to-download-vimeo-video-1.html"],
+      ["VK", "vk", "/7-how-to-download-vk-music-videos-photos-5Sw.html"],
+
+      ["Reddit", "reddit", "/13TA/reddit-video-downloader"],
+      ["Pinterest", "pinterest", "/download-from-pinterest"],
+      ["Threads", "threads", "/22-threads-downloader-7rb.html"],
+    ],
+  ],
+  [
+    "File converters",
+    [
+      ["MP4 Converter", "mp3", "/107-convert-to-mp4.html"],
+      ["MP4 to MP3", "convert-mp3", "/108-mp4-to-mp3.html"],
+      ["MOV to MP4", "convert-mov", "/109-mov-to-mp4.html"],
+      ["MP4 to GIF", "convert-gif", "/110-mp4-to-gif.html"],
+      ["MKV to MP4", "convert-mkv", "/111-mkv-to-mp4.html"],
+      ["WEBM to MP4", "convert-webm", "/112-webm-to-mp4.html"],
+    ],
+  ],
+  [
+    "Captions & transcripts",
+    [
+      ["YouTube Transcript", "yt-transcript", "/113-youtube-transcript.html"],
+      [
+        "YouTube Subtitles",
+        "yt-subtitles",
+        "/114-youtube-subtitles-download.html",
+      ],
+    ],
+  ],
 ];
+function directory(available) {
+  const cards = groups
+    .map(([name, tools]) => {
+      const links = tools.filter(([, , url]) => available(url));
+      if (!links.length) return "";
+      return `<section class="tool-group"><h3>${escape(name)}</h3>${links.map((item) => tile(item, available)).join("")}</section>`;
+    })
+    .join("");
+  return `<h2 id="all-resources" class="all-resources">Browse tools</h2><div class="tool-directory">${cards}</div>`;
+}
+function relatedTools(path, available) {
+  const group = groups.find(([, tools]) =>
+    tools.some(([, , url]) => url === path),
+  );
+  if (!group || group[0] === "More platforms") return "";
+  const links = group[1].filter(([, , url]) => available(url));
+  if (links.length < 2) return "";
+  return `<nav class="tool-switch" aria-label="${escape(group[0])} tools">${links
+    .map(
+      ([label, , url]) =>
+        `<a href="${url}"${url === path ? ' aria-current="page"' : ""}>${escape(label)}</a>`,
+    )
+    .join("")}</nav>`;
+}
 const tile = ([name, icon, url], routeAvailable) =>
   `<a class="service" href="${url}"><img src="/assets/${icon}.svg" alt="" width="32" height="32"><span>${escape(name)}${routeAvailable(url) ? "" : '<small class="service-availability">Not available</small>'}</span></a>`;
 const faq = [
@@ -175,10 +241,11 @@ function faqContent() {
   ];
   return `<article class="utility-page faq-page content"><h1 id="page-title">FAQ - Frequently Asked Questions</h1>${questions.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join("")}</article>`;
 }
-function converterContent(route) {
-  return `${breadcrumbs(route)}<article class="converter-page content"><h1 id="page-title">${escape(route.heading || route.label)}</h1><section class="conversion-panel" aria-label="Conversion availability"><span class="unavailable-button" aria-disabled="true">File conversion unavailable</span><p>File uploads and conversion are not connected in this build.</p><small>No file is selected, uploaded or stored.</small></section><p>This route recreates the converter page structure discovered on the reference site. The original media download workflow is available on the home page.</p><h2>Original files and converted formats</h2><p>Downloading an original file keeps its container and quality. Converting a video into audio or another container requires a separate media processing integration.</p><div class="service-grid converter-links">${secondary
-    .filter((x) => /convert|to MP|to GIF/.test(x[0]) || /convert/.test(x[1]))
-    .map((item) => tile(item, () => false))
+function converterContent(route, available) {
+  const secondary = groups.find(([name]) => name === "File converters")[1];
+  return `${breadcrumbs(route)}<article class="converter-page content"><h1 id="page-title">${escape(route.heading || route.label)}</h1><section class="conversion-panel" aria-label="Conversion availability"><span class="unavailable-button" aria-disabled="true">File conversion unavailable</span><p>File uploads and conversion are not connected in this build.</p><small>No file is selected, uploaded or stored.</small></section><h2>Other file converters</h2><div class="service-grid converter-links">${secondary
+    .filter(([, , url]) => url !== route.path && available(url))
+    .map((item) => tile(item, available))
     .join(
       "",
     )}</div><p class="notice">Conversion is not implemented. <a href="/">Use the direct media downloader</a> for enabled HTTPS sources.</p></article>`;
@@ -243,9 +310,10 @@ export function renderPage(
   };
   const nav = [
     ["YouTube", paths.youtube],
-    ["MP3", "/youtube-music-downloader/"],
+    ["YouTube MP3", "/youtube-music-downloader/"],
     ["Instagram", paths.instagram],
     ["TikTok", paths.tiktok],
+    ["TikTok MP3", "/27-tiktok-mp3-4sA.html"],
     ["Captions", "/114-youtube-subtitles-download.html"],
     ["How to", paths.how],
     ["Tools", "/#all-resources"],
@@ -264,7 +332,7 @@ export function renderPage(
   const buildNote = publicOrigin.startsWith("https:")
     ? "Independent build · No ads or tracking"
     : "Independent local build · No ads or tracking";
-  let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261216-cards1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="page-width-inner"><a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44" aria-hidden="true"></a><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false">☰</button><nav id="nav-top" aria-label="Main navigation">${nav.map(([t, h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header><div class="top-banner" aria-hidden="true"></div><main id="main"><section class="hero" aria-labelledby="page-title"><h1 id="page-title">${escape(heading)}</h1><div class="form-container"><form id="download-form" novalidate><div class="form-block"><label class="sr-only" for="video-url">Media URL</label><div class="input-wrap"><input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status"><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button></div><button id="submit-button" type="submit">Download</button></div><p class="terms">By using our service you accept our <a href="${paths.terms}">Terms of Service</a> and <a href="${paths.privacy}">Privacy Policy</a></p></form><div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">▶</span> How to download?</button><span>Read the guide</span></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><section id="result" aria-label="Media result" hidden></section></div><p class="support-note">${escape(supportNote)}</p><p class="build-note">${escape(buildNote)}</p></section><section class="services-section content" aria-label="Reference services"><div class="service-grid primary">${mainServices.map((item) => tile(item, routeAvailable)).join("")}</div><h2 id="all-resources" class="all-resources">All resources</h2><div class="service-grid secondary">${secondary.map((item) => tile(item, routeAvailable)).join("")}</div><p id="enabled-sources" class="availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>Social platform extraction and format conversion are not connected.</p></section><div class="content editorial">${pageContent(route, home)}</div></main><footer class="footer"><div class="content"><p class="footer-brand">SaveVideos <span>Independent video downloader</span></p><nav aria-label="Footer">${[
+  let html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${indexable ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:site_name" content="SaveVideos"><link rel="icon" href="/assets/savevideos-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=20261216-cards1"><script src="/app.js?v=20261215-savevideos1" defer></script><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": home || kind === "service" ? "WebApplication" : "WebPage", name: "SaveVideos", url: canonical, applicationCategory: "MultimediaApplication", operatingSystem: "Web", description }).replace(/</g, "\\u003c")}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="page-width-inner"><a href="/" class="logo" aria-label="SaveVideos home" title="SaveVideos"><img src="/assets/savevideos-mark.svg" alt="" width="44" height="44" aria-hidden="true"></a><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-top" aria-expanded="false">☰</button><nav id="nav-top" aria-label="Main navigation">${nav.map(([t, h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header><div class="top-banner" aria-hidden="true"></div><main id="main"><section class="hero" aria-labelledby="page-title"><h1 id="page-title">${escape(heading)}</h1><div class="form-container"><form id="download-form" novalidate><div class="form-block"><label class="sr-only" for="video-url">Media URL</label><div class="input-wrap"><input id="video-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your video link here" aria-describedby="status"><button id="clear-button" type="button" aria-label="Clear link" hidden>×</button></div><button id="submit-button" type="submit">Download</button></div><p class="terms">By using our service you accept our <a href="${paths.terms}">Terms of Service</a> and <a href="${paths.privacy}">Privacy Policy</a></p></form><div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">▶</span> How to download?</button><span>Read the guide</span></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><section id="result" aria-label="Media result" hidden></section></div><p class="support-note">${escape(supportNote)}</p><p class="build-note">${escape(buildNote)}</p></section><section class="services-section content" aria-label="Reference services">${directory(routeAvailable)}<p id="enabled-sources" class="availability">Available here: direct media from ${allowedHosts.map(escape).join(", ")}.<br>Social platform extraction and format conversion are not connected.</p></section><div class="content editorial">${pageContent(route, home)}</div></main><footer class="footer"><div class="content"><p class="footer-brand">SaveVideos <span>Independent video downloader</span></p><nav aria-label="Footer">${[
     ...routes.values(),
   ]
     .filter((r) => r.path !== "/19wr/")
@@ -288,7 +356,8 @@ export function renderPage(
     if (kind === "legal") content = legalContent(route);
     else if (kind === "contact") content = contactContent();
     else if (kind === "faq") content = faqContent();
-    else if (kind === "converter") content = converterContent(route);
+    else if (kind === "converter")
+      content = converterContent(route, routeAvailable);
     else if (kind === "install") content = installContent();
     else if (kind === "how")
       content =
@@ -296,31 +365,7 @@ export function renderPage(
         hero +
         `<div class="content how-directory"><ul><li><a href="/#how-to">How to download a direct media file</a></li><li><a href="${paths.faq}">Why a download link is not working</a></li><li><a href="${paths.install}">Use the downloader without installation</a></li></ul></div>`;
     else {
-      const related =
-        route.path === paths.youtube
-          ? `<section class="content related-services" aria-label="YouTube services"><div class="service-grid primary">${[
-              paths.youtube,
-              "/21-youtube-to-mp4-40LR.html",
-              "/23-youtube-shorts-downloader-8iv.html",
-              "/youtube-music-downloader/",
-              "/113-youtube-transcript.html",
-              "/114-youtube-subtitles-download.html",
-            ]
-              .map((path) => routes.get(path))
-              .filter(Boolean)
-              .map((r) =>
-                tile([
-                  r.label,
-                  /transcript/.test(r.path)
-                    ? "yt-transcript"
-                    : /subtitles/.test(r.path)
-                      ? "yt-subtitles"
-                      : "youtube",
-                  r.path,
-                ], routeAvailable),
-              )
-              .join("")}</div></section>`
-          : "";
+      const related = relatedTools(pathname, routeAvailable);
       content =
         breadcrumbs(route) +
         hero +
@@ -450,12 +495,20 @@ export function renderPage(
     .filter(Boolean)
     .join(", ");
   const supportText = `Supported here: ${available}. Video and file conversion services appear only when their required components are installed.`;
-  const hint = {
-    facebook: "Some Facebook links are unavailable from this server. You can also use a direct public MP4 link from fbcdn.net.",
-    vimeo: "Use a public Vimeo link or an owner-provided MP4 link from vimeocdn.com. Protected streams cannot be downloaded.",
-    reddit: "Use a public post or a direct v.redd.it MP4 link. Some posts require sign-in and some video tracks have no audio.",
-    threads: "Only public posts with a direct video in their link preview are supported.",
-  }[source] || (pathname.includes("instagram-stories") ? "Use one active public video Story link with its numeric ID. Stories requiring sign-in are unavailable." : "");
+  const hint =
+    {
+      facebook:
+        "Some Facebook links are unavailable from this server. You can also use a direct public MP4 link from fbcdn.net.",
+      vimeo:
+        "Use a public Vimeo link or an owner-provided MP4 link from vimeocdn.com. Protected streams cannot be downloaded.",
+      reddit:
+        "Use a public post or a direct v.redd.it MP4 link. Some posts require sign-in and some video tracks have no audio.",
+      threads:
+        "Only public posts with a direct video in their link preview are supported.",
+    }[source] ||
+    (pathname.includes("instagram-stories")
+      ? "Use one active public video Story link with its numeric ID. Stories requiring sign-in are unavailable."
+      : "");
   html = html.replace(
     /(<p id="enabled-sources"[^>]*>)[\s\S]*?<\/p>/g,
     `$1${escape(hint || supportText)}</p>`,
@@ -556,10 +609,17 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html=html.replace("style.css?v=20261216-cards1","style.css?v=facebook-player-2");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=directory-3");
   if (processingEnabled && pathname === "/youtube-music-downloader/") {
-    html=html.replace("</head>",'<script src="/converter.js?v=1" defer></script></head>')
-      .replace(/<p id="enabled-sources"/, `<details id="mp3-upload" class="conversion-panel"><summary>Convert an MP4 from your device</summary><form id="conversion-form" data-tool="mp4-to-mp3"><label for="conversion-file">Upload an MP4 you have permission to convert (up to 100 MiB)</label><input id="conversion-file" type="file" accept=".mp4,video/mp4" required><button id="convert-submit" type="submit">Convert file to MP3</button></form><p id="convert-status" role="status"></p><div id="convert-result"></div></details><p id="enabled-sources"`);
+    html = html
+      .replace(
+        "</head>",
+        '<script src="/converter.js?v=1" defer></script></head>',
+      )
+      .replace(
+        /<p id="enabled-sources"/,
+        `<details id="mp3-upload" class="conversion-panel"><summary>Convert an MP4 from your device</summary><form id="conversion-form" data-tool="mp4-to-mp3"><label for="conversion-file">Upload an MP4 you have permission to convert (up to 100 MiB)</label><input id="conversion-file" type="file" accept=".mp4,video/mp4" required><button id="convert-submit" type="submit">Convert file to MP3</button></form><p id="convert-status" role="status"></p><div id="convert-result"></div></details><p id="enabled-sources"`,
+      );
   }
   return applySeo(html, pathname, {
     publicOrigin,

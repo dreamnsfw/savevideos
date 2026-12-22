@@ -1,4 +1,7 @@
 import fs from "node:fs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { ffmpegPath, mergeEnabled } from "./merge.js";
 import { chromium } from "playwright";
 import { createEgressProxy } from "./egress-proxy.js";
 import { MediaError, validateMediaUrl } from "./security.js";
@@ -12,6 +15,55 @@ const executablePath =
 export const tiktokEnabled =
   process.env.TIKTOK_ENABLED !== "false" && fs.existsSync(executablePath);
 let active = 0;
+const run = promisify(execFile);
+export async function videoCover(file, signal) {
+  if (!mergeEnabled || signal?.aborted) return;
+  try {
+    const { stdout } = await run(
+      ffmpegPath,
+      [
+        "-nostdin",
+        "-v",
+        "error",
+        "-protocol_whitelist",
+        "file,pipe",
+        "-f",
+        "mov",
+        "-threads",
+        "1",
+        "-i",
+        file,
+        "-map",
+        "0:v:0",
+        "-frames:v",
+        "1",
+        "-an",
+        "-vf",
+        "scale=480:480:force_original_aspect_ratio=decrease",
+        "-threads",
+        "1",
+        "-c:v",
+        "mjpeg",
+        "-q:v",
+        "4",
+        "-f",
+        "image2pipe",
+        "pipe:1",
+      ],
+      {
+        encoding: "buffer",
+        maxBuffer: 192 * 1024,
+        timeout: 5000,
+        signal,
+        windowsHide: true,
+      },
+    );
+    if (stdout.length > 4 && stdout.readUInt16BE(0) === 0xffd8)
+      return "data:image/jpeg;base64," + stdout.toString("base64");
+  } catch {
+    // A missing cover should not prevent a download.
+  }
+}
 export function checkTikTokResponse(status) {
   if ([401, 403, 404, 410, 451].includes(status))
     throw new MediaError(
@@ -88,9 +140,10 @@ export function parseTikTokState(data, expectedId, maxBytes) {
   // Use the published video stream for webapp links across regional hosts.
   const direct = video.downloadAddr;
   if (direct) validateMediaUrl(direct, [], ["tiktok.com", "tiktokcdn.com"]);
-  const url = direct && new URL(direct).hostname.endsWith(".tiktokcdn.com")
-    ? direct
-    : video.playAddr || direct;
+  const url =
+    direct && new URL(direct).hostname.endsWith(".tiktokcdn.com")
+      ? direct
+      : video.playAddr || direct;
   validateMediaUrl(url, [], ["tiktok.com", "tiktokcdn.com"]);
   return {
     title: String(
@@ -103,7 +156,8 @@ export function parseTikTokState(data, expectedId, maxBytes) {
       {
         id: "tiktok-original",
         url,
-        label: url === video.downloadAddr ? "MP4 · Original" : "MP4 · Web video",
+        label:
+          url === video.downloadAddr ? "MP4 · Original" : "MP4 · Web video",
         extension: "mp4",
         mime: "video/mp4",
         size: null,
@@ -254,8 +308,12 @@ export async function extractTikTok(
               error: event.responseErrorReason,
             });
             if (event.responseStatusCode !== 200)
-              console.warn("TikTok media response", new URL(event.request.url).hostname,
-                format.label, event.responseStatusCode);
+              console.warn(
+                "TikTok media response",
+                new URL(event.request.url).hostname,
+                format.label,
+                event.responseStatusCode,
+              );
             checkTikTokResponse(event.responseStatusCode);
             const headers = Object.fromEntries(
               (event.responseHeaders || []).map((h) => [
@@ -323,6 +381,7 @@ export async function extractTikTok(
       format.localFile = cached.file;
       format.size = cached.size;
       result.cleanup = cached.cleanup;
+      result.thumbnail = await videoCover(cached.file, signal);
       if (audioOnly) {
         try {
           const input = fs.createReadStream(cached.file);

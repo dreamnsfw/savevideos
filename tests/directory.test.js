@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderPage, routes } from "../server/views.js";
+
+const flags = {
+  youtubeEnabled: true,
+  tiktokEnabled: true,
+  instagramEnabled: true,
+  processingEnabled: true,
+};
+test("directory groups tools with unique working routes and direct TikTok audio links", () => {
+  const home = renderPage("/", flags);
+  const directory = home
+    .split('class="tool-directory">')[1]
+    .split('id="enabled-sources"')[0];
+  const links = [...directory.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(links).size, links.length);
+  for (const link of links) assert.ok(routes.has(link), link);
+  assert.equal(directory.match(/class="tool-group"/g).length, 6);
+  const mp3 = "/27-tiktok-mp3-4sA.html";
+  assert.ok(links.includes(mp3));
+  for (const path of [
+    "/16Em/download-from-tiktok",
+    mp3,
+    "/28-tiktok-mp4-3Bu.html",
+  ]) {
+    const html = renderPage(path, flags);
+    assert.ok(html.split("</nav>")[0].includes(mp3));
+    const tools = html.split('class="tool-switch"')[1].split("</nav>")[0];
+    assert.ok(tools.includes(mp3));
+    assert.ok(tools.includes(`href="${path}" aria-current="page"`));
+  }
+  assert.doesNotMatch(
+    renderPage("/108-mp4-to-mp3.html", flags),
+    /Not available/,
+  );
+});

@@ -115,16 +115,20 @@
     result.replaceChildren(heading);
     if (
       typeof data.thumbnail === "string" &&
-      /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/.test(
+      (/^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/.test(
         data.thumbnail,
-      )
+      ) || /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(data.thumbnail))
     ) {
       const image = document.createElement("img");
       image.className = "result-thumbnail";
       image.alt = `Video thumbnail: ${data.title || "Video"}`;
-      image.src = data.thumbnail;
       image.referrerPolicy = "no-referrer";
-      image.addEventListener("error", () => image.remove(), { once: true });
+      image.addEventListener("error", () => {
+        if (image.src.endsWith("/hqdefault.jpg")) {
+          image.src = image.src.replace("/hqdefault.jpg", "/mqdefault.jpg");
+        } else image.remove();
+      });
+      image.src = data.thumbnail;
       result.prepend(image);
     }
     if (Number.isFinite(data.duration) && data.duration > 0) {
@@ -159,16 +163,17 @@
     link.className = "download-link";
     link.textContent = "Download file";
     const facebook = data.source === "Facebook" && operation === "video";
-    if (facebook) {
-      const preview = data.formats.find((f) => !f.requiresProcessing);
+    if (operation === "video" && !viewer && !result.querySelector("img")) {
+      const preview = data.formats.find((f) => !f.requiresProcessing && f.extension === "mp4");
       if (preview) {
         const player = document.createElement("video");
         player.controls = true;
         player.playsInline = true;
         player.preload = "metadata";
         player.className = "result-thumbnail";
-        player.setAttribute("aria-label", "Facebook video preview");
-        player.src = `/api/download/${encodeURIComponent(preview.downloadId || data.id)}?format=${encodeURIComponent(preview.id)}`;
+        player.setAttribute("aria-label", (data.source || "Media") + " video preview");
+        player.addEventListener("error", () => player.remove(), { once: true });
+        player.src = `/api/download/${encodeURIComponent(preview.downloadId || data.id)}?format=${encodeURIComponent(preview.id)}#t=0.1`;
         result.prepend(player);
       }
     }
