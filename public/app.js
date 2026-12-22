@@ -48,6 +48,9 @@
     status.textContent = message;
     status.dataset.state = state;
   };
+  function needsOriginalSite(error) {
+    return ["SOURCE_VERIFICATION", "SOURCE_UNAVAILABLE"].includes(error?.code);
+  }
   function showVerification(message, sourceUrl) {
     setStatus(message, "error");
     const upload = document.querySelector("#mp3-upload");
@@ -250,7 +253,7 @@
             const response = await fetch(link.href, { signal: transferSignal });
             if (!response.ok) {
               const body = await response.json().catch(() => null);
-              if (body?.error?.code === "SOURCE_VERIFICATION") {
+              if (needsOriginalSite(body?.error)) {
                 if (version === requestVersion)
                   showVerification(body.error.message, sourceUrl);
                 return;
@@ -290,7 +293,7 @@
               signal: transferSignal,
             });
             const refreshed = await response.json();
-            if (refreshed?.error?.code === "SOURCE_VERIFICATION") {
+            if (needsOriginalSite(refreshed?.error)) {
               if (version === requestVersion)
                 showVerification(refreshed.error.message, sourceUrl);
               return;
@@ -503,7 +506,7 @@
         );
       });
       if (version !== requestVersion) return;
-      if (!response.ok && data.error?.code === "SOURCE_VERIFICATION") {
+      if (!response.ok && needsOriginalSite(data.error)) {
         showVerification(data.error.message, url);
         return;
       }

@@ -12,6 +12,21 @@ const executablePath =
 export const tiktokEnabled =
   process.env.TIKTOK_ENABLED !== "false" && fs.existsSync(executablePath);
 let active = 0;
+export function checkTikTokResponse(status) {
+  if ([401, 403, 404, 410, 451].includes(status))
+    throw new MediaError(
+      "TikTok did not make this file available to SaveVideos. Open the video in TikTok and check Share → Save video.",
+      422,
+      "SOURCE_UNAVAILABLE",
+    );
+  if (status === 429)
+    throw new MediaError("TikTok is limiting requests. Try again later.", 429);
+  if (status !== 200)
+    throw new MediaError(
+      "TikTok could not deliver the video. Please try again later.",
+      502,
+    );
+}
 export function isTikTokInput(raw) {
   try {
     return ["www.tiktok.com", "tiktok.com"].includes(new URL(raw).hostname);
@@ -174,11 +189,7 @@ export async function extractTikTok(
         waitUntil: "domcontentloaded",
         timeout: 30000,
       });
-      if (response?.status() !== 200)
-        throw new MediaError(
-          "TikTok did not return an accessible public page. Any access restriction is not bypassed.",
-          502,
-        );
+      checkTikTokResponse(response?.status());
       const json = await page
         .locator("#__UNIVERSAL_DATA_FOR_REHYDRATION__")
         .textContent({ timeout: 5000 });
@@ -206,9 +217,11 @@ export async function extractTikTok(
       let redirects = 0;
       const download = new Promise((resolve, reject) =>
         cdp.on("Fetch.requestPaused", async (event) => {
-          let stream;
+          let stream,
+            continued = false;
           try {
             if (!mediaNavigation) {
+              continued = true;
               await cdp.send("Fetch.continueRequest", {
                 requestId: event.requestId,
               });
@@ -222,16 +235,18 @@ export async function extractTikTok(
             if ([301, 302, 303, 307, 308].includes(event.responseStatusCode)) {
               if (++redirects > 3)
                 throw new MediaError("Too many media redirects.", 502);
+              continued = true;
               await cdp.send("Fetch.continueRequest", {
                 requestId: event.requestId,
               });
               return;
             }
-            if (event.responseStatusCode !== 200)
-              throw new MediaError(
-                "TikTok did not provide an accessible media file. Access restrictions are not bypassed.",
-                502,
-              );
+            onDiagnostic?.({
+              status: event.responseStatusCode,
+              host: new URL(event.request.url).hostname,
+              error: event.responseErrorReason,
+            });
+            checkTikTokResponse(event.responseStatusCode);
             const headers = Object.fromEntries(
               (event.responseHeaders || []).map((h) => [
                 h.name.toLowerCase(),
@@ -273,12 +288,13 @@ export async function extractTikTok(
           } finally {
             if (stream)
               await cdp.send("IO.close", { handle: stream }).catch(() => {});
-            await cdp
-              .send("Fetch.failRequest", {
-                requestId: event.requestId,
-                errorReason: "Aborted",
-              })
-              .catch(() => {});
+            if (!continued)
+              await cdp
+                .send("Fetch.failRequest", {
+                  requestId: event.requestId,
+                  errorReason: "Aborted",
+                })
+                .catch(() => {});
           }
         }),
       );

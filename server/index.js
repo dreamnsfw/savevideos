@@ -350,7 +350,23 @@ const requestHandler = async (req, res) => {
           };
         }),
       };
-      if (statelessContainer) await media.cleanup?.();
+      // Reuse a completed TikTok file on this worker. Other workers can
+      // still resolve the signed ticket when the session moves.
+      if (statelessContainer) {
+        const cached =
+          media.source === "TikTok" &&
+          media.formats.length === 1 &&
+          media.formats[0].localFile &&
+          responseData.formats[0].downloadId;
+        if (cached)
+          jobs.set(cached, {
+            owner,
+            media,
+            expires,
+            maxBytes: resolveMaxBytes,
+          });
+        else await media.cleanup?.();
+      }
       return sendJSON(res, 200, responseData);
     }
     if (u.pathname === "/api/convert" && req.method === "POST") {
@@ -669,7 +685,8 @@ const requestHandler = async (req, res) => {
     sendJSON(res, status, {
       error: {
         code:
-          e instanceof MediaError && e.code === "SOURCE_VERIFICATION"
+          e instanceof MediaError &&
+          ["SOURCE_VERIFICATION", "SOURCE_UNAVAILABLE"].includes(e.code)
             ? e.code
             : status === 500
               ? "INTERNAL_ERROR"

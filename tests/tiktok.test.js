@@ -52,3 +52,13 @@ test("TikTok parser binds the exact item and refuses private content or unsafe m
   ].itemInfo.itemStruct.video.downloadAddr = "https://evil.example/video";
   assert.throws(() => parseTikTokState(hostile, "1234567890123456789", 1000));
 });
+test("TikTok distinguishes a denied file from temporary transport failure", async () => {
+  const { checkTikTokResponse } = await import("../server/tiktok.js");
+  assert.doesNotThrow(() => checkTikTokResponse(200));
+  assert.throws(() => checkTikTokResponse(403), {
+    status: 422,
+    code: "SOURCE_UNAVAILABLE",
+  });
+  assert.throws(() => checkTikTokResponse(429), { status: 429 });
+  assert.throws(() => checkTikTokResponse(503), { status: 502 });
+});
