@@ -1,6 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canonicalTikTokUrl, parseTikTokState } from "../server/tiktok.js";
+test("TikTok selects a public video file for app handoffs and honors disabled downloads", () => {
+  const video = {
+    duration: 8,
+    downloadAddr: "https://webapp-sg.tiktok.com/download",
+    playAddr: "https://v16-webapp-prime.tiktok.com/video?key=foo%2Bbar",
+  };
+  const itemStruct = { id: "7719035357962030366", video };
+  const state = { __DEFAULT_SCOPE__: {
+    "webapp.video-detail": { statusCode: 0, itemInfo: { itemStruct } },
+  } };
+  const parse = () => parseTikTokState(state, itemStruct.id, 10000000).formats[0];
+  assert.equal(parse().url, video.playAddr);
+  video.playAddr = "https://evil.example/video";
+  assert.throws(parse);
+  video.downloadAddr = "https://v16.tiktokcdn.com/original";
+  assert.equal(parse().url, video.downloadAddr);
+  itemStruct.item_control = { can_download: false };
+  assert.throws(parse);
+});
 test("TikTok accepts only full single-video URLs and removes tracking", () => {
   assert.equal(
     canonicalTikTokUrl(

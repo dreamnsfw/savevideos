@@ -68,7 +68,10 @@ export function parseTikTokState(data, expectedId, maxBytes) {
     item.secret ||
     item.forFriend ||
     item.takeDown ||
-    item.isProhibited
+    item.isProhibited ||
+    item.item_control?.can_download === false ||
+    item.downloadOff === true ||
+    item.video?.downloadOff === true
   )
     throw new MediaError(
       "No public downloadable TikTok video was returned for this link.",
@@ -82,10 +85,13 @@ export function parseTikTokState(data, expectedId, maxBytes) {
     );
   if (Number.isSafeInteger(video.size) && video.size > maxBytes)
     throw new MediaError("This file exceeds the download size limit.", 413);
-  const url =
-    typeof video.downloadAddr === "string" && video.downloadAddr
-      ? video.downloadAddr
-      : video.playAddr;
+  // webapp-*.tiktok.com may point at an app handoff instead of MP4 bytes.
+  // Keep direct file links when available and use the published CDN rendition
+  // for handoffs. Never modify the source signatures.
+  let url = video.downloadAddr || video.playAddr;
+  validateMediaUrl(url, [], ["tiktok.com", "tiktokcdn.com"]);
+  if (video.playAddr && /^webapp(?:-[a-z0-9]+)?\.tiktok\.com$/.test(new URL(url).hostname))
+    url = video.playAddr;
   validateMediaUrl(url, [], ["tiktok.com", "tiktokcdn.com"]);
   return {
     title: String(
@@ -98,7 +104,7 @@ export function parseTikTokState(data, expectedId, maxBytes) {
       {
         id: "tiktok-original",
         url,
-        label: "MP4 · Original",
+        label: url === video.downloadAddr ? "MP4 · Original" : "MP4 · Web video",
         extension: "mp4",
         mime: "video/mp4",
         size: null,
