@@ -85,13 +85,12 @@ export function parseTikTokState(data, expectedId, maxBytes) {
     );
   if (Number.isSafeInteger(video.size) && video.size > maxBytes)
     throw new MediaError("This file exceeds the download size limit.", 413);
-  // webapp-*.tiktok.com may point at an app handoff instead of MP4 bytes.
-  // Keep direct file links when available and use the published CDN rendition
-  // for handoffs. Never modify the source signatures.
-  let url = video.downloadAddr || video.playAddr;
-  validateMediaUrl(url, [], ["tiktok.com", "tiktokcdn.com"]);
-  if (video.playAddr && /^webapp(?:-[a-z0-9]+)?\.tiktok\.com$/.test(new URL(url).hostname))
-    url = video.playAddr;
+  // Use the published video stream for webapp links across regional hosts.
+  const direct = video.downloadAddr;
+  if (direct) validateMediaUrl(direct, [], ["tiktok.com", "tiktokcdn.com"]);
+  const url = direct && new URL(direct).hostname.endsWith(".tiktokcdn.com")
+    ? direct
+    : video.playAddr || direct;
   validateMediaUrl(url, [], ["tiktok.com", "tiktokcdn.com"]);
   return {
     title: String(
@@ -195,6 +194,8 @@ export async function extractTikTok(
         waitUntil: "domcontentloaded",
         timeout: 30000,
       });
+      if (response?.status() !== 200)
+        console.warn("TikTok metadata response", response?.status());
       checkTikTokResponse(response?.status());
       const json = await page
         .locator("#__UNIVERSAL_DATA_FOR_REHYDRATION__")
@@ -252,6 +253,9 @@ export async function extractTikTok(
               host: new URL(event.request.url).hostname,
               error: event.responseErrorReason,
             });
+            if (event.responseStatusCode !== 200)
+              console.warn("TikTok media response", new URL(event.request.url).hostname,
+                format.label, event.responseStatusCode);
             checkTikTokResponse(event.responseStatusCode);
             const headers = Object.fromEntries(
               (event.responseHeaders || []).map((h) => [
