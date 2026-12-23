@@ -2,6 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+youtube_max_bytes="${YOUTUBE_MAX_DOWNLOAD_BYTES:-104857600}"
+if [[ ! "$youtube_max_bytes" =~ ^[1-9][0-9]{0,9}$ ]] ||
+    (( youtube_max_bytes < 16 || youtube_max_bytes > 1073741824 )); then
+  echo "YOUTUBE_MAX_DOWNLOAD_BYTES must be an integer between 16 and 1073741824." >&2
+  exit 1
+fi
+export YOUTUBE_MAX_DOWNLOAD_BYTES="$youtube_max_bytes"
+
 runtime="$PWD/.runtime"
 export YTDLP_PYTHON="$runtime/media-env/bin/python"
 if [[ ! -x "$YTDLP_PYTHON" ]]; then
@@ -19,6 +27,6 @@ export INDEXABLE=false
 export YTDLP_ENABLED=true
 export INSTAGRAM_ENABLED=false
 export TIKTOK_ENABLED=false
-export YOUTUBE_MAX_DOWNLOAD_BYTES=104857600
 export MEDIA_RESOLVE_TIMEOUT_MS=40000
+export MEDIA_EXTRACT_DIAGNOSTICS=true
 exec node server/index.js

@@ -24,6 +24,7 @@ export async function createEgressProxy({
   maxBytes = 16 * 1024 * 1024,
   maxConnections = 8,
   resolver = dns.lookup,
+  connect = net.connect,
 } = {}) {
   const exact = new Set(normalizeRules(allowedHosts));
   const suffixes = normalizeRules(allowedSuffixes);
@@ -46,6 +47,13 @@ export async function createEgressProxy({
   );
   const sockets = new Set();
   const clients = new Set();
+  const metrics = {
+    dnsStarted: 0,
+    dnsRejected: 0,
+    connectStarted: 0,
+    connected: 0,
+    lastError: null,
+  };
   let active = 0,
     closing = false;
   const deny = (socket, status = 403) => {
@@ -119,6 +127,7 @@ export async function createEgressProxy({
     };
     client.once("close", release);
     try {
+      metrics.dnsStarted++;
       const addresses = await resolver(host, { all: true, verbatim: true });
       if (client.destroyed || closing) return;
       if (
@@ -131,19 +140,26 @@ export async function createEgressProxy({
             net.isIP(item.address) !== item.family,
         )
       ) {
+        metrics.dnsRejected++;
         deny(client);
         return;
       }
-      const selected = addresses[0];
-      // Numeric address pins the validated DNS result. The TLS client still verifies
-      // the original host through its own SNI and certificate validation.
-      upstream = net.connect({
-        host: selected.address,
-        family: selected.family,
+      // Try additional validated addresses if the first address is unreachable.
+      // Use the captured DNS results for every attempt to prevent a second lookup.
+      metrics.connectStarted++;
+      upstream = connect({
+        host,
         port: 443,
+        autoSelectFamily: true,
+        autoSelectFamilyAttemptTimeout: 300,
+        lookup: (_hostname, options, callback) => {
+          if (options.all) callback(null, addresses);
+          else callback(null, addresses[0].address, addresses[0].family);
+        },
       });
       sockets.add(upstream);
-      upstream.on("error", () => {
+      upstream.on("error", (error) => {
+        metrics.lastError = error.code || "CONNECT_ERROR";
         deny(client, 502);
         upstream.destroy();
       });
@@ -162,6 +178,7 @@ export async function createEgressProxy({
       client.on("data", count);
       upstream.on("data", count);
       upstream.once("connect", () => {
+        metrics.connected++;
         if (client.destroyed || transferred > maxBytes) {
           upstream.destroy();
           return;
@@ -171,7 +188,8 @@ export async function createEgressProxy({
         client.pipe(upstream);
         upstream.pipe(client);
       });
-    } catch {
+    } catch (error) {
+      metrics.lastError = error.code || "CONNECTION_SETUP_ERROR";
       deny(client, 502);
     }
   });
@@ -181,6 +199,7 @@ export async function createEgressProxy({
   });
   const address = server.address();
   return {
+    metrics: () => ({ ...metrics }),
     url: `http://${username}:${secret}@127.0.0.1:${address.port}`,
     close: async () => {
       if (closing) return;

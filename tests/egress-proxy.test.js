@@ -160,6 +160,34 @@ test("accepts exact and dotted suffix boundaries and resolves each CONNECT indep
     "video.allowed.example",
   ]);
 });
+test("passes all validated addresses to the connector for address-family fallback", async () => {
+  const addresses = [
+    { address: "2606:4700:4700::1111", family: 6 },
+    { address: "1.1.1.1", family: 4 },
+  ];
+  let attempts;
+  await withProxy(
+    {
+      allowedHosts: ["example.com"],
+      resolver: async () => addresses,
+      connect: (options) => {
+        assert.equal(options.autoSelectFamily, true);
+        options.lookup(options.host, { all: true }, (error, results) => {
+          assert.ifError(error);
+          attempts = results;
+        });
+        const socket = new net.Socket();
+        setImmediate(() => socket.emit("connect"));
+        return socket;
+      },
+    },
+    async (proxy) => {
+      assert.match(await exchange(proxy.url, "example.com:443"), / 200 /);
+      assert.deepEqual(attempts, addresses);
+      assert.equal(proxy.metrics().connected, 1);
+    },
+  );
+});
 test("caps pending tunnels and deadline closes stalled DNS requests", async () => {
   let notify;
   const entered = new Promise((resolve) => {

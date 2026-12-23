@@ -176,6 +176,13 @@ export async function runExtractor(
       502,
     );
   } finally {
+    if (process.env.MEDIA_EXTRACT_DIAGNOSTICS === "true") {
+      console.info("Extractor transport", {
+        source,
+        cancelled: Boolean(signal?.aborted),
+        ...proxy.metrics(),
+      });
+    }
     await proxy.close();
   }
 }
