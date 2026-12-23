@@ -44,6 +44,7 @@ export async function runExtractor(
     allowedSuffixes = [],
     signal,
     onDiagnostic,
+    requestId,
     captions = false,
   },
 ) {
@@ -59,6 +60,14 @@ export async function runExtractor(
     maxBytes: 16 * 1024 * 1024,
     maxConnections: 8,
   });
+  const diagnostics = process.env.MEDIA_EXTRACT_DIAGNOSTICS === "true";
+  const started = Date.now();
+  const configuredTimeout = Number(process.env.MEDIA_EXTRACT_TIMEOUT_MS);
+  const timeoutMs =
+    Number.isSafeInteger(configuredTimeout) && configuredTimeout > 0
+      ? Math.min(55000, configuredTimeout)
+      : 55000;
+  const attempts = [];
   try {
     const projection = captions
       ? '{"metadata":%(.{id,title,duration,is_live,live_status,_type,subtitles,automatic_captions})j}'
@@ -95,12 +104,18 @@ export async function runExtractor(
       "--",
       canonical,
     ];
-    const start = Date.now();
-    const run = () =>
-      exec(process.env.YTDLP_PYTHON || "python", args, {
+    const run = () => {
+      const attempt = {
+        startedMs: Date.now() - started,
+        spawnedMs: null,
+        pythonStage: null,
+        exitCode: null,
+      };
+      attempts.push(attempt);
+      const running = exec(process.env.YTDLP_PYTHON || "python", args, {
         cwd: root,
         windowsHide: true,
-        timeout: Math.max(1, 55000 - (Date.now() - start)),
+        timeout: Math.max(1, timeoutMs - (Date.now() - started)),
         maxBuffer: 4 * 1024 * 1024,
         signal,
         env: {
@@ -110,10 +125,37 @@ export async function runExtractor(
           PYTHONIOENCODING: "utf-8",
         },
       });
+      if (diagnostics) {
+        running.child.once("spawn", () => {
+          attempt.spawnedMs = Date.now() - started;
+        });
+        running.child.once("exit", (code, exitSignal) => {
+          attempt.exitCode = code ?? exitSignal;
+        });
+      }
+      const readStage = (stderr) => {
+        if (diagnostics) {
+          const stages = String(stderr || "").matchAll(
+            /^\[savevideos-stage\] (python-started|extractor-imported|extractor-running)\r?$/gm,
+          );
+          for (const [, stage] of stages) attempt.pythonStage = stage;
+        }
+      };
+      return running.then(
+        (result) => {
+          readStage(result.stderr);
+          return result;
+        },
+        (error) => {
+          readStage(error.stderr);
+          throw error;
+        },
+      );
+    };
     const { stdout, stderr } = await run().catch(async (error) => {
       if (
         signal?.aborted ||
-        Date.now() - start > 35000 ||
+        Date.now() - started > Math.min(35000, timeoutMs / 2) ||
         !transientExtraction(source, String(error.stderr || ""))
       )
         throw error;
@@ -135,9 +177,8 @@ export async function runExtractor(
     const rawDiagnostic = String(e.stderr || "");
     onDiagnostic?.({
       source,
-      exitCode: e.code,
-      signal: e.signal || null,
-      stderr: rawDiagnostic.replace(/https?:\/\/\S+/g, "[URL]").slice(0, 3000),
+      exitCode: Number.isInteger(e.code) ? e.code : null,
+      timedOut: Boolean(e.killed && Date.now() - started >= timeoutMs),
     });
     const diagnostic =
       rawDiagnostic
@@ -146,6 +187,11 @@ export async function runExtractor(
         .join("\n") || rawDiagnostic;
     if (requiresSourceVerification(diagnostic))
       throw sourceVerificationError(source);
+    if (e.killed && Date.now() - started >= timeoutMs)
+      throw new MediaError(
+        "Format extraction timed out. Try again later.",
+        504,
+      );
     if (
       /format.*not available|no video formats|DRM protected/i.test(diagnostic)
     )
@@ -176,13 +222,16 @@ export async function runExtractor(
       502,
     );
   } finally {
-    if (process.env.MEDIA_EXTRACT_DIAGNOSTICS === "true") {
+    await proxy.close();
+    if (diagnostics) {
       console.info("Extractor transport", {
+        requestId,
         source,
         cancelled: Boolean(signal?.aborted),
+        elapsedMs: Date.now() - started,
+        attempts,
         ...proxy.metrics(),
       });
     }
-    await proxy.close();
   }
 }

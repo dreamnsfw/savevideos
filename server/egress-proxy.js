@@ -6,6 +6,16 @@ import { isPublicAddress } from "./security.js";
 
 const HOST_PATTERN =
   /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+const transportErrorCodes = new Set([
+  "EAI_AGAIN",
+  "ENOTFOUND",
+  "ETIMEDOUT",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "EADDRNOTAVAIL",
+]);
 function normalizeRules(values) {
   return [...(values || [])].map((value) => {
     if (
@@ -52,6 +62,7 @@ export async function createEgressProxy({
     dnsRejected: 0,
     connectStarted: 0,
     connected: 0,
+    receivedUpstreamBytes: 0,
     lastError: null,
   };
   let active = 0,
@@ -159,7 +170,9 @@ export async function createEgressProxy({
       });
       sockets.add(upstream);
       upstream.on("error", (error) => {
-        metrics.lastError = error.code || "CONNECT_ERROR";
+        metrics.lastError = transportErrorCodes.has(error.code)
+          ? error.code
+          : "CONNECT_ERROR";
         deny(client, 502);
         upstream.destroy();
       });
@@ -176,7 +189,10 @@ export async function createEgressProxy({
         }
       };
       client.on("data", count);
-      upstream.on("data", count);
+      upstream.on("data", (chunk) => {
+        metrics.receivedUpstreamBytes += chunk.length;
+        count(chunk);
+      });
       upstream.once("connect", () => {
         metrics.connected++;
         if (client.destroyed || transferred > maxBytes) {
@@ -189,7 +205,9 @@ export async function createEgressProxy({
         upstream.pipe(client);
       });
     } catch (error) {
-      metrics.lastError = error.code || "CONNECTION_SETUP_ERROR";
+      metrics.lastError = transportErrorCodes.has(error.code)
+        ? error.code
+        : "CONNECTION_SETUP_ERROR";
       deny(client, 502);
     }
   });

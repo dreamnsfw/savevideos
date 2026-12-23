@@ -28,5 +28,6 @@ export YTDLP_ENABLED=true
 export INSTAGRAM_ENABLED=false
 export TIKTOK_ENABLED=false
 export MEDIA_RESOLVE_TIMEOUT_MS=40000
+export MEDIA_EXTRACT_TIMEOUT_MS=28000
 export MEDIA_EXTRACT_DIAGNOSTICS=true
 exec node server/index.js

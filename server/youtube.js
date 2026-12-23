@@ -279,7 +279,7 @@ export function selectYouTubeFormats(info, maxBytes) {
 }
 export async function extractYouTube(
   raw,
-  { maxBytes, signal, onDiagnostic } = {},
+  { maxBytes, signal, onDiagnostic, requestId } = {},
 ) {
   const canonical = canonicalYouTubeUrl(raw);
   const info = await runExtractor(canonical, {
@@ -287,6 +287,7 @@ export async function extractYouTube(
     source: "YouTube",
     signal,
     onDiagnostic,
+    requestId,
     allowedHosts: [
       "www.youtube.com",
       "youtube.com",
