@@ -226,7 +226,8 @@ const requestHandler = async (req, res) => {
         input.url.length > 4096
       )
         throw new MediaError("Enter a valid HTTPS media URL.");
-      if (routeAliases.has(input.page)) input.page = routeAliases.get(input.page);
+      if (routeAliases.has(input.page))
+        input.page = routeAliases.get(input.page);
       if (
         input.page !== undefined &&
         input.page !== "/" &&
@@ -265,6 +266,15 @@ const requestHandler = async (req, res) => {
       });
       const resolveMaxBytes =
         sourceKind(input.url) === "youtube" ? youtubeMaxBytes : maxBytes;
+      const timeoutError = new MediaError(
+        "The source took too long to return video information. Try again later.",
+        504,
+      );
+      const resolveTimeout = Number(process.env.MEDIA_RESOLVE_TIMEOUT_MS);
+      const deadline =
+        Number.isSafeInteger(resolveTimeout) && resolveTimeout > 0
+          ? setTimeout(() => controller.abort(timeoutError), resolveTimeout)
+          : undefined;
       const media = await withSlot(() =>
         operation === "video"
           ? resolveSource(input.url, {
@@ -277,7 +287,28 @@ const requestHandler = async (req, res) => {
               signal: controller.signal,
               transcript: operation === "transcript",
             }),
-      );
+      )
+        .catch((error) => {
+          const failure =
+            controller.signal.reason === timeoutError ? timeoutError : error;
+          if (deadline && failure.status >= 500) {
+            console.warn("Media resolution failed", {
+              source: sourceKind(input.url) || "direct-media",
+              operation,
+              status: failure.status,
+              code:
+                failure === timeoutError
+                  ? "TIMEOUT"
+                  : failure.code || "SOURCE_ERROR",
+            });
+          }
+          throw failure;
+        })
+        .finally(() => clearTimeout(deadline));
+      if (controller.signal.reason === timeoutError) {
+        await media.cleanup?.();
+        throw timeoutError;
+      }
       if (controller.signal.aborted || jobs.size >= 250) {
         await media.cleanup?.();
         throw new MediaError(
@@ -520,7 +551,11 @@ const requestHandler = async (req, res) => {
             });
           }
           if (format.caption) {
-            const bytes = await downloadCaptions(format, controller.signal, u.searchParams.get("timestamps") === "1");
+            const bytes = await downloadCaptions(
+              format,
+              controller.signal,
+              u.searchParams.get("timestamps") === "1",
+            );
             res.writeHead(200, {
               "Content-Type": `${format.mime}; charset=utf-8`,
               "Content-Length": bytes.length,
@@ -638,8 +673,11 @@ const requestHandler = async (req, res) => {
       });
       return res.end(req.method === "HEAD" ? undefined : bytes);
     }
-    const canonicalPath = routeAliases.get(u.pathname) ||
-      (routes.has(u.pathname + "/") ? u.pathname + "/" : getSeoPage(u.pathname)?.canonical);
+    const canonicalPath =
+      routeAliases.get(u.pathname) ||
+      (routes.has(u.pathname + "/")
+        ? u.pathname + "/"
+        : getSeoPage(u.pathname)?.canonical);
     if (canonicalPath && canonicalPath !== u.pathname) {
       res.writeHead(301, {
         Location: new URL(canonicalPath, publicOrigin).href,

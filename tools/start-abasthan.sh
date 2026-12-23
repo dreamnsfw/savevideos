@@ -20,4 +20,5 @@ export YTDLP_ENABLED=true
 export INSTAGRAM_ENABLED=false
 export TIKTOK_ENABLED=false
 export YOUTUBE_MAX_DOWNLOAD_BYTES=104857600
+export MEDIA_RESOLVE_TIMEOUT_MS=40000
 exec node server/index.js
