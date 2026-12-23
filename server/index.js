@@ -271,6 +271,8 @@ const requestHandler = async (req, res) => {
         504,
       );
       const resolveTimeout = Number(process.env.MEDIA_RESOLVE_TIMEOUT_MS);
+      const resolveStarted = Date.now();
+      let resolveStage = "resolve";
       const deadline =
         Number.isSafeInteger(resolveTimeout) && resolveTimeout > 0
           ? setTimeout(() => controller.abort(timeoutError), resolveTimeout)
@@ -282,6 +284,9 @@ const requestHandler = async (req, res) => {
               maxBytes: resolveMaxBytes,
               signal: controller.signal,
               audioOnly: audioPage(input.page),
+              onStage: (stage) => {
+                resolveStage = stage;
+              },
             })
           : extractCaptions(input.url, {
               signal: controller.signal,
@@ -295,6 +300,8 @@ const requestHandler = async (req, res) => {
             console.warn("Media resolution failed", {
               source: sourceKind(input.url) || "direct-media",
               operation,
+              stage: resolveStage,
+              elapsedMs: Date.now() - resolveStarted,
               status: failure.status,
               code:
                 failure === timeoutError

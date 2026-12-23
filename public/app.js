@@ -723,9 +723,11 @@
       });
       const data = await response.json().catch(() => {
         throw new Error(
-          [502, 503, 504].includes(response.status)
-            ? "The hosting service could not complete this request. Try again later."
-            : "The server returned an unexpected response. Please retry.",
+          response.status === 504
+            ? "The video request timed out. Please try again later."
+            : [502, 503].includes(response.status)
+              ? "The hosting service could not complete this request. Try again later."
+              : "The server returned an unexpected response. Please retry.",
         );
       });
       if (version !== requestVersion) return;

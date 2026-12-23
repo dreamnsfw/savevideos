@@ -57,6 +57,7 @@ export async function resolveSource(raw, options) {
   if (options.audioOnly && !isYouTubeInput(raw) && !isTikTokInput(raw))
     throw new MediaError("Use a public YouTube video URL for MP3 audio.", 422);
   if (isYouTubeInput(raw) || isInstagramInput(raw) || isTikTokInput(raw)) {
+    options.onStage?.("extract-formats");
     const result = await (
       isYouTubeInput(raw)
         ? extractYouTube
@@ -74,6 +75,7 @@ export async function resolveSource(raw, options) {
     }
     // Probe adaptive streams through the same bounded Range transport used to
     // download them. A temporary failure on one quality must not hide all others.
+    options.onStage?.("probe-media");
     return checkExtractedMedia(result, options);
   }
   if (identifyProvider(raw))
