@@ -76,7 +76,7 @@ function content(page) {
     sections.length > 2
       ? `<nav class="article-toc" aria-label="On this page"><strong>On this page</strong><ul>${sections.map((s) => `<li><a href="#${e(s.id)}">${e(s.heading)}</a></li>`).join("")}${page.faq.length ? '<li><a href="#page-questions">Questions and answers</a></li>' : ""}</ul></nav>`
       : "";
-  return `<article class="seo-article"><p class="content-intro">${e(page.intro)}</p>${toc}${sections
+  return `<article class="seo-article"><p class="content-intro">${e(page.intro)}</p>${page.path === links.install ? '<p><a class="download-link" href="/assets/savevideos-helper-1.0.0.zip" download>Download Helper (ZIP)</a></p>' : ""}${toc}${sections
     .map(
       (section) =>
         `<section id="${e(section.id)}"><h2>${e(section.heading)}</h2>${(section.paragraphs || []).map((p) => `<p>${e(p)}</p>`).join("")}${section.steps ? `<ol class="download-steps">${section.steps.map((step) => `<li>${e(step)}</li>`).join("")}</ol>` : ""}${

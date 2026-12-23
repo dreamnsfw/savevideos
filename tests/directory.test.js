@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { renderPage, routes } from "../server/views.js";
 import { routeAliases } from "../server/route-aliases.js";
@@ -16,6 +17,11 @@ test("all page links point to clean canonical routes", () => {
     assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`), path);
     for (const [, href] of html.matchAll(/<a\b[^>]* href="([^"]+)"/g)) {
       const url = new URL(href, origin + path);
+      if (href === "/assets/savevideos-helper-1.0.0.zip") {
+        assert.equal(path, "/browser-downloader/");
+        assert.equal(readFileSync(new URL("../public" + href, import.meta.url)).readUInt32LE(0), 0x04034b50);
+        continue;
+      }
       if (url.origin === origin) assert.ok(paths.has(url.pathname), path + " links to " + href);
     }
   }

@@ -119,7 +119,7 @@ add(
     ),
     q(
       "Do I need an app or browser extension?",
-      "No installation is required for this web interface. This independent build does not distribute a helper extension or Android APK.",
+      "No installation is required for this web interface. SaveVideos Helper is optional on desktop Chrome. No Android APK is required.",
     ),
     q(
       "Does a subtitle download include the video?",
@@ -1000,19 +1000,15 @@ add(
 );
 add(
   P.install,
-  "Browser Video Downloader: No Extension Required",
-  "Use the Downloader Without an Extension",
-  "Use the supported downloader directly in your browser. This independent build does not distribute a helper extension or require an installer.",
-  "Open the web tool directly. A browser-based workflow does not require a separate helper extension from this project.",
+  "SaveVideos Helper for Chrome | Setup and Privacy",
+  "SaveVideos Helper for Chrome",
+  "Open YouTube videos in SaveVideos from your Chrome toolbar. Install the optional desktop extension, choose a tool and review how local processing works.",
+  "Send the current video to the MP4, MP3, subtitles or transcript tool. Choose the website or a SaveVideos server running on your computer.",
   [
-    s(
-      "What is included",
-      "The web interface checks public sources and provides actual file choices. It does not distribute or verify the reference website helper product.",
-    ),
-    s(
-      "How to start",
-      "Choose a supported source tool and paste one public video URL. Check its output before saving. Downloading an installer is not a step in this application.",
-    ),
+    s("Install on desktop Chrome", "Download the ZIP below the introduction and extract it into a permanent folder. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json. Pin SaveVideos Helper from the Extensions menu. This is a manual release outside the Chrome Web Store."),
+    s("Open a video", "Open a YouTube video or Short, click the green toolbar icon and choose a tool. You can also paste a link or pick up the link already entered on SaveVideos. Review the destination, then start the request on the page. Only save content you have permission to use."),
+    s("Choose where to process", "Website mode uses the same public server as this site. YouTube can still require verification. Local mode requires a separate SaveVideos installation with its media tools. On Windows, run Start-SaveVideos.cmd in the project folder and keep it running. The extension alone does not install a server or guarantee access to a video."),
+    s("Permissions and privacy", "When you open the popup, it reads the current tab URL and, on SaveVideos, the video field. Only the video ID is passed to the selected tool. Local mode requests access to 127.0.0.1 to check the local service on port 3000. No browsing history, cookies or passwords are requested. Remove the extension at chrome://extensions."),
   ],
   [],
   [P.home, P.how, P.faq],
@@ -1078,7 +1074,7 @@ add(
   "/eula/",
   "SaveVideos Web Application Use Agreement",
   "Web Application Use Agreement",
-  "Review the scope of this independent web build. No official helper extension, mobile installer or reference-service software licence is provided.",
+  "Review the scope of this independent web build. The optional SaveVideos Helper is separate from any third-party extension or mobile installer.",
   "This page concerns evaluation of the independent web build. It is not the software licence for a SaveFrom.net extension or mobile app.",
   [
     s(

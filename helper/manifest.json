@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "SaveVideos Helper",
+  "version": "1.0.0",
+  "description": "Open a YouTube video in SaveVideos for video, audio, subtitles or text. Choose the web service or your local installation.",
+  "permissions": ["activeTab", "scripting"],
+  "optional_host_permissions": ["http://127.0.0.1/*"],
+  "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" },
+  "action": {
+    "default_title": "SaveVideos Helper",
+    "default_popup": "popup.html"
+  }
+}

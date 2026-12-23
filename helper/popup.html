@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>SaveVideos Helper</title>
+  <link rel="stylesheet" href="popup.css" />
+  <header>
+    <img src="logo.svg" alt="" width="32" height="32" />
+    <h1>SaveVideos Helper</h1>
+  </header>
+  <form>
+    <label for="url">YouTube video link</label>
+    <input
+      type="url"
+      required
+      id="url"
+      placeholder="Paste a YouTube link"
+      autocomplete="off"
+    />
+    <fieldset>
+      <legend>Choose a tool</legend>
+      <label
+        ><input type="radio" name="tool" value="video" checked />Video ·
+        MP4</label
+      >
+      <label><input type="radio" name="tool" value="audio" />Audio · MP3</label>
+      <label
+        ><input type="radio" name="tool" value="captions" />Subtitles</label
+      >
+      <label><input type="radio" name="tool" value="text" />Transcript</label>
+    </fieldset>
+    <label for="target">Process with</label>
+    <select id="target">
+      <option value="web">SaveVideos website</option>
+      <option value="local">This computer · local server</option>
+    </select>
+    <p id="hint"></p>
+    <button type="submit">Open in SaveVideos</button>
+    <p role="alert" id="error"></p>
+  </form>
+  <footer>
+    Only save media you have permission to use.
+    <a
+      href="https://www.savevideos.us/browser-downloader/"
+      target="_blank"
+      rel="noopener"
+      >Setup guide</a
+    >
+  </footer>
+  <script src="popup.js" type="module"></script>
+</html>

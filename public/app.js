@@ -101,6 +101,12 @@
     original.rel = "noopener noreferrer";
     original.textContent = "Open original video";
     status.append(" ", original);
+    if (message.startsWith("YouTube")) {
+      const guide = document.createElement("a");
+      guide.href = "/browser-downloader/";
+      guide.textContent = "Set up local processing with Helper";
+      status.append(guide);
+    }
   }
   const paste = document.querySelector("#paste-button");
   const updateClear = () => {
@@ -172,6 +178,20 @@
       form.removeAttribute("aria-busy");
     }
   });
+  // The extension sends only an ID and never triggers a request automatically.
+  const handoff = /^#youtube=([\w-]{11})$/.exec(location.hash);
+  if (
+    handoff &&
+    [
+      "/youtube-video-downloader/",
+      "/youtube-music-downloader/",
+      "/youtube-subtitles/",
+      "/youtube-transcript/",
+    ].includes(location.pathname)
+  ) {
+    input.value = "https://www.youtube.com/watch?v=" + handoff[1];
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   updateClear();
   document.querySelector("#sample-link")?.addEventListener("click", (event) => {
     event.preventDefault();

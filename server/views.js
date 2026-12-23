@@ -110,14 +110,14 @@ function siteFooter() {
   const sections = [
     ["Downloaders", [paths.youtube, paths.tiktok, paths.instagram, paths.facebook, "/tools/"]],
     ["Tools", ["/youtube-music-downloader/", "/tiktok-to-mp3/", "/mp4-to-mp3/", "/youtube-subtitles/", "/youtube-transcript/"]],
-    ["Help", [paths.how, paths.faq, "/browser-guide/", "/contact/", "/api-guide/"]],
+    ["Help", [paths.how, paths.install, paths.faq, "/browser-guide/", "/contact/", "/api-guide/"]],
     ["About", [paths.terms, paths.privacy, "/eula/", "/webmasters/", "/advertising/"]],
   ];
   return `<footer class="footer"><div class="content">
     <a class="footer-brand" href="/"><img src="/assets/savevideos-mark.svg" alt="" width="36" height="36">SaveVideos</a>
     <nav aria-label="Footer">${sections.map(([title, urls]) =>
       `<section><h2>${title}</h2>${urls.map(url =>
-        `<a href="${url}">${escape(routes.get(url).label.replace(/mp3/i, "MP3"))}</a>`).join("")}</section>`
+        `<a href="${url}">${url === paths.install ? "SaveVideos Helper" : escape(routes.get(url).label.replace(/mp3/i, "MP3"))}</a>`).join("")}</section>`
     ).join("")}</nav></div></footer>`;
 }
 function deviceGuides() {
