@@ -11,7 +11,7 @@ fi
 
 export YTDLP_PACKAGE_DIR="$("$YTDLP_PYTHON" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
 export YTDLP_PACKAGE_PATH="$YTDLP_PACKAGE_DIR/yt_dlp/__init__.py"
-export FFMPEG_PATH="$("$YTDLP_PYTHON" -c 'from imageio_ffmpeg import get_ffmpeg_exe; print(get_ffmpeg_exe())')"
+export FFMPEG_PATH="$runtime/bin/ffmpeg"
 test -f "$YTDLP_PACKAGE_PATH" && test -x "$FFMPEG_PATH"
 export HOST=0.0.0.0
 export NODE_ENV=production
