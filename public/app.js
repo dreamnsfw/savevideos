@@ -273,6 +273,8 @@
     const summary = document.createElement("div");
     summary.className = "media-summary";
     const info = document.createElement("div");
+    info.className = "media-info";
+    if (operation === "video") summary.classList.add("media-summary-compact");
     const image = result.querySelector("img");
     if (image) summary.append(image);
     info.append(...result.children);
@@ -624,7 +626,7 @@
             }
             updateLink();
             if (expiryNote && data.expiresAt)
-              expiryNote.textContent = `This download link expires at ${new Date(data.expiresAt).toLocaleTimeString()}.`;
+              expiryNote.textContent = `Link expires at ${new Date(data.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`;
             setStatus(
               "Connection restored. Preparing the selected format again…",
               "loading",
@@ -705,7 +707,7 @@
         link.removeAttribute("aria-disabled");
       }
     };
-    result.append(actions);
+    (operation === "video" ? info : result).append(actions);
     actions.append(link);
     if (operation === "video") {
       const downloadControls = document.createElement("div");
@@ -743,8 +745,9 @@
       if (!Number.isNaN(expiry.valueOf())) {
         const note = document.createElement("p");
         expiryNote = note;
-        note.textContent = `This download link expires at ${expiry.toLocaleTimeString()}.`;
-        result.append(note);
+        note.className = "result-expiry";
+        note.textContent = `Link expires at ${expiry.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`;
+        (operation === "video" ? info : result).append(note);
       }
     }
     result.hidden = false;
