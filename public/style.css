@@ -352,6 +352,9 @@ h3 {
 .retry-button:hover {
   background: var(--dark);
 }
+a.download-link:hover {
+  color: #fff;
+}
 #result > button,
 #convert-cancel {
   color: var(--green);
@@ -458,6 +461,7 @@ h3 {
 }
 .result-thumbnail {
   width: clamp(130px, 28%, 206px);
+  height: auto;
   max-height: 210px;
   aspect-ratio: 16/9;
   border-radius: 12px;
@@ -474,7 +478,7 @@ img.result-thumbnail[src^="data:"] {
 .media-summary img.result-thumbnail.is-portrait[src*=".dmcdn.net/"] {
   width: clamp(105px, 25%, 156px);
   max-height: none;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: auto;
   object-fit: contain;
 }
 .media-summary h2 {
@@ -552,13 +556,89 @@ select {
   color: var(--muted);
   font-size: 0.92rem;
 }
-.download-controls select {
+.conversion-download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-block: 8px;
+}
+.conversion-download > span {
+  flex: 1 1 170px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.quality-picker {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.quality-picker summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
   border-inline-start: 0;
   border-radius: 0 10px 10px 0;
-  width: auto;
-  max-width: 220px;
-  min-width: 0;
+  background: #fff;
   color: var(--dark);
+  cursor: pointer;
+  font-weight: 700;
+}
+.quality-picker summary::-webkit-details-marker {
+  display: none;
+}
+.quality-picker summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-inline-start: auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+.quality-picker[open] summary,
+.quality-picker summary:hover {
+  background: var(--wash);
+}
+.quality-options {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(240px, calc(100vw - 60px));
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 20px #16362624;
+}
+#result .quality-options label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 10px;
+  min-height: 42px;
+  border-radius: 6px;
+  font-size: 0.94rem;
+}
+#result .quality-options label:hover,
+#result .quality-options label:has(:checked) {
+  background: var(--wash);
+  color: var(--dark);
+}
+.quality-options input {
+  margin: 0;
+  flex: none;
+  accent-color: var(--green);
 }
 .result-actions button,
 .reader button {
@@ -1131,11 +1211,9 @@ th {
   .media-summary img.result-thumbnail.is-portrait[src*=".dmcdn.net/"] {
     align-self: center;
     width: min(100%, 180px);
-    aspect-ratio: 9 / 16;
   }
-  .download-controls select {
+  .quality-picker {
     flex: 1;
-    max-width: none;
   }
 }
 @media (max-width: 365px) {

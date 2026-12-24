@@ -70,7 +70,10 @@ try {
     x.includes(` · ${report.quality}p`),
   );
   if (!quality) throw new Error("No 720p format: " + report.resolveStatus);
-  await page.locator("#format-select").selectOption({ label: quality });
+  if (await page.locator(".quality-picker").isVisible()) {
+    await page.locator(".quality-picker summary").click();
+    await page.getByRole("radio", { name: quality, exact: true }).check();
+  }
   const started = Date.now();
   await page.locator("#result .download-link").click();
   await page.waitForFunction(

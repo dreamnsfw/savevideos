@@ -312,7 +312,7 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
     );
     html = html.replace(
       "</head>",
-      '<script src="/converter.js?v=2" defer></script></head>',
+      '<script src="/converter.js?v=3" defer></script></head>',
     );
     html = html.replace(
       /<p class="notice">Conversion is not implemented\.[\s\S]*?<\/p>/,

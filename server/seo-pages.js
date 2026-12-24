@@ -140,7 +140,7 @@ add(
       steps: [
         "Copy a public youtube.com/watch, youtube.com/shorts or youtu.be video link.",
         "Paste it above and wait for the available formats. Confirm that the title matches your video.",
-        "Select an MP4 quality, then Download file. Keep the page open while a higher quality is prepared.",
+        "Select an MP4 quality, then Download. Keep the page open while a higher quality is prepared.",
       ],
       id: "how-to",
     },
@@ -191,7 +191,7 @@ add(
       steps: [
         "Paste one public YouTube video or Short URL.",
         "Review the video title and the MP3 language label. The original-language track is preferred.",
-        "Choose Download file and wait for conversion to finish. Save the resulting .mp3 file.",
+        "Choose Download and wait for conversion to finish. Save the resulting .mp3 file.",
       ],
       id: "how-to",
     },
@@ -582,7 +582,7 @@ add(
       steps: [
         "Copy the full link to one public TikTok video.",
         "Paste it above and select Get MP4. Check the preview and duration to confirm the clip.",
-        "Select Download MP4 and open the saved file to check playback.",
+        "Select Download and open the saved file to check playback.",
       ],
       id: "how-to",
     },

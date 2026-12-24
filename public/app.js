@@ -295,11 +295,38 @@
     };
     const singleFormat = document.createElement("span");
     singleFormat.className = "download-format";
+    const qualityPicker = document.createElement("details");
+    qualityPicker.className = "quality-picker";
+    const qualityTrigger = document.createElement("summary");
+    const qualityOptions = document.createElement("div");
+    qualityOptions.className = "quality-options";
+    qualityOptions.setAttribute("role", "radiogroup");
+    qualityOptions.setAttribute("aria-label", "Quality and format");
+    qualityPicker.append(qualityTrigger, qualityOptions);
+    qualityPicker.addEventListener("focusout", (event) => {
+      if (!qualityPicker.contains(event.relatedTarget))
+        qualityPicker.open = false;
+    });
+    qualityPicker.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && qualityPicker.open) {
+        event.preventDefault();
+        qualityPicker.open = false;
+        qualityTrigger.focus();
+      }
+    });
+    qualityTrigger.addEventListener("click", (event) => {
+      if (qualityTrigger.getAttribute("aria-disabled") === "true")
+        event.preventDefault();
+    });
     select.setAttribute("aria-label", "Quality and format");
     const fitCover = (element, event, dimensions) => {
       const update = () => {
         const [width, height] = dimensions();
         element.classList.toggle("is-portrait", width > 0 && height > width);
+        if (width > 0 && height > 0) {
+          element.width = width;
+          element.height = height;
+        }
       };
       element.addEventListener(event, update);
       update();
@@ -377,9 +404,34 @@
         (format) => format.id === select.value,
       );
       if (operation === "video") {
-        select.hidden = select.options.length < 2;
-        singleFormat.hidden = !select.hidden;
+        qualityPicker.hidden = select.options.length < 2;
+        if (qualityPicker.hidden) qualityPicker.open = false;
+        singleFormat.hidden = !qualityPicker.hidden;
         singleFormat.textContent = selected ? formatText(selected) : "";
+        qualityTrigger.textContent = singleFormat.textContent;
+        qualityTrigger.setAttribute(
+          "aria-label",
+          `Quality and format: ${qualityTrigger.textContent}`,
+        );
+        qualityOptions.replaceChildren();
+        for (const option of select.options) {
+          const row = document.createElement("label");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "video-quality";
+          radio.value = option.value;
+          radio.checked = option.selected;
+          const text = document.createElement("span");
+          text.textContent = option.textContent;
+          radio.addEventListener("change", () => {
+            select.value = radio.value;
+            qualityPicker.open = false;
+            qualityTrigger.focus();
+            select.dispatchEvent(new Event("change"));
+          });
+          row.append(radio, text);
+          qualityOptions.append(row);
+        }
       }
       const downloadId = selected?.downloadId || data.id;
       link.href = `/api/download/${encodeURIComponent(downloadId)}?format=${encodeURIComponent(select.value)}`;
@@ -424,7 +476,7 @@
       }
     });
     label.hidden = true;
-    if (operation !== "video") select.hidden = true;
+    select.hidden = true;
     choices.hidden = operation !== "subtitles";
     if (operation !== "video") {
       timestamps.addEventListener("change", updateLink);
@@ -481,6 +533,8 @@
         AbortSignal.timeout(430000),
       ]);
       link.setAttribute("aria-disabled", "true");
+      qualityPicker.open = false;
+      qualityTrigger.setAttribute("aria-disabled", "true");
       const selectors = result.querySelectorAll("select, input, button");
       for (const control of selectors) control.disabled = true;
       setStatus(
@@ -658,6 +712,7 @@
         }
       } finally {
         choices.disabled = false;
+        qualityTrigger.removeAttribute("aria-disabled");
         for (const control of selectors) control.disabled = false;
         link.removeAttribute("aria-disabled");
       }
@@ -667,7 +722,7 @@
     if (operation === "video") {
       const downloadControls = document.createElement("div");
       downloadControls.className = "download-controls";
-      downloadControls.append(link, select, singleFormat);
+      downloadControls.append(link, select, singleFormat, qualityPicker);
       actions.append(downloadControls);
     }
     if (canPreview && !result.querySelector("video")) {

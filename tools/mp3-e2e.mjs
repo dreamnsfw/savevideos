@@ -40,7 +40,10 @@ try {
     "MP3 original Arabic choice exists",
     !!mp3Label && mp3Label.includes("Arabic (original)"),
   );
-  await page.locator("#format-select").selectOption({ label: mp3Label });
+  if (await page.locator(".quality-picker").isVisible()) {
+    await page.locator(".quality-picker summary").click();
+    await page.getByRole("radio", { name: mp3Label, exact: true }).check();
+  }
   const pending = page.waitForEvent("download", { timeout: 250000 });
   await page.locator("#result .download-link").click();
   const download = await pending;

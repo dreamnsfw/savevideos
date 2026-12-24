@@ -22,6 +22,16 @@
     message("");
   }
   file.addEventListener("change", reset);
+  function addDownload(link, filename) {
+    const row = document.createElement("div");
+    row.className = "conversion-download";
+    const name = document.createElement("span");
+    name.textContent = filename;
+    link.textContent = "Download";
+    link.setAttribute("aria-label", `Download ${filename}`);
+    row.append(name, link);
+    result.append(row);
+  }
   async function convert(input, single) {
     const query = new URLSearchParams({
       tool: form.dataset.tool,
@@ -50,9 +60,8 @@
       const extension = response.headers.get("x-output-extension") || "mp4";
       anchor.href = objectURL;
       anchor.download = `${input.name.replace(/\.[^.]+$/, "")}.${extension}`;
-      anchor.textContent = `Download ${anchor.download}`;
       anchor.className = "download-link";
-      result.append(anchor);
+      addDownload(anchor, anchor.download);
       if (single) anchor.click();
 
       return;
@@ -62,7 +71,7 @@
       link = document.createElement("a");
     link.className = "download-link";
     link.href = `/api/download/${data.id}?format=${format.id}`;
-    link.textContent = `Download ${input.name} · ${format.extension.toUpperCase()} · ${(format.size / 1048576).toFixed(2)} MiB`;
+    const filename = `${input.name.replace(/\.[^.]+$/, "")}.${format.extension}`;
     link.addEventListener("click", async (event) => {
       event.preventDefault();
       link.setAttribute("aria-disabled", "true");
@@ -77,7 +86,7 @@
         const objectURL = keep(blob);
         const a = document.createElement("a");
         a.href = objectURL;
-        a.download = `${data.title || "converted"}.${format.extension}`;
+        a.download = filename;
         a.click();
         message("Converted file downloaded.");
       } catch (e) {
@@ -86,7 +95,7 @@
         link.removeAttribute("aria-disabled");
       }
     });
-    result.append(link);
+    addDownload(link, filename);
   }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

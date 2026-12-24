@@ -65,7 +65,12 @@ try {
         );
       const choice =
         choices.find((x) => /360p|480p/.test(x.label)) || choices[0];
-      await page.locator("#format-select").selectOption(choice.id);
+      if (await page.locator(".quality-picker").isVisible()) {
+        await page.locator(".quality-picker summary").click();
+        await page
+          .getByRole("radio", { name: choice.label, exact: true })
+          .check();
+      }
       if (download) {
         const pending = page.waitForEvent("download", { timeout: 420000 });
         await page.locator("#result .download-link").click();
