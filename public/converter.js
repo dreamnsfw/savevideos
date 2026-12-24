@@ -5,6 +5,11 @@
     submit = document.querySelector("#convert-submit"),
     status = document.querySelector("#convert-status"),
     result = document.querySelector("#convert-result");
+  const clear = form.querySelector("#convert-clear");
+  const cancel = form.querySelector("#convert-cancel");
+  const selection = form.querySelector("#convert-selection");
+  const maxFiles = file.multiple ? 5 : 1;
+  const maxBytes = 100 * 1024 * 1024;
   let controller;
   const urls = [];
   const keep = (blob) => {
@@ -21,7 +26,42 @@
     result.replaceChildren();
     message("");
   }
-  file.addEventListener("change", reset);
+  function updateSelection() {
+    const files = Array.from(file.files);
+    const total = files.reduce((bytes, item) => bytes + item.size, 0);
+    const valid =
+      files.length > 0 && files.length <= maxFiles && total <= maxBytes;
+    selection.textContent = files.length
+      ? `${files.length} selected · ${(total / 1048576).toFixed(2)} MiB`
+      : "";
+    submit.disabled = Boolean(controller) || !valid;
+    clear.hidden = Boolean(controller) || !files.length;
+    cancel.hidden = !controller;
+    cancel.disabled = Boolean(controller?.signal.aborted);
+    if (files.length && !valid)
+      message(
+        `Select up to ${maxFiles} ${maxFiles === 1 ? "file" : "files"} and 100 MiB total.`,
+        true,
+      );
+    return valid;
+  }
+  file.addEventListener("change", () => {
+    reset();
+    updateSelection();
+  });
+  clear.addEventListener("click", () => {
+    file.value = "";
+    reset();
+    updateSelection();
+    file.focus();
+  });
+  cancel.addEventListener("click", () => {
+    if (!controller || controller.signal.aborted) return;
+    controller.abort();
+    cancel.disabled = true;
+    message("Cancelling conversion…");
+  });
+  updateSelection();
   function addDownload(link, filename) {
     const row = document.createElement("div");
     row.className = "conversion-download";
@@ -53,6 +93,7 @@
     }
     if (!response.headers.get("content-type")?.includes("application/json")) {
       const blob = await response.blob();
+      controller.signal.throwIfAborted();
       if (!blob.size) throw new Error("The converted file is empty.");
 
       const objectURL = keep(blob);
@@ -67,6 +108,7 @@
       return;
     }
     const data = await response.json();
+    controller.signal.throwIfAborted();
     const format = data.formats[0],
       link = document.createElement("a");
     link.className = "download-link";
@@ -74,6 +116,7 @@
     const filename = `${input.name.replace(/\.[^.]+$/, "")}.${format.extension}`;
     link.addEventListener("click", async (event) => {
       event.preventDefault();
+      if (link.getAttribute("aria-disabled") === "true") return;
       link.setAttribute("aria-disabled", "true");
       try {
         const r = await fetch(link.href);
@@ -99,19 +142,15 @@
   }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (controller) return;
+    if (controller || !updateSelection()) return;
     const files = Array.from(file.files);
-    if (
-      !files.length ||
-      files.length > 5 ||
-      files.reduce((n, f) => n + f.size, 0) > 104857600
-    )
-      return message("Choose 1–5 files, up to 100 MiB in total.", true);
     reset();
     controller = new AbortController();
-    const controls = form.querySelectorAll("input, #convert-submit");
+    const controls = form.querySelectorAll("input");
     controls.forEach((c) => (c.disabled = true));
     form.setAttribute("aria-busy", "true");
+    updateSelection();
+    cancel.focus();
     let complete = 0;
     try {
       for (const input of files) {
@@ -123,7 +162,11 @@
           complete++;
         } catch (error) {
           if (controller.signal.aborted)
-            return message("Conversion cancelled.");
+            return message(
+              complete
+                ? `Conversion cancelled. ${complete} of ${files.length} converted.`
+                : "Conversion cancelled.",
+            );
           const note = document.createElement("p");
           note.textContent =
             input.name +
@@ -139,12 +182,12 @@
         complete !== files.length,
       );
     } finally {
+      const restoreFocus = document.activeElement === cancel;
       controller = null;
       controls.forEach((c) => (c.disabled = false));
       form.removeAttribute("aria-busy");
+      updateSelection();
+      if (restoreFocus) submit.focus();
     }
   });
-  document
-    .querySelector("#convert-cancel")
-    ?.addEventListener("click", () => controller?.abort());
 })();

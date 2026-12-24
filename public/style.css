@@ -890,8 +890,32 @@ select {
   margin-top: 6px;
 }
 #convert-submit,
+#convert-clear,
 #convert-cancel {
-  margin: 5px;
+  min-height: 44px;
+}
+.convert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+#convert-clear {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: white;
+  color: var(--dark);
+  font-weight: 700;
+}
+.convert-selection {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.convert-selection:empty,
+#convert-result:empty {
+  display: none;
 }
 #convert-result {
   display: grid;
@@ -1176,8 +1200,8 @@ th {
     padding: 9px 12px;
   }
   #convert-submit,
+  #convert-clear,
   #convert-cancel {
-    margin: 4px 0;
     width: 100%;
   }
   .media-summary {

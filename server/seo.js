@@ -305,14 +305,14 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   const converter = conversionForPage(path);
   if (converter) {
     const profile = conversionProfiles[converter];
-    const panel = `<section class="conversion-panel" aria-label="${e(profile.name)}"><form id="conversion-form" data-tool="${converter}"><label for="conversion-file">Choose ${profile.accept.map((x) => x.toUpperCase()).join(" / ")} videos (up to 5 files, 100 MiB total)</label><input id="conversion-file" type="file" multiple name="file" accept="${profile.accept.map((x) => "." + x).join(",")}" required>${converter === "mp4-to-gif" ? '<div class="gif-options"><label>Start in seconds <input type="number" name="start" value="0" min="0" max="86400" step="0.1"></label><label>Duration in seconds <input type="number" name="duration" value="10" min="1" max="30" step="0.1"></label></div>' : ""}<button id="convert-submit" type="submit">Convert to ${profile.extension.toUpperCase()}</button><button id="convert-cancel" type="button">Cancel</button><p id="convert-status" role="status" aria-live="polite"></p><div id="convert-result"></div></form></section>`;
+    const panel = `<section class="conversion-panel" aria-label="${e(profile.name)}"><form id="conversion-form" data-tool="${converter}"><label for="conversion-file">Choose ${profile.accept.map((x) => x.toUpperCase()).join(" / ")} videos (up to 5 files, 100 MiB total)</label><input id="conversion-file" type="file" multiple name="file" accept="${profile.accept.map((x) => "." + x).join(",")}" required>${converter === "mp4-to-gif" ? '<div class="gif-options"><label>Start in seconds <input type="number" name="start" value="0" min="0" max="86400" step="0.1"></label><label>Duration in seconds <input type="number" name="duration" value="10" min="1" max="30" step="0.1"></label></div>' : ""}<p id="convert-selection" class="convert-selection" aria-live="polite"></p><div class="convert-actions"><button id="convert-submit" type="submit" disabled>Convert to ${profile.extension.toUpperCase()}</button><button id="convert-clear" type="button" hidden>Clear selection</button><button id="convert-cancel" type="button" hidden>Cancel conversion</button></div><p id="convert-status" role="status" aria-live="polite"></p><div id="convert-result"></div></form></section>`;
     html = html.replace(
       /<section class="conversion-panel"[\s\S]*?<\/section>/,
       panel,
     );
     html = html.replace(
       "</head>",
-      '<script src="/converter.js?v=3" defer></script></head>',
+      '<script src="/converter.js?v=4" defer></script></head>',
     );
     html = html.replace(
       /<p class="notice">Conversion is not implemented\.[\s\S]*?<\/p>/,

@@ -639,7 +639,7 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-6");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-7");
   if (pathname === "/tools/") {
     html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () =>
       `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>
@@ -651,11 +651,11 @@ export function renderPage(
     html = html
       .replace(
         "</head>",
-        '<script src="/converter.js?v=3" defer></script></head>',
+        '<script src="/converter.js?v=4" defer></script></head>',
       )
       .replace(
         /<p id="enabled-sources"/,
-        `<details id="mp3-upload" class="conversion-panel"><summary>Convert an MP4 from your device</summary><form id="conversion-form" data-tool="mp4-to-mp3"><label for="conversion-file">Upload an MP4 you have permission to convert (up to 100 MiB)</label><input id="conversion-file" type="file" accept=".mp4,video/mp4" required><button id="convert-submit" type="submit">Convert file to MP3</button></form><p id="convert-status" role="status"></p><div id="convert-result"></div></details><p id="enabled-sources"`,
+        `<details id="mp3-upload" class="conversion-panel"><summary>Convert an MP4 from your device</summary><form id="conversion-form" data-tool="mp4-to-mp3"><label for="conversion-file">Upload an MP4 you have permission to convert (up to 100 MiB)</label><input id="conversion-file" type="file" accept=".mp4,video/mp4" required><p id="convert-selection" class="convert-selection" aria-live="polite"></p><div class="convert-actions"><button id="convert-submit" type="submit" disabled>Convert file to MP3</button><button id="convert-clear" type="button" hidden>Clear selection</button><button id="convert-cancel" type="button" hidden>Cancel conversion</button></div><p id="convert-status" role="status"></p><div id="convert-result"></div></form></details><p id="enabled-sources"`,
       );
   }
   if (source && kind === "service") {
@@ -673,5 +673,5 @@ export function renderPage(
   });
 }
 export function renderNotFound() {
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-6"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-7"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
 }
