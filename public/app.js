@@ -275,9 +275,13 @@
     const info = document.createElement("div");
     info.className = "media-info";
     if (operation === "video") summary.classList.add("media-summary-compact");
+    const cover = document.createElement("div");
+    cover.className = "media-cover";
     const image = result.querySelector("img");
-    if (image) summary.append(image);
+    if (image && operation === "video") cover.append(image);
+    else if (image) summary.append(image);
     info.append(...result.children);
+    if (operation === "video") summary.append(cover);
     summary.append(info);
     result.append(summary);
     const label = document.createElement("label");
@@ -355,7 +359,7 @@
         );
         player.addEventListener("error", () => player.remove(), { once: true });
         player.src = `/api/download/${encodeURIComponent(preview.downloadId || data.id)}?format=${encodeURIComponent(preview.id)}#t=0.1`;
-        summary.prepend(player);
+        cover.prepend(player);
       }
     };
     if (!image) addVideoPreview();
@@ -667,7 +671,7 @@
               );
           });
           player.src = objectURL;
-          summary.prepend(player);
+          cover.prepend(player);
           setStatus("Press play to watch the video.", "success");
           return;
         }
