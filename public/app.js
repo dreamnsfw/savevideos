@@ -282,6 +282,8 @@
     const select = document.createElement("select");
     select.id = "format-select";
     const formatText = (format) => {
+      if (operation === "video" && format.extension === "mp4" && !format.height)
+        return "MP4";
       if (operation === "video" && format.extension === "mp4" && format.height)
         return (format.label || `MP4 · ${format.height}p`)
           .split(" · ")
@@ -291,6 +293,8 @@
         return (format.label || "MP3").replace(/^Audio · /, "");
       return format.label || format.extension?.toUpperCase() || "Original";
     };
+    const singleFormat = document.createElement("span");
+    singleFormat.className = "download-format";
     select.setAttribute("aria-label", "Quality and format");
     const fitCover = (element, event, dimensions) => {
       const update = () => {
@@ -372,6 +376,11 @@
       const selected = data.formats.find(
         (format) => format.id === select.value,
       );
+      if (operation === "video") {
+        select.hidden = select.options.length < 2;
+        singleFormat.hidden = !select.hidden;
+        singleFormat.textContent = selected ? formatText(selected) : "";
+      }
       const downloadId = selected?.downloadId || data.id;
       link.href = `/api/download/${encodeURIComponent(downloadId)}?format=${encodeURIComponent(select.value)}`;
       timing.hidden = selected?.extension !== "txt";
@@ -415,7 +424,7 @@
       }
     });
     label.hidden = true;
-    select.hidden = operation !== "video";
+    if (operation !== "video") select.hidden = true;
     choices.hidden = operation !== "subtitles";
     if (operation !== "video") {
       timestamps.addEventListener("change", updateLink);
@@ -658,7 +667,7 @@
     if (operation === "video") {
       const downloadControls = document.createElement("div");
       downloadControls.className = "download-controls";
-      downloadControls.append(link, select);
+      downloadControls.append(link, select, singleFormat);
       actions.append(downloadControls);
     }
     if (canPreview && !result.querySelector("video")) {

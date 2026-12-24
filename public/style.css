@@ -470,6 +470,13 @@ img.result-thumbnail[src^="data:"] {
   aspect-ratio: auto;
   object-fit: contain;
 }
+.media-summary .result-thumbnail.is-portrait,
+.media-summary img.result-thumbnail.is-portrait[src*=".dmcdn.net/"] {
+  width: clamp(105px, 25%, 156px);
+  max-height: none;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+}
 .media-summary h2 {
   font-size: 1.17rem;
   letter-spacing: -0.012em;
@@ -534,6 +541,16 @@ select {
 .download-controls .download-link {
   border-radius: 10px 0 0 10px;
   flex: none;
+}
+.download-format {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 0;
+  border-radius: 0 10px 10px 0;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 .download-controls select {
   border-inline-start: 0;
@@ -1110,7 +1127,8 @@ th {
     aspect-ratio: auto;
     object-fit: contain;
   }
-  .media-summary .result-thumbnail.is-portrait {
+  .media-summary .result-thumbnail.is-portrait,
+  .media-summary img.result-thumbnail.is-portrait[src*=".dmcdn.net/"] {
     align-self: center;
     width: min(100%, 180px);
     aspect-ratio: 9 / 16;
