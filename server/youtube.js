@@ -277,6 +277,13 @@ export function selectYouTubeFormats(info, maxBytes) {
       networkPolicy: { allowedHosts: [], allowedSuffixes: ["googlevideo.com"] },
     }));
 }
+export function selectYouTubeQualities(candidates) {
+  const available = candidates
+    .filter((format) => Number.isFinite(format.height) && format.height > 0)
+    .sort((a, b) => b.height - a.height);
+  const preferred = available.filter((format) => format.height >= 300);
+  return preferred.length ? preferred : available.slice(0, 1);
+}
 export async function extractYouTube(
   raw,
   { maxBytes, signal, onDiagnostic } = {},
@@ -297,16 +304,14 @@ export async function extractYouTube(
     allowedSuffixes: ["googlevideo.com"],
   });
   const combined = selectYouTubeFormats(info, maxBytes);
-  const formats = [
+  const formats = selectYouTubeQualities([
     ...combined,
     ...(mergeEnabled
       ? selectAdaptiveFormats(info, maxBytes).filter(
           (f) => !combined.some((c) => c.height === f.height),
         )
       : []),
-  ]
-    .filter((f) => Number.isFinite(f.height) && f.height >= 300)
-    .sort((a, b) => (b.height || 0) - (a.height || 0));
+  ]);
   const audio = mergeEnabled && selectYouTubeAudio(info, maxBytes);
   if (audio)
     formats.push({

@@ -65,10 +65,7 @@ try {
         );
       const choice =
         choices.find((x) => /360p|480p/.test(x.label)) || choices[0];
-      if (choices.length > 1)
-        await page
-          .getByRole("radio", { name: choice.label, exact: true })
-          .check();
+      await page.locator("#format-select").selectOption(choice.id);
       if (download) {
         const pending = page.waitForEvent("download", { timeout: 420000 });
         await page.locator("#result .download-link").click();

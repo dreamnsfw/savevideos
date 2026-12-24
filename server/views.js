@@ -140,7 +140,7 @@ function directory(available) {
       return `<section class="tool-group"><h3><img src="/assets/${icon}.svg" width="34" height="34" alt="">${escape(name)}</h3>${links.map((item) => tile(item, available)).join("")}</section>`;
     })
     .join("");
-  return `<div class="directory-title"><h2 id="all-resources">Browse tools</h2><a href="/tools/">All tools <span aria-hidden="true">→</span></a></div><div class="tool-directory">${cards}</div>`;
+  return `<div class="directory-title"><h2 id="all-resources">Browse tools</h2><a href="/tools/">All tools</a></div><div class="tool-directory">${cards}</div>`;
 }
 function relatedTools(path, available) {
   const source = pageSource(path);
@@ -368,7 +368,7 @@ export function renderPage(
     </form>
     <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
     <section id="result" aria-label="Media result" hidden></section>
-    <div class="tutorial"><button id="tutorial-button" type="button"><span aria-hidden="true">?</span> How to download</button></div>
+    <div class="tutorial"><button id="tutorial-button" type="button">How to download</button></div>
     </div></section><section class="services-section content" aria-label="Video and caption tools">${directory(routeAvailable)}<div id="enabled-sources" hidden></div></section>
     <div class="content editorial">${pageContent(route, home)}</div></main>${siteFooter()}</body></html>`;
   html = html.replace(
@@ -639,7 +639,7 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-2");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-3");
   if (pathname === "/tools/") {
     html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () =>
       `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>
@@ -673,5 +673,5 @@ export function renderPage(
   });
 }
 export function renderNotFound() {
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-2"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-3"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
 }

@@ -281,20 +281,36 @@
     label.htmlFor = "format-select";
     const select = document.createElement("select");
     select.id = "format-select";
+    const formatText = (format) => {
+      if (operation === "video" && format.extension === "mp4" && format.height)
+        return (format.label || `MP4 · ${format.height}p`)
+          .split(" · ")
+          .slice(0, 2)
+          .join(" · ");
+      if (operation === "video" && format.extension === "mp3")
+        return (format.label || "MP3").replace(/^Audio · /, "");
+      return format.label || format.extension?.toUpperCase() || "Original";
+    };
+    select.setAttribute("aria-label", "Quality and format");
+    const fitCover = (element, event, dimensions) => {
+      const update = () => {
+        const [width, height] = dimensions();
+        element.classList.toggle("is-portrait", width > 0 && height > width);
+      };
+      element.addEventListener(event, update);
+      update();
+    };
+    if (image)
+      fitCover(image, "load", () => [image.naturalWidth, image.naturalHeight]);
     for (const format of data.formats) {
       const option = document.createElement("option");
       option.value = String(format.id);
-      const size =
-        Number.isFinite(format.size) && format.size > 0
-          ? ` · ${(format.size / 1048576).toFixed(1)} MB`
-          : "";
-      option.textContent = `${format.label || format.extension || format.mime || "Original file"}${size}`;
+      option.textContent = formatText(format);
       select.append(option);
     }
     const link = document.createElement("a");
     link.className = "download-link";
-    link.textContent =
-      form.dataset.mediaMode === "mp4" ? "Download MP4" : "Download file";
+    link.textContent = "Download";
     const canPreview =
       operation === "video" &&
       !viewer &&
@@ -309,6 +325,10 @@
         player.playsInline = true;
         player.preload = "metadata";
         player.className = "result-thumbnail";
+        fitCover(player, "loadedmetadata", () => [
+          player.videoWidth,
+          player.videoHeight,
+        ]);
         player.setAttribute(
           "aria-label",
           (data.source || "Media") + " video preview",
@@ -384,7 +404,7 @@
         choices.append(item);
       }
     };
-    if (!transcript) result.append(choices);
+    if (operation === "subtitles") result.append(choices);
     select.addEventListener("change", () => {
       for (const radio of choices.querySelectorAll("input"))
         radio.checked = radio.value === select.value;
@@ -394,16 +414,9 @@
         setStatus("");
       }
     });
-    label.hidden = select.hidden = true;
-    if (operation === "video") {
-      if (data.formats.length === 1) {
-        const formatSummary = document.createElement("p");
-        formatSummary.className = "format-summary";
-        formatSummary.textContent = select.selectedOptions[0].textContent;
-        result.append(formatSummary);
-      } else renderChoices();
-    }
-    choices.hidden = operation === "video" && data.formats.length === 1;
+    label.hidden = true;
+    select.hidden = operation !== "video";
+    choices.hidden = operation !== "subtitles";
     if (operation !== "video") {
       timestamps.addEventListener("change", updateLink);
       result.append(timing);
@@ -546,11 +559,7 @@
             for (const format of data.formats) {
               const option = document.createElement("option");
               option.value = format.id;
-              option.textContent =
-                format.label +
-                (format.size > 0
-                  ? ` · ${(format.size / 1048576).toFixed(1)} MB`
-                  : "");
+              option.textContent = formatText(format);
               select.append(option);
             }
             select.value = chosen = equivalent.id;
@@ -558,9 +567,6 @@
               renderChoices();
               choices.disabled = true;
             }
-            const summaryLabel = result.querySelector(".format-summary");
-            if (summaryLabel)
-              summaryLabel.textContent = select.selectedOptions[0].textContent;
             updateLink();
             if (expiryNote && data.expiresAt)
               expiryNote.textContent = `This download link expires at ${new Date(data.expiresAt).toLocaleTimeString()}.`;
@@ -571,7 +577,7 @@
           }
         }
         if (version !== requestVersion) return;
-        if (!blob.size)
+        if (!reusePreview && !blob.size)
           throw new Error("The downloaded file is empty. Please retry.");
         const extension =
           data.formats.find((f) => f.id === chosen)?.extension || "mp4";
@@ -595,6 +601,10 @@
           player.controls = true;
           player.playsInline = true;
           player.className = "result-thumbnail";
+          fitCover(player, "loadedmetadata", () => [
+            player.videoWidth,
+            player.videoHeight,
+          ]);
           player.setAttribute("aria-label", data.source + " video");
           player.addEventListener("error", () => {
             if (player.isConnected)
@@ -645,6 +655,12 @@
     };
     result.append(actions);
     actions.append(link);
+    if (operation === "video") {
+      const downloadControls = document.createElement("div");
+      downloadControls.className = "download-controls";
+      downloadControls.append(link, select);
+      actions.append(downloadControls);
+    }
     if (canPreview && !result.querySelector("video")) {
       const preview = document.createElement("button");
       preview.type = "button";
@@ -654,7 +670,7 @@
       };
       updatePreview();
       select.addEventListener("change", updatePreview);
-      preview.textContent = "Preview selected video";
+      preview.textContent = "Preview";
       preview.addEventListener("click", () => transfer(false));
       actions.append(preview);
     }

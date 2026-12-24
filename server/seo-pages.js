@@ -59,7 +59,7 @@ add(
   [
     s(
       "Choose the right downloader",
-      "YouTube supports source-provided MP4 video qualities from 360p upward when available, plus MP3 audio. Higher video qualities may arrive as separate audio and video streams; this tool combines compatible tracks before saving the file.",
+      "YouTube supports source-provided MP4 video qualities including the best compatible resolution below 360p when higher resolutions are unavailable, plus MP3 audio. Higher video qualities may arrive as separate audio and video streams; this tool combines compatible tracks before saving the file.",
       "Use Instagram Video for one Reel or post, or Instagram Stories for an active public video Story. TikTok accepts a full public video URL. Choose MP4 for video or MP3 for audio. Photos, private profiles and collections are outside these tools.",
     ),
     {
@@ -99,7 +99,7 @@ add(
     },
     s(
       "Quality, language and device compatibility",
-      "A 1080p option is offered only when a compatible source stream is available within the file limit. There is no 300p source setting: the current video list starts at 360p and omits 144p and 240p. If a higher quality takes longer, the server may be transferring and combining two tracks.",
+      "A 1080p option is offered only when a compatible source stream is available within the file limit. There is no 300p source setting: the list can offer the best compatible lower resolution when higher resolutions are unavailable. If a higher quality takes longer, the server may be transferring and combining two tracks.",
       "MP3 is a real audio conversion, not an M4A file with a different extension. For multilingual YouTube videos the selector prefers a track identified as original. The MP3 label shows its language when the source provides it. Review that label before downloading.",
     ),
     s(
@@ -981,7 +981,7 @@ add(
     ),
     q(
       "Why is 300p missing?",
-      "The source does not offer a 300p setting. The current video list starts at available qualities of 360p and above.",
+      "The source does not offer a 300p setting. The list can offer the best compatible resolution below 360p when higher resolutions are unavailable.",
     ),
     q(
       "Why can a public video still fail?",

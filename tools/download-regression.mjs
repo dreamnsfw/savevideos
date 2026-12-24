@@ -67,11 +67,10 @@ try {
     .locator("#format-select option")
     .allTextContents();
   const quality = report.formats.find((x) =>
-    x.includes(` · ${report.quality}p · `),
+    x.includes(` · ${report.quality}p`),
   );
   if (!quality) throw new Error("No 720p format: " + report.resolveStatus);
-  if (await page.getByRole("radio").count())
-    await page.getByRole("radio", { name: quality, exact: true }).check();
+  await page.locator("#format-select").selectOption({ label: quality });
   const started = Date.now();
   await page.locator("#result .download-link").click();
   await page.waitForFunction(

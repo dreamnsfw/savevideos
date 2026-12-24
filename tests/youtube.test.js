@@ -2,12 +2,22 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   selectAdaptiveFormats,
+  selectYouTubeQualities,
   youtubeHlsFallback,
   selectYouTubeAudio,
   youtubeThumbnail,
   canonicalYouTubeUrl,
   selectYouTubeFormats,
 } from "../server/youtube.js";
+test("offers the best lower resolution if no resolution meets the preferred floor", () => {
+  assert.deepEqual(selectYouTubeQualities([{ height: 144 }, { height: 240 }]), [
+    { height: 240 },
+  ]);
+  assert.deepEqual(selectYouTubeQualities([{ height: 240 }, { height: 360 }]), [
+    { height: 360 },
+  ]);
+  assert.deepEqual(selectYouTubeQualities([{ height: null }]), []);
+});
 test("HLS fallback preserves the exact quality and original audio language on allowed source hosts", () => {
   const audio = { url: "https://a.googlevideo.com/audio", language: "ar" };
   const video = {

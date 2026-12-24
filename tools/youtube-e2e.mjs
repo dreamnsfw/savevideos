@@ -61,14 +61,13 @@ try {
     result.formats = options;
     if (process.env.TEST_QUALITY) {
       const choice = options.find((label) =>
-        label.includes(` · ${process.env.TEST_QUALITY}p · `),
+        label.includes(` · ${process.env.TEST_QUALITY}p`),
       );
       if (!choice)
         throw new Error(
           `Requested quality ${process.env.TEST_QUALITY} missing: ${options.join(", ")}`,
         );
-      if (await page.getByRole("radio").count())
-        await page.getByRole("radio", { name: choice, exact: true }).check();
+      await page.locator("#format-select").selectOption({ label: choice });
       result.selectedQuality = choice;
     }
     await page.waitForFunction(

@@ -25,13 +25,7 @@ try {
   report.formats = await page
     .locator("#format-select option")
     .allTextContents();
-  check(
-    "no video below 300p",
-    report.formats
-      .filter((f) => f.includes("MP4"))
-      .every((f) => Number(/(\d+)p/.exec(f)?.[1]) >= 300),
-  );
-  const mp3Label = report.formats.find((f) => f.startsWith("Audio · MP3"));
+  const mp3Label = report.formats.find((f) => f.startsWith("MP3"));
   if (dedicatedPage) {
     check(
       "dedicated MP3 page offers audio only",
@@ -46,8 +40,7 @@ try {
     "MP3 original Arabic choice exists",
     !!mp3Label && mp3Label.includes("Arabic (original)"),
   );
-  if (await page.getByRole("radio").count())
-    await page.getByRole("radio", { name: mp3Label, exact: true }).check();
+  await page.locator("#format-select").selectOption({ label: mp3Label });
   const pending = page.waitForEvent("download", { timeout: 250000 });
   await page.locator("#result .download-link").click();
   const download = await pending;
