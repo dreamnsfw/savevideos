@@ -1267,6 +1267,20 @@ th {
   .media-summary-compact:has(.media-cover > *) {
     grid-template-columns: minmax(0, 1fr);
   }
+  .media-summary-compact .media-info,
+  .media-summary-compact h2 {
+    text-align: center;
+  }
+  .media-summary-compact .result-actions {
+    justify-content: center;
+  }
+  .media-summary-compact .result-actions > * {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .media-summary-compact .quality-options {
+    text-align: start;
+  }
   .media-cover {
     margin: 10px 10px 0;
   }
