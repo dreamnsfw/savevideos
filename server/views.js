@@ -639,7 +639,7 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-5");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-6");
   if (pathname === "/tools/") {
     html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () =>
       `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>
@@ -673,5 +673,5 @@ export function renderPage(
   });
 }
 export function renderNotFound() {
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-5"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-6"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
 }

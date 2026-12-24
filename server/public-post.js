@@ -6,7 +6,7 @@ import {
 } from "./security.js";
 
 // Read only explicitly published video metadata from the post itself.
-export function publicVideo(html, suffixes) {
+function* metaTags(html) {
   for (const [tag] of html.matchAll(/<meta\s[^>]{1,8192}>/gi)) {
     const attrs = Object.fromEntries(
       [...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gs)].map((m) => [
@@ -14,6 +14,11 @@ export function publicVideo(html, suffixes) {
         m[3],
       ]),
     );
+    yield attrs;
+  }
+}
+export function publicVideo(html, suffixes) {
+  for (const attrs of metaTags(html)) {
     if (!/^og:video(?::secure_url|:url)?$/i.test(attrs.property || attrs.name))
       continue;
     const raw = attrs.content?.replace(/&(?:amp|#38|#x26);/gi, "&");
@@ -21,6 +26,25 @@ export function publicVideo(html, suffixes) {
       const u = validateMediaUrl(raw, [], suffixes);
       if (!/\.(m3u8|mpd)$/i.test(u.pathname)) return u.href;
     } catch {}
+  }
+}
+export function publicPostTitle(html) {
+  for (const { property, name, content } of metaTags(html)) {
+    if ((property || name)?.toLowerCase() === "og:title" && content?.trim())
+      return content
+        .replace(
+          /&(?:amp|quot|apos|#39|lt|gt);/g,
+          (entity) =>
+            ({
+              "&amp;": "&",
+              "&quot;": '"',
+              "&apos;": "'",
+              "&#39;": "'",
+              "&lt;": "<",
+              "&gt;": ">",
+            })[entity],
+        )
+        .trim();
   }
 }
 export async function publicPost(url, provider, signal) {
@@ -66,7 +90,10 @@ export async function publicPost(url, provider, signal) {
       }
       const media = publicVideo(html, provider.mediaHosts);
       if (media)
-        return { formats: [{ protocol: "https", url: media, ext: "mp4" }] };
+        return {
+          title: publicPostTitle(html),
+          formats: [{ protocol: "https", url: media, ext: "mp4" }],
+        };
       break;
     } finally {
       res.destroy();

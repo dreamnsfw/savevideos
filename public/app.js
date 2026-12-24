@@ -237,7 +237,10 @@
     result.replaceChildren(heading);
     if (
       typeof data.thumbnail === "string" &&
-      (/^https:\/\/s\d+\.dmcdn\.net\/v\/[\w-]+\/x\d+$/.test(data.thumbnail) ||
+      (/^https:\/\/(?:[a-z0-9-]+\.)*(?:cdninstagram\.com|fbcdn\.net)\//i.test(
+        data.thumbnail,
+      ) ||
+        /^https:\/\/s\d+\.dmcdn\.net\/v\/[\w-]+\/x\d+$/.test(data.thumbnail) ||
         /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/hqdefault\.jpg$/.test(
           data.thumbnail,
         ) ||
@@ -319,20 +322,6 @@
         event.preventDefault();
     });
     select.setAttribute("aria-label", "Quality and format");
-    const fitCover = (element, event, dimensions) => {
-      const update = () => {
-        const [width, height] = dimensions();
-        element.classList.toggle("is-portrait", width > 0 && height > width);
-        if (width > 0 && height > 0) {
-          element.width = width;
-          element.height = height;
-        }
-      };
-      element.addEventListener(event, update);
-      update();
-    };
-    if (image)
-      fitCover(image, "load", () => [image.naturalWidth, image.naturalHeight]);
     for (const format of data.formats) {
       const option = document.createElement("option");
       option.value = String(format.id);
@@ -346,7 +335,9 @@
       operation === "video" &&
       !viewer &&
       data.formats.some((f) => f.extension === "mp4" && f.requiresProcessing);
-    if (operation === "video" && !viewer && !result.querySelector("img")) {
+    const addVideoPreview = () => {
+      if (operation !== "video" || viewer || summary.querySelector("video"))
+        return;
       const preview = data.formats.find(
         (f) => !f.requiresProcessing && f.extension === "mp4",
       );
@@ -356,10 +347,6 @@
         player.playsInline = true;
         player.preload = "metadata";
         player.className = "result-thumbnail";
-        fitCover(player, "loadedmetadata", () => [
-          player.videoWidth,
-          player.videoHeight,
-        ]);
         player.setAttribute(
           "aria-label",
           (data.source || "Media") + " video preview",
@@ -368,7 +355,12 @@
         player.src = `/api/download/${encodeURIComponent(preview.downloadId || data.id)}?format=${encodeURIComponent(preview.id)}#t=0.1`;
         summary.prepend(player);
       }
-    }
+    };
+    if (!image) addVideoPreview();
+    else
+      image.addEventListener("error", () => {
+        if (!image.isConnected) addVideoPreview();
+      });
     const timestamps = document.createElement("input");
     timestamps.type = "checkbox";
     const timing = document.createElement("label");
@@ -664,10 +656,6 @@
           player.controls = true;
           player.playsInline = true;
           player.className = "result-thumbnail";
-          fitCover(player, "loadedmetadata", () => [
-            player.videoWidth,
-            player.videoHeight,
-          ]);
           player.setAttribute("aria-label", data.source + " video");
           player.addEventListener("error", () => {
             if (player.isConnected)

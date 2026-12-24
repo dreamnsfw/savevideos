@@ -82,6 +82,19 @@ export function selectInstagramFormats(info, maxBytes) {
       },
     }));
 }
+export function instagramTitle(info) {
+  const clean = (value) =>
+    typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+  const title = clean(info.title);
+  const caption = clean(info.description);
+  const isGeneric =
+    /^(?:video|photo|reel|story|post)(?: (?:by|from) .+)?$|^instagram(?: (?:video|reel|story|post)(?: (?:by|from) .+)?)?$/i;
+  return Array.from(
+    (title && !isGeneric.test(title) ? title : caption) || "Instagram video",
+  )
+    .slice(0, 180)
+    .join("");
+}
 export async function extractInstagram(raw, { maxBytes, signal } = {}) {
   if (!instagramEnabled)
     throw new MediaError("Instagram extraction is not enabled.", 503);
@@ -99,8 +112,17 @@ export async function extractInstagram(raw, { maxBytes, signal } = {}) {
       "No public progressive MP4 file is available for this post. Separate streams, private content and collections are not supported.",
       422,
     );
+  let thumbnail;
+  try {
+    thumbnail = validateMediaUrl(
+      info.thumbnail,
+      [],
+      ["fbcdn.net", "cdninstagram.com"],
+    ).href;
+  } catch {}
   return {
-    title: String(info.title || "Instagram video").slice(0, 180),
+    title: instagramTitle(info),
+    ...(thumbnail ? { thumbnail } : {}),
     source: "Instagram",
     duration: Number.isFinite(info.duration) ? info.duration : null,
     formats,

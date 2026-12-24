@@ -2,8 +2,26 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   canonicalInstagramUrl,
+  instagramTitle,
   selectInstagramFormats,
 } from "../server/instagram.js";
+test("Instagram uses the published caption when the extractor title is generic", () => {
+  assert.equal(
+    instagramTitle({
+      title: "Video by creator",
+      description: " A published\ncaption ",
+    }),
+    "A published caption",
+  );
+  assert.equal(
+    instagramTitle({ title: "Original title", description: "Caption" }),
+    "Original title",
+  );
+  assert.equal(
+    instagramTitle({ title: "Video by creator" }),
+    "Instagram video",
+  );
+});
 test("Instagram input removes tracking and rejects profiles or hostile hosts", () => {
   assert.equal(
     canonicalInstagramUrl(
