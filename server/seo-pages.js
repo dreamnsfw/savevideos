@@ -20,7 +20,20 @@ const P = {
   install: "/browser-downloader/",
 };
 export const links = P;
-export const REVIEWED = "2026-10-23";
+export const guideImages = {
+  [P.home]: ["how-to", "quality", 282, 203, "The format menu offers MP4 video or MP3 audio.", "Choose a format beside Download. Options vary by video."],
+  [P.youtube]: ["Which MP4 quality should you choose?", "quality", 282, 203, "MP4 at 720p selected above 360p and MP3.", "In this example, 360p is the smaller video option."],
+  [P.mp4]: ["Match resolution to your use", "quality", 282, 203, "MP4 quality menu with 720p and 360p options.", "Choose an MP4 row to keep the picture and sound."],
+  [P.mp3]: ["Why the original language matters", "audio", 300, 59, "MP3 with English selected next to Download.", "Check the language beside MP3 before saving the audio."],
+  [P.subtitles]: ["how-to", "subtitles", 402, 291, "Original English captions with SRT selected and VTT and TXT available.", "Choose the language first, then select a file format."],
+  [P.transcript]: ["Read and quote the text accurately", "transcript", 402, 194, "Include timestamps checked above Download TXT and Copy transcript.", "Keep timestamps to find a quote in the recording."],
+  [P.shorts]: ["Use the Short itself", "short", 776, 67, "A YouTube Shorts URL in the video field.", "Look for /shorts/ followed by the clip ID."],
+  [P.reels]: ["Copy the Reel URL", "reel", 776, 67, "An Instagram Reel link in the download form.", "The part after /reel/ identifies the individual post."],
+  [P.tiktok]: ["How to expand a short TikTok link", "tiktok", 776, 67, "A full TikTok URL with a creator name and numeric video ID.", "A full link includes both the creator handle and the video number."],
+  ["/mp4-to-gif/"]: ["What to check before converting", "gif", 402, 90, "Start set to 12 seconds and duration set to 3 seconds.", "This clip starts at 0:12 and ends at 0:15."],
+  ["/mp4-to-mp3/"]: ["How to save each converted file", "convert", 402, 148, "One file selected above Convert to MP3 and Clear selection.", "Use Clear selection to replace the file before conversion."],
+};
+export const REVIEWED = "2026-12-26";
 const pages = new Map();
 function add(
   path,
@@ -52,15 +65,15 @@ const limits =
   "Only public, accessible media is supported. Private accounts, live streams, playlists and protected files are outside this downloader. A creator can remove a video or change its availability after you copy its link.";
 add(
   P.home,
-  "Video Downloader: MP4, MP3 & Captions",
+  "Online Video Downloader for MP4, MP3 and Captions",
   "Online Video Downloader",
-  "Use SaveVideos to download public YouTube, Instagram and TikTok videos. Choose available MP4 quality, original-language MP3 audio, or published captions.",
-  "Save a public video, keep its original-language audio, or download its published captions. Paste a supported video link above; the result shows the title, duration and actual file choices before you download.",
+  "Download public videos from YouTube, Instagram, TikTok and Facebook. Choose MP4 for video, MP3 for audio or a YouTube transcript for text.",
+  "Paste a public video link to see the available formats. Choose MP4 to watch offline or MP3 to listen on your phone.",
   [
     s(
-      "Choose the right downloader",
-      "YouTube supports source-provided MP4 video qualities including the best compatible resolution below 360p when higher resolutions are unavailable, plus MP3 audio. Higher video qualities may arrive as separate audio and video streams; this tool combines compatible tracks before saving the file.",
-      "Use Instagram Video for one Reel or post, or Instagram Stories for an active public video Story. TikTok accepts a full public video URL. Choose MP4 for video or MP3 for audio. Photos, private profiles and collections are outside these tools.",
+      "Choose a format for your video",
+      "For a YouTube lecture, MP4 keeps the slides and narration together. If you only need a quote, open the transcript and keep the timestamps.",
+      "For a Reel or TikTok clip, copy the link from the individual post. To convert a recording already on your device, open the file converters under Tools.",
     ),
     {
       heading: "What each file option gives you",
@@ -69,12 +82,12 @@ add(
         [
           "MP4 video",
           "Video with an audio track",
-          "The offered quality belongs to the source; higher resolution is not invented.",
+          "Choose a resolution that preserves the details you need.",
         ],
         [
           "MP3 audio",
-          "Audio converted from a public YouTube track",
-          "The original language is preferred before a dub.",
+          "Sound from a YouTube or TikTok video",
+          "Check the language on multilingual YouTube videos.",
         ],
         [
           "SRT or VTT",
@@ -83,7 +96,7 @@ add(
         ],
         [
           "TXT transcript",
-          "Caption text without cue timing",
+          "Caption text with optional timestamps",
           "This reads existing captions; it does not transcribe an uncaptioned video.",
         ],
       ],
@@ -99,8 +112,8 @@ add(
     },
     s(
       "Quality, language and device compatibility",
-      "A 1080p option is offered only when a compatible source stream is available within the file limit. There is no 300p source setting: the list can offer the best compatible lower resolution when higher resolutions are unavailable. If a higher quality takes longer, the server may be transferring and combining two tracks.",
-      "MP3 is a real audio conversion, not an M4A file with a different extension. For multilingual YouTube videos the selector prefers a track identified as original. The MP3 label shows its language when the source provides it. Review that label before downloading.",
+      "Choose 1080p when you need to read small text on screen. If the source offers only a lower resolution, the list shows the best compatible option.",
+      "Check the language beside MP3 on videos with several audio tracks. SaveVideos prefers the original track when the source identifies it.",
     ),
     s(
       "When a link cannot be downloaded",
@@ -115,7 +128,7 @@ add(
   [
     q(
       "Can I download from every website?",
-      "No. The supported social sources are public YouTube videos, single Instagram videos and full TikTok video links. Direct file URLs also require a configured HTTPS host.",
+      "No. Check Tools for supported platforms. A direct file link also needs to come from a supported HTTPS host.",
     ),
     q(
       "Do I need an app or browser extension?",
@@ -130,10 +143,10 @@ add(
 );
 add(
   P.youtube,
-  "YouTube Video Downloader: MP4 Quality & MP3 Audio",
+  "YouTube Video Downloader for MP4 and MP3",
   "YouTube Video Downloader",
-  "Download a public YouTube video as MP4 or save original-language MP3 audio. Review available quality, duration and captions before saving.",
-  "Paste a single public YouTube watch link, Short or youtu.be URL. Review its thumbnail and duration, then choose a source-provided MP4 quality or original-language MP3 audio.",
+  "Download a YouTube video or Short from its public link. Compare available MP4 resolutions or choose MP3 and check the audio language before saving.",
+  "Paste a YouTube watch link, a Shorts URL or a youtu.be link. Check the title and duration before you pick a format.",
   [
     {
       heading: "Download a YouTube video in three steps",
@@ -146,11 +159,11 @@ add(
     },
     s(
       "Which MP4 quality should you choose?",
-      "360p makes a smaller download when that combined stream exists. Available 480p, 720p or 1080p tracks can preserve more of the source detail, but require more bytes. The list starts at 360p; this tool does not upscale a low-resolution video.",
-      "YouTube often serves high-resolution video separately from audio. Compatible AVC video and M4A audio are combined into an MP4 without re-encoding the video. An option can be unavailable when the tracks exceed the size limit or the source declines access.",
+      "Choose 360p for a smaller file when available. For screen recordings, try 720p or 1080p so you can read the text. Older videos may only offer a lower resolution.",
+      "YouTube often sends video and sound separately. Leave the tab open while SaveVideos combines the tracks into one MP4.",
     ),
     s(
-      "Keep the original audio language",
+      "YouTube may play a dub based on your language settings. SaveVideos prefers the track YouTube marks as original. Check the language label before you download.",
       "Some videos include automatic dubs. A larger audio track is not necessarily the original language. The downloader uses the source original-language marker before bitrate or file size for MP3 and separate-track video merging. If the label identifies a language you do not expect, check the video itself before saving.",
     ),
     s(
@@ -181,10 +194,10 @@ add(
 );
 add(
   P.mp3,
-  "YouTube to MP3: Download Original-Language Audio",
-  "YouTube to MP3 — Original-Language Audio",
-  "Convert a public YouTube audio track to a real MP3 file. Prefer the original language over a dub and review the language label before downloading.",
-  "Save the audio of a public YouTube video as MP3. The result identifies the selected audio language when available, so you can distinguish the original recording from an alternate dub.",
+  "YouTube to MP3 Converter with Original Audio",
+  "YouTube to MP3 Converter",
+  "Convert YouTube to MP3 and check the audio language before downloading. SaveVideos favors the original track when YouTube identifies it.",
+  "For a video with several languages, check the MP3 label before saving. The original recording may differ from the dub you heard on YouTube.",
   [
     {
       heading: "How to save YouTube audio as MP3",
@@ -197,20 +210,20 @@ add(
     },
     s(
       "Why the original language matters",
-      "YouTube can offer several audio languages for one video. English may be a dub even when the title and original speech are Arabic. This tool reads language and original-track information supplied by the source; it does not choose a language by taking the largest file.",
-      "If a source does not identify the language clearly, a language cannot be guaranteed from the title alone. The tool does not translate speech or generate a new voice. Check the displayed track language against the video you intended to save.",
+      "A video can have an Arabic recording and an English dub. Check the language next to MP3, even if the title appears in English.",
+      "When YouTube identifies the original track, SaveVideos prefers it. If the language is missing, listen to the first few seconds before keeping the file.",
     ),
     s(
-      "A real MP3 conversion",
-      "The server retrieves an accessible audio track, then encodes an MP3 file. It does not simply rename an M4A extension. Conversion makes the file useful for players that accept MP3, but it cannot recover detail missing from the original audio. A high output bitrate is not proof of a better source recording.",
+      "What happens to the audio quality?",
+      "SaveVideos converts the available audio track to MP3. The sound depends on the recording. A larger file cannot restore speech that the microphone missed.",
     ),
     s(
       "MP3 or a text transcript?",
-      "MP3 keeps sound, including speech, music and pauses. A transcript keeps written words from existing captions. If you want searchable notes rather than an audio recording, use the transcript page. If you need synchronized lines for a player, choose subtitles.",
+      "Choose MP3 to hear the speaker’s voice. For searchable notes, use a transcript. To display words in sync with playback, choose subtitles.",
     ),
     s(
       "Why an MP3 conversion can fail",
-      "A private video, missing public audio track, source challenge or file-size limit can stop preparation. Submit the original video URL again to refresh an expired job. Another conversion may already be running; retry after that operation finishes. Uploaded files and protected music-library downloads are not supported here.",
+      "If the link expired, paste the original address again. If YouTube requires verification or offers no accessible audio track, conversion cannot start.",
     ),
   ],
   [
@@ -231,10 +244,10 @@ add(
 );
 add(
   P.subtitles,
-  "YouTube Subtitle Downloader: SRT, VTT & TXT",
-  "Download YouTube Subtitles as SRT, VTT or TXT",
-  "Download published YouTube captions as SRT, VTT or TXT. Choose an available language, identify automatic captions, and keep the source timing.",
-  "Get the caption tracks already published for a public YouTube video. Choose the language and file format you need; this tool retrieves existing subtitles rather than generating a transcript from uncaptured speech.",
+  "YouTube Subtitle Downloader for SRT, VTT and TXT",
+  "YouTube Subtitle Downloader",
+  "Download YouTube subtitles in an available language. Choose SRT for a video player, WebVTT for the web or TXT for a plain text copy.",
+  "Choose a caption language first. Then pick SRT or VTT to keep the timing, or TXT to read the words on their own.",
   [
     {
       heading: "How to download YouTube subtitles",
@@ -252,7 +265,7 @@ add(
         [
           "SRT",
           "Yes, numbered cues and comma-separated milliseconds",
-          "Subtitle workflows that accept SubRip files.",
+          "Players and editors that accept SubRip files.",
         ],
         [
           "VTT",
@@ -298,10 +311,10 @@ add(
 );
 add(
   P.transcript,
-  "YouTube Transcript: Read, Copy & Download TXT",
-  "YouTube Transcript — Read, Copy or Download",
-  "Read a public YouTube caption transcript, choose its language, copy the text, or download TXT. Existing captions are required; no audio transcription.",
-  "Read a published YouTube caption track as text. Choose a language, add optional timestamps and copy the transcript or download it as a TXT file.",
+  "YouTube Transcript Download with Optional Timestamps",
+  "YouTube Transcript Downloader",
+  "Read and copy a YouTube transcript or download it as TXT. Include timestamps to find a quote in the video, or turn them off for clean notes.",
+  "Paste a video link to read its published captions. Keep timestamps for interviews or remove them before copying a passage into your notes.",
   [
     {
       heading: "How to get a YouTube transcript",
@@ -313,13 +326,13 @@ add(
       id: "how-to",
     },
     s(
-      "A transcript is not a new speech-to-text recording",
-      "This tool reads published caption data. It does not listen to a video and invent missing words. If a creator uploaded subtitles, those words are available when the source exposes the track. If the only track is automatic, its recognition mistakes remain in the downloaded text.",
+      "Where the transcript comes from",
+      "The transcript uses captions that the creator or YouTube has already published. Automatic captions can miss names, dates and technical terms.",
     ),
     s(
       "Read and quote the text accurately",
       "Turn on timestamps to find a passage in the video before quoting it. Check the wording against the recording because captions may omit punctuation or speaker labels.",
-      "For research notes, keep the video URL and the caption language with your copy. If you need exact cues for a subtitle editor, download SRT or VTT instead of TXT. This page does not generate summaries, translations or citations for you.",
+      "Keep the video link and caption language with your notes. For precise start and end times, choose SRT or VTT.",
     ),
     s(
       "Original language and translated captions",
@@ -348,10 +361,10 @@ add(
 );
 add(
   P.tiktok,
+  "TikTok Video Downloader for Public Videos",
   "TikTok Video Downloader",
-  "TikTok Video Downloader",
-  "Paste a public TikTok link to save a video or choose audio only. Learn which links work and how to find your download on your phone.",
-  "Paste the full link to a public TikTok video and save its available MP4 file. Confirm the title and actual media result before downloading; no account password or browser extension is required.",
+  "Download a TikTok video from a full post link. See how to expand a short share link and find the saved MP4 on your phone or computer.",
+  "Open the TikTok post in a browser and copy the full address. Look for the creator’s name followed by /video/ and a number.",
   [
     {
       heading: "How to download a TikTok video",
@@ -363,22 +376,22 @@ add(
       id: "how-to",
     },
     s(
-      "Use a video link, not a profile or short redirect",
-      "A profile address does not identify a single video. This integration expects a full www.tiktok.com/@user/video/ID link. A shortened share address is not accepted as a substitute: open it in your browser and copy the resolved full video URL. Multi-photo posts, collections and profile downloads are not supported.",
+      "How to expand a short TikTok link",
+      "Open a short share link in your browser first. Copy the full address once the video loads. It should include /@creator/video/ followed by a number.",
     ),
     s(
       "Saving on iPhone, Android, Windows or Mac",
-      "The tool runs in a browser. On a phone, check the browser download area and your file manager after saving. A saved file is not always placed in Photos or Gallery automatically; use your device sharing or save controls if you want to move it. On a computer, check the browser configured download folder.",
-      "There is no APK or helper extension supplied by this independent application. An extension advertisement or installer is not a required step in this download workflow.",
+      "On a phone, open the browser’s download list. To move a video to Photos or Gallery, use the file’s Share menu when available.",
+      "You can save a TikTok clip directly from your browser without installing an app.",
     ),
     s(
-      "Video quality and watermark expectations",
-      "The tool retrieves the media the public source makes available; it does not generate missing resolution or remove a logo from the video pixels. A file labelled MP4 describes its container, not a guarantee of HD quality or a watermark-free picture. Review the actual saved file rather than relying on a universal quality claim.",
+      "Does the MP4 include a watermark?",
+      "Check the saved video. A logo embedded in the picture stays visible. The MP4 label describes the file format and says nothing about resolution.",
     ),
     s(
       "TikTok errors, processing and privacy",
-      "A removed, private or restricted post may not have an accessible file. Source changes and verification can also stop the request. This browser-based source has a 32 MiB file limit and a bounded processing time; a large or unavailable video can therefore fail even when a smaller public video works.",
-      "The server uses a separate anonymous browser context and temporary media storage, not your signed-in TikTok profile. It does not ask for your credentials or reuse your personal browser cookies. Submit a fresh full video link if an older download job expires.",
+      "A public post can still require verification. Large files can also exceed the processing limit. Check that the original post still plays before trying again.",
+      "If your link expires, submit the full TikTok address again. SaveVideos uses temporary storage while it prepares the file.",
     ),
   ],
   [
@@ -399,10 +412,10 @@ add(
 );
 add(
   P.instagram,
-  "Instagram Video Downloader: Reels & Single Posts",
-  "Instagram Video Downloader for Reels and Posts",
-  "Download an accessible public Instagram Reel or single video post as MP4. Check supported links, device steps and limits for Stories and private accounts.",
-  "Save an accessible public Instagram Reel or single video post. Paste its video-page URL, confirm the result and download the source MP4 without entering an Instagram password.",
+  "Instagram Video Downloader for Posts and Reels",
+  "Instagram Video Downloader",
+  "Download an Instagram video from a public post or Reel. Copy the link to one video, check its cover and save the available MP4 to your device.",
+  "Copy the link from the post that contains the video. A profile link opens a collection and leaves the video choice unclear.",
   [
     {
       heading: "How to save an Instagram video",
@@ -441,7 +454,7 @@ add(
     ),
     q(
       "Do I need to install an Instagram downloader app?",
-      "No. The supported workflow runs in your browser; this build does not distribute a mobile app.",
+      "No. Use the Instagram video tool directly in your browser.",
     ),
   ],
   [P.reels, P.tiktok, P.how, P.faq],
@@ -449,14 +462,14 @@ add(
 // Distinct search intent: these guides share an underlying tool, not identical copy.
 add(
   P.mp4,
-  "YouTube to MP4: Choose Video Quality & Audio",
-  "Save YouTube Videos as MP4",
-  "Choose an available YouTube MP4 quality with sound. Understand source resolution, separate audio tracks, file size and the difference between MP4 and MP3.",
-  "MP4 is a video container. This page saves a public YouTube video with an audio track; choosing MP4 does not by itself guarantee a specific resolution.",
+  "YouTube to MP4 Converter with Video Quality Options",
+  "YouTube to MP4 Converter",
+  "Save a YouTube video as MP4 with sound. Compare available resolutions, choose a smaller file for mobile or select a higher quality for fine detail.",
+  "For a lecture with small print, choose the highest available resolution that fits your device. For a talking head, a smaller file may be enough.",
   [
     s(
       "Match resolution to your use",
-      "Choose a smaller available quality for a compact offline copy, or a higher source quality when you need more picture detail. The current list starts at 360p. Missing 720p or 1080p options cannot be generated by renaming a file or increasing its displayed bitrate.",
+      "Read a line of text in the saved video. If the letters blur, check for a higher resolution. Older uploads may only have a small frame size.",
     ),
     s(
       "Why MP4 can require two source files",
@@ -486,10 +499,10 @@ add(
 );
 add(
   P.shorts,
-  "YouTube Shorts Downloader: Save MP4 or MP3",
+  "YouTube Shorts Downloader for MP4 and MP3",
   "YouTube Shorts Downloader",
-  "Save a public YouTube Short as an available MP4 or original-language MP3. Use its single-video link and keep the source aspect ratio.",
-  "A YouTube Short has a single-video URL just like a longer upload. Paste its /shorts/ link to review the available media rather than downloading a channel or Shorts feed.",
+  "Download a YouTube Short as an MP4 video or save its audio as MP3. Copy the individual Shorts link and check the clip before saving.",
+  "Use Share on the Short you want to keep. If the feed advances, check that the cover and title still match your clip.",
   [
     s(
       "Use the Short itself",
@@ -523,10 +536,10 @@ add(
 );
 add(
   P.reels,
-  "Instagram Reels Downloader: Save a Public Reel",
-  "Download a Public Instagram Reel",
-  "Save one accessible public Instagram Reel as MP4. Learn how Reel URLs differ from profiles, Stories, carousels and photo posts.",
-  "A Reel download starts with the link to an individual public video. A profile address or Story link does not identify the same resource.",
+  "Instagram Reels Downloader for MP4 Video",
+  "Instagram Reels Downloader",
+  "Download Instagram Reels as MP4 files from public links. Check the Reel cover, save the video and find it in your phone’s Downloads folder.",
+  "Open the Reel in full screen before copying its link. Check the cover to tell similar clips from the same creator apart.",
   [
     s(
       "Copy the Reel URL",
@@ -534,7 +547,7 @@ add(
     ),
     s(
       "What the saved Reel contains",
-      "The file is an available progressive MP4. The downloader does not edit the image, add resolution or remove a logo already burned into the video. Check the saved clip and audio before using it in another project.",
+      "A Reel saves as an MP4. Text and logos embedded in the footage stay visible. The caption below the post and the comments stay on Instagram.",
     ),
     s(
       "Where a mobile browser saves a Reel",
@@ -560,10 +573,10 @@ add(
 );
 add(
   P.ttmp4,
-  "TikTok to MP4 – Download Videos Online",
-  "TikTok to MP4",
-  "Download a public TikTok video as an MP4 file. Preview the clip, check its size and duration, then save the video with its available audio.",
-  "Choose MP4 when you want to keep the moving picture and soundtrack together. Paste the full link to one public TikTok post and check the preview before saving.",
+  "TikTok to MP4 Converter for Video with Sound",
+  "TikTok to MP4 Converter",
+  "Save a public TikTok as an MP4 with its available soundtrack. Check portrait playback and learn what to do if your downloaded clip is silent.",
+  "Choose MP4 to keep the video and its available sound together. A vertical clip keeps its original shape when you play it.",
   [
     s(
       "Container and picture quality",
@@ -595,10 +608,10 @@ add(
 );
 add(
   "/ssyoutube/",
-  "ssYouTube Links: Use a Public YouTube Video URL",
-  "Using a YouTube Link Without a URL Shortcut",
-  "Understand ssYouTube-style links and use a normal public YouTube URL with this browser downloader. No hostname shortcut or helper extension is required.",
-  "Some downloader guides suggest editing a video hostname. This independent tool instead accepts the original public YouTube video address.",
+  "ssYouTube Link Guide for MP4 and MP3 Downloads",
+  "How to Use a YouTube Link Without Editing It",
+  "Looking for an ssYouTube shortcut? See how to use a regular YouTube watch link, Shorts URL or youtu.be address to choose MP4 or MP3.",
+  "Copy the link directly from YouTube’s Share menu. You can paste it here without adding letters to the domain.",
   [
     s(
       "Keep the original video link",
@@ -610,7 +623,7 @@ add(
     ),
     s(
       "No extension required",
-      "You can use this browser page directly. A helper installer mentioned by another service is a separate product, not a requirement of this application.",
+      "Paste the original video link into the downloader. You can use the website without installing a browser extension.",
     ),
   ],
   [],
@@ -618,10 +631,10 @@ add(
 );
 add(
   "/youtube-downloader-iphone/",
-  "Save YouTube Videos on iPhone: Browser Download Guide",
-  "Save a Public YouTube Video on iPhone",
-  "Use a browser to save an available public YouTube MP4 on iPhone. Find browser downloads, check the file and move it to Photos when supported.",
-  "You can start the supported download in a mobile browser. Downloading a file and adding it to the iPhone photo library are separate actions.",
+  "How to Download YouTube Videos on iPhone",
+  "Download YouTube Videos on iPhone",
+  "Save a public YouTube video in Safari, find the MP4 in Files and move it to Photos when your iPhone offers the Save Video option.",
+  "Start in Safari with a link to one public video. Once the download finishes, open Files to find the MP4.",
   [
     s(
       "Start with a public video URL",
@@ -645,10 +658,10 @@ add(
 );
 add(
   "/youtube-downloader-android/",
-  "YouTube Downloads on Android: No APK Required",
-  "Download Public YouTube Videos on Android",
-  "Save an available public YouTube MP4 or MP3 in your Android browser. No APK is distributed here; use browser downloads to locate the finished file.",
-  "Use the browser downloader on Android without installing an APK from this project. This page is a browser workflow, not an Android application download.",
+  "How to Download YouTube Videos on Android",
+  "Download YouTube Videos on Android",
+  "Use your Android browser to save a public YouTube video or its MP3 audio. Find the file in Downloads and check playback before moving it.",
+  "Copy the video link from the YouTube app. Paste it into your browser here and choose MP4 for video or MP3 for audio.",
   [
     s(
       "Use the page directly",
@@ -659,8 +672,8 @@ add(
       "Open the browser download list or your device file manager. A media app may scan the downloaded file later; that does not mean the transfer failed. Test the file directly before moving or renaming it.",
     ),
     s(
-      "Avoid confusing app names with download support",
-      "This independent build does not publish an Android package, request device administrator access or require a helper extension. Another website using a similar name does not establish a relationship with this project.",
+      "How to save space on Android",
+      "Choose a smaller MP4 when storage is tight. If you only need the conversation, select MP3 to leave out the picture.",
     ),
   ],
   [],
@@ -770,10 +783,10 @@ for (const [path, title, topic, a, b, c] of unavailable)
   );
 add(
   "/instagram-viewer/",
-  "Instagram Video Viewer",
+  "Instagram Video Viewer for Public Reels and Posts",
   "Instagram Video Viewer",
   "Paste a public Instagram Reel or video post link. Wait for the player and press play. Profile browsing and private posts are unavailable.",
-  "Paste a public Instagram Reel or video post link. Wait for the player and press play. Profile browsing and private posts are unavailable.",
+  "Open one public video in the player. Press Play to watch the clip and use the speaker control to check its sound.",
   [
     s(
       "Before you start",
@@ -793,7 +806,7 @@ add(
   "Instagram Story Video Downloader",
   "Instagram Story Video Downloader",
   "Paste one active public video Story URL with its numeric ID. Expired Stories, photos and Stories requiring login cannot be retrieved.",
-  "Paste one active public video Story URL with its numeric ID. Expired Stories, photos and Stories requiring login cannot be retrieved.",
+  "Copy the link while the video Story is active. Each item in a sequence has its own address, so select the right frame first.",
   [
     s(
       "Before you start",
@@ -813,7 +826,7 @@ add(
   "Threads Video Downloader",
   "Threads Video Downloader",
   "Paste a public threads.com or threads.net post link. Only posts publishing a direct video file in their public preview can be downloaded.",
-  "Paste a public threads.com or threads.net post link. Only posts publishing a direct video file in their public preview can be downloaded.",
+  "Open the Threads post with the video you want. A quoted post may link back to a separate original video.",
   [
     s(
       "Before you start",
@@ -833,7 +846,7 @@ add(
   "Reddit Video Downloader",
   "Reddit Video Downloader",
   "Use a single public Reddit video post or a direct v.redd.it MP4 link. A direct video track may be silent. Posts that require sign-in cannot be processed.",
-  "Use a single public Reddit video post or a direct v.redd.it MP4 link. A direct video track may be silent. Posts that require sign-in cannot be processed.",
+  "Start with the Reddit post if you need sound. A direct v.redd.it address can point to a video track that contains no audio.",
   [
     s(
       "Before you start",
@@ -854,42 +867,42 @@ const conversions = [
     "Video to MP4 Guide: Container and Codec",
     "Convert video to MP4",
     "MP4 describes a container, while H.264, HEVC and AAC describe codecs inside a file. Moving compatible streams to a new container is remuxing; changing the encoding is transcoding.",
-    "Before converting, identify the video codec, audio codec and player you need. A .mp4 extension alone does not guarantee that a phone or browser can decode the contents.",
+    "For a recording that plays on one device but fails on another, try MP4. The converter uses H.264 video and AAC audio when sound is present. Check playback on the device you plan to use.",
   ],
   [
     "/mp4-to-mp3/",
     "MP4 to MP3 Guide: Extract Audio Correctly",
     "MP4 to MP3 conversion",
     "MP4 can contain both video and audio. MP3 is an audio format, so conversion discards the picture and encodes the audio rather than changing only the filename.",
-    "Keep an original copy and check the audio language before conversion. A larger output bitrate cannot restore information already lost from a compressed source. Public YouTube audio has its own working MP3 page here.",
+    "The converter reads the first audio track. If your MP4 has several languages, check which one plays first. A silent screen recording cannot produce spoken audio.",
   ],
   [
     "/mov-to-mp4/",
     "MOV to MP4 Guide: Remux or Re-encode?",
     "MOV to MP4 conversion",
     "MOV and MP4 containers can hold related codec families. Whether a lossless container change works depends on the actual tracks, not just the extensions.",
-    "An iPhone recording may use a codec your intended player does not support. Check whether you need a container change or video re-encoding, and verify audio, orientation and duration after processing.",
+    "For a portrait clip from an iPhone, check the orientation after conversion. Play the first and last few seconds to confirm that the sound stays in sync.",
   ],
   [
     "/mp4-to-gif/",
     "MP4 to GIF Guide: Size, Frames and No Audio",
     "MP4 to GIF conversion",
     "GIF represents animation frames rather than a normal video/audio container. An animated GIF has no audio track and can be much larger than a short compressed video.",
-    "Choose a short time range, practical dimensions and frame rate before conversion. Keep MP4 when sound, longer playback or efficient file size matters. This page does not offer a local upload or conversion control.",
+    "For a three-second loop starting at 12 seconds, enter 12 as the start and 3 as the duration. Choose a cut where the last frame leads back to the first. GIFs have no sound.",
   ],
   [
     "/mkv-to-mp4/",
     "MKV to MP4 Guide: Keep Compatible Tracks",
     "MKV to MP4 conversion",
     "An MKV can hold several audio and subtitle tracks. MP4 does not support every MKV track type, so a container change can require choosing or converting individual tracks.",
-    "Check the required audio language and subtitles before processing. A successful file opening is not proof that every track survived; compare duration and the specific tracks you wanted.",
+    "The MP4 keeps the first video stream and the first available audio track. Keep your MKV if you need another language, embedded subtitles or additional audio tracks.",
   ],
   [
     "/webm-to-mp4/",
     "WebM to MP4 Guide: Codec Compatibility",
     "WebM to MP4 conversion",
     "WebM often uses codecs such as VP9 or AV1 with Opus audio. Whether an MP4 player supports those combinations depends on the device and software.",
-    "Choose a compatible encoding only when necessary, because transcoding can introduce quality loss. Increasing the output resolution does not create source detail. Always test the finished video and its sound.",
+    "For a browser recording, play the MP4 in the app where you plan to share it. Check small text and microphone audio. Conversion cannot recover sound missing from the WebM.",
   ],
 ];
 for (const [path, title, heading, intro, detail] of conversions)
@@ -900,7 +913,7 @@ for (const [path, title, heading, intro, detail] of conversions)
     `Learn ${heading.toLowerCase()}, codec compatibility and output checks. General file uploads and conversion are not implemented in this application.`,
     intro,
     [
-      s("Make the right conversion decision", detail),
+      s("What to check before converting", detail),
       s(
         "Availability in this application",
         "There is no general file-upload converter on this page. The implemented processing is limited to compatible YouTube video/audio merging and YouTube audio-to-MP3 conversion. Your files are not uploaded by visiting this guide.",
@@ -912,10 +925,10 @@ for (const [path, title, heading, intro, detail] of conversions)
   );
 add(
   P.how,
-  "How to Download Videos, MP3 & YouTube Captions",
+  "How to Download Videos, Audio and Captions",
   "How to Download Videos and Captions",
-  "Choose the right tool for public video, original-language MP3 audio, subtitles or transcripts. Follow practical steps and troubleshoot expired downloads.",
-  "Start with the output you need: picture and sound, audio only, timed captions or readable text. Each uses a different file workflow.",
+  "Follow the steps to save a public video, extract audio or download captions. Learn when to refresh a link and how to check a finished download.",
+  "Start with the file you need. Choose MP4 for a video, MP3 for sound, SRT for subtitles or TXT for notes.",
   [
     s(
       "Before you paste a link",
@@ -940,8 +953,8 @@ add(
       "A source error before a result appears is different from a transfer interrupted after you select a file. Submit the original URL again for an expired job; use a smaller offered video quality for the size limit. Neither action authorizes private or protected content.",
     ),
     s(
-      "How this application is checked",
-      "The project records actual file signatures, browser decoding, audio/video dimensions and caption timing in local test reports. The visible guides describe tested capabilities and limits. A past successful sample does not mean every source URL will remain available. Content reviewed on " +
+      "Where to find the saved file",
+      "Open Downloads in the browser you used. Select the file to play it, or open its folder to move it. Guide reviewed on " +
         REVIEWED +
         ".",
     ),
@@ -956,10 +969,10 @@ add(
 );
 add(
   P.faq,
-  "Download Help: Formats, Audio Language & Link Errors",
-  "Video Downloader Help and FAQ",
-  "Find answers about MP4 quality, original MP3 audio, missing subtitles, expired links, mobile file locations and source access errors.",
-  "Use these checks to distinguish an unavailable source from a format, language or browser download problem.",
+  "Video Download FAQ and Troubleshooting",
+  "Video Download FAQ",
+  "Fix expired download links, missing audio, unavailable quality options and caption errors. Find out where your browser saved the file.",
+  "Did the error appear before you saw any formats, or after you chose a file? That tells you which step to check first.",
   [
     s(
       "Check the source before the output",
@@ -980,8 +993,8 @@ add(
       "Some videos carry alternate dubs. The current selector prioritizes the source original-language marker and shows the chosen language when available. Check that label before saving.",
     ),
     q(
-      "Why is 300p missing?",
-      "The source does not offer a 300p setting. The list can offer the best compatible resolution below 360p when higher resolutions are unavailable.",
+      "Why are some resolutions missing?",
+      "Each video has its own set of available sizes. If no higher quality works, YouTube may offer a smaller version, such as 240p.",
     ),
     q(
       "Why can a public video still fail?",
@@ -993,17 +1006,17 @@ add(
     ),
     q(
       "Does this require an account or extension?",
-      "No account or extension is required for the supported web workflow. This independent build does not distribute a helper installer.",
+      "No. The website works in your browser. The optional Chrome helper sends a video link from your current tab.",
     ),
   ],
   [P.how, P.youtube, P.mp3, P.subtitles, P.transcript],
 );
 add(
   P.install,
-  "SaveVideos Helper for Chrome | Setup and Privacy",
   "SaveVideos Helper for Chrome",
-  "Open YouTube videos in SaveVideos from your Chrome toolbar. Install the optional desktop extension, choose a tool and review how local processing works.",
-  "Send the current video to the MP4, MP3, subtitles or transcript tool. Choose the website or a SaveVideos server running on your computer.",
+  "SaveVideos Helper for Chrome",
+  "Install SaveVideos Helper in desktop Chrome. Send the current YouTube link to a video, audio or caption tool and review extension permissions.",
+  "Open a YouTube video in Chrome and use the toolbar to send its link to the MP4, MP3, subtitle or transcript tool.",
   [
     s("Install on desktop Chrome", "Download the ZIP below the introduction and extract it into a permanent folder. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json. Pin SaveVideos Helper from the Extensions menu. This is a manual release outside the Chrome Web Store."),
     s("Open a video", "Open a YouTube video or Short, click the green toolbar icon and choose a tool. You can also paste a link or pick up the link already entered on SaveVideos. Review the destination, then start the request on the page. Only save content you have permission to use."),
@@ -1015,14 +1028,14 @@ add(
 );
 add(
   "/android-downloader/",
-  "Android Downloader Guide: No APK Distributed",
-  "Android Browser Downloads — No APK Required",
-  "Use the supported web downloader on Android. This project has no APK download; learn how to save and find files through your browser.",
-  "This page does not distribute an Android package. Use the web interface from an Android browser for the supported public-video workflow.",
+  "Video Downloader for Android Browsers",
+  "Video Downloader for Android",
+  "Save a public video on Android without installing an APK. Open the finished MP4 from your browser and locate it in your file manager.",
+  "Use your Android browser to download a video. If it does not appear in Gallery, check Downloads in the file manager.",
   [
     s(
       "No package to install",
-      "An APK is an installable application package, not a video file. This independent web build does not publish one or ask you to enable installation from unknown sources.",
+      "Open the video in your browser and copy the link to one post. Paste it into the matching downloader and select an available format.",
     ),
     s(
       "Find browser downloads",
@@ -1034,10 +1047,10 @@ add(
 );
 add(
   P.privacy,
-  "Privacy Policy: Links, Cookies & Temporary Files",
+  "SaveVideos Privacy Policy for Downloads and Uploads",
   "Privacy Policy",
-  "Understand how this independent downloader processes URLs, session cookies, source requests and temporary video or audio files.",
-  "This page explains how SaveVideos handles submitted links, uploaded files and the temporary results you request.",
+  "Learn how SaveVideos handles video links, uploaded files, temporary downloads and browser sessions, and what happens when a download expires.",
+  "This policy explains how SaveVideos handles the links you submit and the files you upload for conversion.",
   [
     s(
       "Your browser and source hosts",
@@ -1053,17 +1066,17 @@ add(
 );
 add(
   P.terms,
-  "Terms of Use: Public Media and Source Availability",
+  "SaveVideos Terms of Use for Media Downloads",
   "Terms of Use",
-  "Read the permitted-use and availability terms for this independent downloader, including public-source access and responsibility for media permissions.",
-  "Use the service only for media you own or are permitted to save. A working download link does not grant permission to republish its contents.",
+  "Read the SaveVideos terms for downloading public media, converting files and using captions. Review permissions and limits on source access.",
+  "Use SaveVideos only for media you own or have permission to save. Check the terms of the source platform before downloading.",
   [
     s(
-      "Use the actual supported tools",
+      "Access to public media",
       "Source access, formats and quality depend on the public media provider. Unsupported profiles, account access and private resources are not enabled by accepting these terms.",
     ),
     s(
-      "Keep an appropriate copy",
+      "Saving files and permissions",
       "Media URLs and jobs can expire. Check a saved file before relying on it, and keep any permission records you need for its intended use.",
     ),
   ],
@@ -1075,15 +1088,15 @@ add(
   "SaveVideos Web Application Use Agreement",
   "Web Application Use Agreement",
   "Review the scope of this independent web build. The optional SaveVideos Helper is separate from any third-party extension or mobile installer.",
-  "This page concerns evaluation of the independent web build. It is not the software licence for a SaveFrom.net extension or mobile app.",
+  "This agreement covers the SaveVideos web tools. Separate terms may apply to software you install or media you download.",
   [
     s(
       "Web application scope",
-      "The available functionality runs through this project server and browser interface. It does not install a reference-service product or grant a licence to another company assets.",
+      "You can use the website in your browser. Using a tool does not grant rights to third-party videos, audio or artwork.",
     ),
     s(
-      "Reference assets and publication",
-      "Some visual reference assets were used during reconstruction. Public distribution requires checking their licences or replacing them with assets you can use. No verified asset licence is implied by a navigation link.",
+      "Rights to downloaded material",
+      "Check the license for each file before publishing it. Contact the rights holder if you need permission to share or adapt the material.",
     ),
   ],
   [],
@@ -1095,7 +1108,7 @@ add(
   "Report a Download Problem: Details to Include",
   "Report a Download Problem",
   "Learn what to include in a useful download error report: page, source, chosen format, language and exact error, without private tokens.",
-  "No support mailbox or remote feedback submission service is configured in this build. Use your own project reporting channel.",
+  "Record the error when it appears. This page explains which details to keep and which private information to leave out.",
   [
     s(
       "A useful reproduction",
@@ -1115,7 +1128,7 @@ add(
   "Local Media API: Resolve, Formats and Download Jobs",
   "Local Media API Guide",
   "Understand the local same-origin media API, operation types, session-bound format downloads, errors and five-minute job expiry.",
-  "This API belongs to the local web application. It is not a public SaveFrom API, and no remote access key or commercial API service is issued.",
+  "The SaveVideos website uses this interface for requests from the same site. Download links belong to the browser session that created them.",
   [
     s(
       "Resolve then download",
@@ -1136,18 +1149,18 @@ add(
 );
 add(
   "/webmasters/",
-  "Webmaster Information: Local Integration Limits",
+  "SaveVideos Integration Information for Webmasters",
   "Information for Webmasters",
-  "Review integration limits for this local downloader. No partner programme, advertising widget, public remote API or revenue-sharing scheme is configured.",
-  "This local project has no partnership programme or third-party embedded download widget.",
+  "Review SaveVideos integration options, browser session requirements and the limits on embedding download links on another website.",
+  "Link to a public tool page so visitors can start their own download in a new browser session.",
   [
     s(
-      "Integrate against the real interface",
-      "The documented API is same-origin and session-bound. It is not an unauthenticated proxy to embed across unrelated domains. Review the local API page before planning an integration.",
+      "Which links can I share?",
+      "Copy the address of the tool from your browser. A temporary download link expires and belongs to the browser that requested it.",
     ),
     s(
-      "Prepare a public deployment separately",
-      "A public hostname, operator identity, asset licences, infrastructure limits and real monitoring are deployment decisions. Search metadata alone does not establish an operating partner service.",
+      "Embedding SaveVideos",
+      "SaveVideos does not offer a third-party download widget or partner API. Use the public tool directory to choose a destination.",
     ),
   ],
   [],
@@ -1156,18 +1169,18 @@ add(
 );
 add(
   "/advertising/",
-  "Advertising Information: No Ads in This Build",
+  "Advertising on SaveVideos",
   "Advertising Information",
   "This independent downloader has no configured advertising inventory, campaign submission service or verified audience statistics.",
-  "No advertising placements or campaign submission system are configured in this application.",
+  "SaveVideos does not currently accept advertising orders or campaign submissions through this website.",
   [
     s(
-      "No invented audience figures",
-      "The project does not publish verified traffic, conversion, revenue or audience-demographic claims. Search-volume estimates are keyword research, not the website visitor count.",
+      "Audience data",
+      "SaveVideos does not publish verified traffic figures or audience demographics.",
     ),
     s(
-      "User workflow",
-      "Supported downloads do not require clicking an advertisement or installing an advertiser extension. This page does not accept payment or campaign orders.",
+      "Download access",
+      "You can use the available download tools without clicking an advertisement or installing an extension.",
     ),
   ],
   [],
@@ -1202,19 +1215,19 @@ for (const [tool, profile] of Object.entries(conversionProfiles)) {
   const page = pages.get(profile.path);
   page.title =
     tool === "mp4"
-      ? "Video to MP4 Converter Online"
-      : profile.name + " Converter: Upload and Download";
+      ? "MP4 Converter for MOV, MKV and WebM Videos"
+      : profile.name + " Converter Online";
   page.heading = tool === "mp4" ? "Video to MP4 Converter" : profile.name + " Converter";
-  page.description = `Convert ${profile.accept.map((x) => x.toUpperCase()).join(", ")} video to ${profile.extension.toUpperCase()} and save each result separately. Select up to five files with a combined size of 100 MiB.`;
+  page.description = `Convert ${profile.accept.map((x) => x.toUpperCase()).join(", ")} to ${profile.extension.toUpperCase()} online. Choose up to five files totaling 100 MiB and download each result separately.`;
   page.eligible = true;
-  page.intro = `Choose a video file from your device and convert it to ${profile.extension.toUpperCase()}. The server processes the uploaded file and returns a downloadable result; renaming a file extension is not used as conversion.`;
+  page.intro = `Select a file from your device (${profile.accept.map((x) => x.toUpperCase()).join(", ")}). Keep this tab open until the ${profile.extension.toUpperCase()} file is ready to download.`;
   page.sections = page.sections.filter(
     (s) => s.heading !== "Availability in this application",
   );
   page.sections.push(
     s(
-      "Convert and download",
-      "Choose up to five files totaling 100 MiB. Keep the page open while each file converts. Save the results individually before leaving the page. If one conversion fails, check its message and save the other completed files.",
+      "How to save each converted file",
+      "Select up to five files with a combined size of 100 MiB. Start the conversion and download each finished file. If one fails, you can still save the others.",
       "Temporary input files are removed after conversion. Output files are deleted when their download job expires, and abandoned files are cleaned while the server runs. " +
         (tool === "mp4-to-gif"
           ? "GIF has no sound. Set a start time and a duration between 1 and 30 seconds."
@@ -1226,90 +1239,90 @@ for (const [path, name, intro, sections] of [
   [
     "/vk-video-downloader/",
     "VK Video Downloader",
-    "Download an accessible public VK or VK Video clip as MP4. Paste a single video link and choose an available source quality.",
+    "Download a public VK video as MP4 from a VK or VK Video link. Choose an available resolution and save one clip at a time.",
     [
       s(
         "Supported VK links",
         "Use a vk.com/videoOWNER_ID_VIDEO_ID or vkvideo.ru/videoOWNER_ID_VIDEO_ID link. The result lists source-provided MP4 choices from 300p upward when available.",
       ),
       s(
-        "Video scope",
-        "This tool downloads individual public videos. It does not enumerate music libraries, photo albums, playlists or private accounts. Source restrictions and the 100 MiB file limit can prevent a download.",
+        "Why a VK link may fail",
+        "If the address opens an album, select one clip and copy its own link. Private videos and files over 100 MiB cannot be saved here.",
       ),
     ],
   ],
   [
     "/dailymotion-video-downloader/",
     "Dailymotion Video Downloader",
-    "Download a public Dailymotion video as MP4. Paste one video link, select an available source quality and save the prepared file.",
+    "Download Dailymotion videos as MP4 from a full video URL or a dai.ly link. Choose a resolution and save the finished file.",
     [
       s(
-        "Download workflow",
-        "Copy a dailymotion.com/video/ or dai.ly/ video link. The tool reads available public formats, downloads the video segments and prepares an MP4 before sending it to your browser.",
+        "How to use a dai.ly link",
+        "Paste the short link or the full Dailymotion video address. Choose a quality and keep the tab open while SaveVideos joins the video segments.",
       ),
       s(
         "Quality and access",
-        "Available resolutions belong to the source. Video choices start at 300p when offered; a video available only below that threshold has no matching quality. The file limit is 100 MiB. Removed, protected, private and region-restricted videos may be unavailable.",
+        "The source must offer a compatible quality of at least 300p. If the file exceeds 100 MiB, choose a smaller version when available.",
       ),
     ],
   ],
   [
     "/vimeo-video-downloader/",
     "Vimeo Video Downloader",
-    "Download an accessible public Vimeo video as MP4. Paste its video or public player URL and choose an available source quality.",
+    "Download a public Vimeo video as MP4. Use a video page or player link, check the available quality and save a copy with the owner’s permission.",
     [
       s(
-        "Public video links",
-        "Use a single numeric Vimeo video URL or a public player.vimeo.com/video/ link. Source formats can be complete MP4 files or separate picture and audio tracks. Segmented tracks are prepared before download.",
+        "Which Vimeo address should I copy?",
+        "Use the numeric address on vimeo.com or a player.vimeo.com/video/ link. If the video appears in an article, open the Vimeo player before copying the link.",
       ),
       s(
         "Availability and limits",
-        "Owner privacy settings, sign-in requirements, DRM and unavailable videos can prevent a download. The tool does not remove these restrictions. Video qualities below 300p are excluded; the file size limit is 100 MiB.",
+        "A video that plays on an approved website may require permission elsewhere. Ask the owner for a copy if access is restricted. Files must fit within 100 MiB.",
       ),
     ],
   ],
   [
     "/facebook-video-downloader/",
     "Facebook Video Downloader",
-    "Save an accessible public Facebook video as MP4. Paste a video, Reel or watch link and review the returned file before downloading.",
+    "Download Facebook videos and Reels as MP4. Paste a public Reel, Watch or video link and check the cover before saving it to your phone.",
     [
       s(
-        "One public video",
-        "Use a Facebook video URL, a numeric Reel URL or a watch link with a video ID. Public visibility does not guarantee access from every network. Private groups, account content and live streams are outside this tool.",
+        "How to copy a Facebook Reel link",
+        "Open the Reel itself and choose Share, then Copy link. If the address opens a feed, open the video and copy its individual address.",
       ),
       s(
-        "Available formats",
-        "The result lists only actual accessible MP4 streams. Some Facebook responses do not identify a resolution, so the file is labeled Original rather than assigning an invented quality. Sign-in requirements are not bypassed.",
+        "Why does the result only show MP4?",
+        "Facebook sometimes supplies a single file without a resolution label. In that case, select Download to save it. A private group post may require sign-in.",
       ),
     ],
   ],
   [
     "/pinterest-video-downloader/",
     "Pinterest Video Downloader",
-    "Paste a public video Pin URL to download its available MP4. Review its title and duration before saving the file.",
+    "Download a Pinterest video Pin as MP4. Copy the individual Pin link and check whether Pinterest hosts the video or links to another site.",
     [
       s(
         "Download one video Pin",
         "Copy the full pinterest.com/pin/ address. Paste it above, select Download, then save the returned MP4. Image Pins, boards and private Pins are not video downloads.",
       ),
       s(
-        "Files and access",
-        "The source determines available resolution. A Pin linking to another website may not host a downloadable video. Files are relayed from allowed Pinterest media hosts; unavailable or protected content cannot be retrieved.",
+        "Why a Pin opens another website",
+        "Some Pins display a still image that links to a video elsewhere. Open the original post and use the matching video tool if the platform is supported.",
       ),
     ],
   ],
   [
     "/tiktok-to-mp3/",
     "TikTok to MP3 Converter",
-    "Convert the audio from one public TikTok video into a real MP3 file. Paste the complete video link, wait for conversion, then download the audio.",
+    "Convert TikTok to MP3 using a public video link. Save the sound as it plays in the clip, including speech, music and background audio.",
     [
       s(
-        "Convert TikTok video audio",
-        "Copy the full tiktok.com/@creator/video/ address. Submit it above. The server reads the public video and converts its existing audio track to MP3. It does not translate or replace the soundtrack.",
+        "Can I save just the song?",
+        "The MP3 contains the full mix you hear in the post. If someone speaks over a song, both sounds stay in the file.",
       ),
       s(
-        "Temporary files",
-        "Video and MP3 processing use private temporary server storage. Download jobs expire after five minutes. A muted video has no usable soundtrack; sound-library pages and private posts are not supported.",
+        "Which TikTok link works?",
+        "Use the full video address with the creator’s name and video number. A sound page lists several posts. Open the exact clip you want first.",
       ),
     ],
   ],
@@ -1324,15 +1337,15 @@ for (const [path, name, intro, sections] of [
     eligible: true,
   });
 }
-add("/tools/", "Video Downloaders, Audio & File Converters", "All tools",
-  "Find the right SaveVideos tool for a public video link, MP3 audio, a subtitle file, a readable transcript or a video on your device.",
-  "Choose a platform for a public link, or use a file converter for a recording already saved on your device.",
+add("/tools/", "Video Downloaders, Converters and Caption Tools", "All tools",
+  "Browse video downloaders by platform, extract MP3 audio, save YouTube subtitles or convert MOV, MKV and WebM recordings to MP4.",
+  "Start with a public link to download a video or captions. If you already have the file, choose a converter by its extension.",
   [s("Start with a link", "Copy the address of one post. Choose the platform, paste the address and check the title and duration before saving the file."),
    s("Start with a file", "Choose a converter by input and output format. MP4 to MP3 extracts sound. MP4 to GIF creates a silent clip. Keep the original until you have checked the result.")],
   [], [P.how, "/browser-guide/", P.faq]);
-add("/browser-guide/", "Where to Find Downloaded Videos on Your Device", "Find your downloaded videos",
-  "Locate an MP4, MP3 or subtitle file in Chrome, Edge, Safari or Firefox on your phone or computer and troubleshoot interrupted downloads.",
-  "Start with the download list in the browser you used to save the file. Look for the video title or the file extension.",
+add("/browser-guide/", "Where Are My Downloads on iPhone, Android or PC?", "Find your downloaded videos",
+  "Find downloaded videos, MP3 files and subtitles in your browser or file manager. Check Safari, Chrome, Edge or Firefox for interrupted transfers.",
+  "Open the download history in the browser you used. Look for the latest item with the video title or the file extension.",
   [s("Chrome, Edge and Firefox on a computer", "Open Downloads from the browser menu. On Windows, Ctrl+J opens the list. Use the folder icon beside a completed item to see where the browser saved it."),
    s("Safari on iPhone or iPad", "Open Files and select Browse. Check Downloads under iCloud Drive and On My iPhone or On My iPad. A downloaded MP4 can appear in Files before you save it to Photos."),
    s("Android phones", "Open Downloads from the browser menu or the Downloads folder in your file manager. If there are several copies, check the newest file first."),

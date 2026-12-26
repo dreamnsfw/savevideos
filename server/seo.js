@@ -1,4 +1,4 @@
-import { getSeoPage, seoPages, REVIEWED, links } from "./seo-pages.js";
+import { getSeoPage, seoPages, REVIEWED, links, guideImages } from "./seo-pages.js";
 import { conversionForPage, conversionProfiles } from "./conversion.js";
 import { pageOperation, pageSource } from "./capabilities.js";
 export const escapeSeo = (value) =>
@@ -66,6 +66,14 @@ const slug = (value) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+function guideFigure(page, section) {
+  const image = guideImages[page.path];
+  if (!image) return "";
+  const [target, name, width, height, alt, caption] = image;
+  if (target !== section.id && target !== section.heading) return "";
+  return `<figure class="guide-example"><img loading="lazy" decoding="async" src="/assets/guide-${name}.png" width="${width}" height="${height}" alt="${escapeSeo(alt)}"><figcaption>${escapeSeo(caption)}</figcaption></figure>`;
+}
+
 function content(page) {
   const e = escapeSeo;
   const sections = page.sections.map((section, i) => ({
@@ -89,7 +97,7 @@ function content(page) {
                 )
                 .join("")}</tbody></table></div>`
             : ""
-        }</section>`,
+        }${guideFigure(page, section)}</section>`,
     )
     .join(
       "",
@@ -99,7 +107,7 @@ function content(page) {
     .map((p) => `<li><a href="${e(p.path)}">${e(p.heading)}</a></li>`)
     .join(
       "",
-    )}</ul></aside><p class="review-note">Guide reviewed <time datetime="${REVIEWED}">${REVIEWED}</time>. <a href="${links.how}#guide-5-how-this-application-is-checked">How this application is checked</a> · <a href="${links.privacy}">Privacy and temporary files</a></p></article>`;
+    )}</ul></aside><p class="review-note">Guide reviewed <time datetime="${REVIEWED}">${REVIEWED}</time>. <a href="${links.how}#guide-5-where-to-find-the-saved-file">Find your saved file</a> · <a href="${links.privacy}">Privacy and temporary files</a></p></article>`;
 }
 export function structuredData(page, origin, available = true) {
   const canonical = origin + page.canonical;
@@ -287,7 +295,7 @@ export function applySeo(html, path, { publicOrigin, indexable, ...availability 
   if (path === links.ttmp4)
     html = html.replace('id="download-form"', 'id="download-form" data-media-mode="mp4"')
       .replace('type="submit">Download</button>', 'type="submit">Get MP4</button>')
-      .replace('placeholder="Enter the URL"', 'placeholder="Paste a TikTok video link"');
+      .replace('placeholder="Paste your video link here"', 'placeholder="Paste a TikTok video link"');
   if (path === links.mp3 || path === "/tiktok-to-mp3/")
     html = html
       .replace(

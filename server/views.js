@@ -228,6 +228,44 @@ function pageKind(route, home) {
   if (route.path === paths.how) return "how";
   return "service";
 }
+const toolIntros = {
+  "/": "Paste a public video link to save video or audio to your device.",
+  "/youtube-video-downloader/": "Paste a YouTube link to save a video as MP4 or audio as MP3.",
+  "/youtube-music-downloader/": "Paste a YouTube link to save the audio as an MP3 file.",
+  "/youtube-subtitles/": "Find available caption languages and download SRT, VTT or TXT files.",
+  "/youtube-transcript/": "Read, copy or download published captions with optional timestamps.",
+  "/youtube-to-mp4/": "Choose an available resolution and save the video with sound.",
+  "/youtube-shorts-downloader/": "Paste a link to one Short to save the video or its audio.",
+  "/ssyoutube/": "Paste the original YouTube link without editing the address.",
+  "/youtube-downloader-iphone/": "Save a public video in Safari and find it in the Files app.",
+  "/youtube-downloader-android/": "Save a video or audio file to Downloads on your Android device.",
+  "/tiktok-video-downloader/": "Paste the full link to a public TikTok post to save the video.",
+  "/tiktok-to-mp4/": "Save a public TikTok video with its available soundtrack.",
+  "/tiktok-to-mp3/": "Extract the audio from a public TikTok video as MP3.",
+  "/instagram-video-downloader/": "Paste a public Instagram post or Reel link to save the video.",
+  "/instagram-reels-downloader/": "Paste a public Reel link to save the clip as MP4.",
+  "/instagram-stories-downloader/": "Paste the link to an active public video Story.",
+  "/instagram-viewer/": "Watch a public Instagram video or Reel in your browser.",
+  "/facebook-video-downloader/": "Paste a public Facebook video or Reel link to save an MP4.",
+  "/dailymotion-video-downloader/": "Paste a Dailymotion or dai.ly link to choose a video quality.",
+  "/vimeo-video-downloader/": "Use a public Vimeo video or player link to find available MP4 files.",
+  "/vk-video-downloader/": "Paste a public VK or VK Video link to save one clip.",
+  "/reddit-video-downloader/": "Paste a Reddit post or direct video link to save a public clip.",
+  "/pinterest-video-downloader/": "Paste a public video Pin link to save the clip as MP4.",
+  "/threads-downloader/": "Paste a public Threads post link to find its video.",
+  "/mp4-converter/": "Convert MOV, MKV, WebM or MP4 files to MP4 with H.264 video.",
+  "/mp4-to-mp3/": "Extract the first audio track from an MP4 recording.",
+  "/mov-to-mp4/": "Convert a QuickTime recording to MP4 for playback on other devices.",
+  "/mp4-to-gif/": "Select a clip from 1 to 30 seconds to create a silent GIF.",
+  "/mkv-to-mp4/": "Save the first video and audio tracks from an MKV file as MP4.",
+  "/webm-to-mp4/": "Convert a WebM recording to MP4 for sharing and playback.",
+  "/tools/": "Find a downloader, file converter or caption tool.",
+};
+
+function toolIntro(path) {
+  return toolIntros[path] ? `<p class="lead">${escape(toolIntros[path])}</p>` : "";
+}
+
 function breadcrumbs(route) {
   return `<nav class="breadcrumbs content" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&gt;</span><span>${escape(route.label)}</span></nav>`;
 }
@@ -274,7 +312,7 @@ function faqContent() {
 }
 function converterContent(route, available) {
   const secondary = groups.find(([name]) => name === "File converters")[1];
-  return `${breadcrumbs(route)}<article class="converter-page content"><h1 id="page-title">${escape(route.heading || route.label)}</h1><section class="conversion-panel" aria-label="Conversion availability"><span class="unavailable-button" aria-disabled="true">File conversion unavailable</span><p>File uploads and conversion are not connected in this build.</p><small>No file is selected, uploaded or stored.</small></section><h2>Other file converters</h2><div class="service-grid converter-links">${secondary
+  return `${breadcrumbs(route)}<article class="converter-page content"><h1 id="page-title">${escape(route.heading || route.label)}</h1>${toolIntro(route.path)}<section class="conversion-panel" aria-label="Conversion availability"><span class="unavailable-button" aria-disabled="true">File conversion unavailable</span><p>File uploads and conversion are not connected in this build.</p><small>No file is selected, uploaded or stored.</small></section><h2>Other file converters</h2><div class="service-grid converter-links">${secondary
     .filter(([, , url]) => url !== route.path && available(url))
     .map((item) => tile(item, available))
     .join(
@@ -356,7 +394,7 @@ export function renderPage(
       <nav id="nav-top" aria-label="Main navigation">${nav.map(([t,h]) => `<a href="${h}"${pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
     </div></header><main id="main"><section class="hero" aria-labelledby="page-title">
     <h1 id="page-title">${escape(heading)}</h1>
-    ${home ? '<p class="lead">Paste a public video link to save video or audio to your device.</p>' : ""}
+    ${toolIntro(pathname)}
     <div class="form-container"><form id="download-form" novalidate>
       <div class="form-block"><label class="sr-only" for="video-url">Media URL</label>
         <div class="input-wrap">
@@ -380,9 +418,7 @@ export function renderPage(
     const end = html.indexOf("</main>", start);
     const heroStart = html.indexOf('<section class="hero"', start);
     const heroEnd = html.indexOf('<section class="services-section', heroStart);
-    const hero = html
-      .slice(heroStart, heroEnd)
-      .replace("Paste your video link here", "Enter the URL");
+    const hero = html.slice(heroStart, heroEnd);
     let content = "";
     if (kind === "legal") content = legalContent(route);
     else if (kind === "contact") content = contactContent();
@@ -639,10 +675,10 @@ export function renderPage(
     "/app.js?v=20261215-savevideos1",
     `/app.js?v=${appVersion}`,
   );
-  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-11");
+  html = html.replace("style.css?v=20261216-cards1", "style.css?v=responsive-13");
   if (pathname === "/tools/") {
     html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () =>
-      `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>
+      `<main id="main"><div class="content document-page"><h1 id="page-title">All tools</h1>${toolIntro(pathname)}
        <label class="tool-search">Find a tool<input type="search" id="tool-search" placeholder="Search TikTok, MP3, subtitles…" autocomplete="off"></label>
        <p id="tool-count" role="status"></p>${directory(routeAvailable)}${deviceGuides()}
        <div class="content editorial"></div></div></main>`);
@@ -673,5 +709,5 @@ export function renderPage(
   });
 }
 export function renderNotFound() {
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-11"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | SaveVideos</title><link rel="stylesheet" href="/style.css?v=responsive-13"><body><main class="content article missing"><a href="/" aria-label="SaveVideos home"><img src="/assets/savevideos-mark.svg" alt="" width="52" height="52"></a><h1>Page not found</h1><p>Check the address or choose a tool to continue.</p><a class="download-link" href="/">Return to the downloader</a><a href="/tools/">Browse all tools</a></main>${siteFooter()}</body></html>`;
 }

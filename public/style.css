@@ -109,7 +109,7 @@ h3 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(1.95rem, 3.8vw, 3.1rem);
+  font-size: clamp(2.15rem, 4.5vw, 3.7rem);
   letter-spacing: -0.04em;
   text-align: center;
 }
@@ -206,20 +206,25 @@ h3 {
 .breadcrumbs a {
   text-decoration: none;
 }
+main {
+  display: flow-root;
+  --heading-space: clamp(24px, 3vw, 36px);
+  background:
+    radial-gradient(ellipse at 50% 0%, #daf8e6 0%, transparent 72%) top center / 100% 420px no-repeat,
+    linear-gradient(#f4fbf7, #fff) top center / 100% 420px no-repeat;
+}
 .hero {
   text-align: center;
-  padding: clamp(32px, 4vw, 56px) var(--gutter) 16px;
+  padding: var(--heading-space) var(--gutter) 16px;
 }
 .page-home .hero {
   padding-block: clamp(46px, 5vw, 74px) 36px;
-  background:
-    radial-gradient(ellipse at 50% 0%, #daf8e6 0%, transparent 72%),
-    linear-gradient(#f4fbf7, #fff);
 }
-.page-home h1 {
-  font-size: clamp(2.15rem, 4.5vw, 3.7rem);
-}
-.lead {
+.lead,
+.converter-page > .lead,
+.document-page > .seo-article > .content-intro {
+  text-align: center;
+  max-width: 820px;
   color: var(--muted);
   font-size: clamp(1rem, 1.6vw, 1.16rem);
   margin: 12px auto 0;
@@ -872,7 +877,9 @@ select {
   margin-block: 20px;
 }
 .converter-page,
-.document-page,
+.document-page {
+  margin-top: var(--heading-space);
+}
 .supplementary-guide,
 .article,
 .unavailable-page {
@@ -885,9 +892,8 @@ select {
 .unavailable-page {
   max-width: 820px;
 }
-.document-page h1,
-.converter-page h1 {
-  margin-bottom: 28px;
+.document-page > .seo-article {
+  margin-top: 0;
 }
 .converter-page > p,
 .converter-page > h2,
@@ -975,6 +981,23 @@ select {
 #convert-result a {
   overflow-wrap: anywhere;
   min-width: 0;
+}
+.guide-example {
+  margin: 18px 0 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.guide-example img {
+  margin-inline: auto;
+  height: auto;
+}
+.guide-example figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.9rem;
 }
 .seo-article {
   color: #3f554e;
