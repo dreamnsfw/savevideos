@@ -1,37 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.savevideos.us/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-music-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-subtitles/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-transcript/</loc></url>
-  <url><loc>https://www.savevideos.us/tiktok-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/instagram-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-to-mp4/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-shorts-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/instagram-reels-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/tiktok-to-mp4/</loc></url>
-  <url><loc>https://www.savevideos.us/ssyoutube/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-downloader-iphone/</loc></url>
-  <url><loc>https://www.savevideos.us/youtube-downloader-android/</loc></url>
-  <url><loc>https://www.savevideos.us/facebook-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/dailymotion-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/vimeo-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/vk-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/pinterest-video-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/tiktok-to-mp3/</loc></url>
-  <url><loc>https://www.savevideos.us/mp4-converter/</loc></url>
-  <url><loc>https://www.savevideos.us/mp4-to-mp3/</loc></url>
-  <url><loc>https://www.savevideos.us/mov-to-mp4/</loc></url>
-  <url><loc>https://www.savevideos.us/mp4-to-gif/</loc></url>
-  <url><loc>https://www.savevideos.us/mkv-to-mp4/</loc></url>
-  <url><loc>https://www.savevideos.us/webm-to-mp4/</loc></url>
-  <url><loc>https://www.savevideos.us/how-to/</loc></url>
-  <url><loc>https://www.savevideos.us/faq/</loc></url>
-  <url><loc>https://www.savevideos.us/browser-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/android-downloader/</loc></url>
-  <url><loc>https://www.savevideos.us/privacy-policy/</loc></url>
-  <url><loc>https://www.savevideos.us/terms/</loc></url>
-  <url><loc>https://www.savevideos.us/tools/</loc></url>
-  <url><loc>https://www.savevideos.us/browser-guide/</loc></url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://www.savevideos.us/sitemap-1.xml</loc></sitemap>
+  <sitemap><loc>https://www.savevideos.us/sitemap-2.xml</loc></sitemap>
+  <sitemap><loc>https://www.savevideos.us/sitemap-3.xml</loc></sitemap>
+</sitemapindex>

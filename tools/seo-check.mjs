@@ -1,3 +1,4 @@
+import { get } from "node:http";
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -125,7 +126,7 @@ try {
     env: {
       ...process.env,
       PORT: "3001",
-      PUBLIC_ORIGIN: "https://media.example.com",
+      PUBLIC_ORIGIN: "https://www.savevideos.us",
       INDEXABLE: "true",
     },
     windowsHide: true,
@@ -137,22 +138,32 @@ try {
       setTimeout(() => reject(new Error("QA server startup deadline")), 10000),
     ),
   ]);
-  const base = "http://127.0.0.1:3001";
-  const sitemap = await (await fetch(base + "/sitemap.xml")).text();
+  const origin = "https://www.savevideos.us";
+  function readProduction(path) {
+    return new Promise((resolve, reject) => {
+      get("http://127.0.0.1:3001" + path, { headers: { Host: new URL(origin).host } }, res => {
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", chunk => { body += chunk; });
+        res.on("error", reject);
+        res.on("end", () => resolve({ body, headers: res.headers, status: res.statusCode }));
+      }).on("error", reject);
+    });
+  }
+  const files = ["/sitemap.xml", "/sitemap-1.xml", "/sitemap-2.xml", "/sitemap-3.xml", "/robots.txt"];
+  const responses = await Promise.all(files.map(readProduction));
+  const locations = text => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  const actual = responses.slice(1, 4).flatMap(r => locations(r.body));
   report.production.push({
-    name: "sitemap includes only eligible canonical URLs",
-    passed:
-      sitemapPaths().every((p) =>
-        sitemap.includes(`<loc>https://media.example.com${p}</loc>`),
-      ) &&
-      (sitemap.match(/<url>/g) || []).length === sitemapPaths().length &&
-      !sitemap.includes("/19wr/") &&
-      !sitemap.includes("22-threads-downloader"),
+    name: "static index, robots and eligible canonical URLs",
+    passed: responses.every(r => r.status === 200) &&
+      responses[4].body.includes("Sitemap: " + origin + files[0]) &&
+      locations(responses[0].body).join() === files.slice(1, 4).map(p => origin + p).join() &&
+      actual.length === sitemapPaths().length &&
+      sitemapPaths().every(p => actual.includes(origin + p)),
   });
-  const home = await (await fetch(base + "/")).text(),
-    unsupported = await (
-      await fetch(base + "/threads-downloader/")
-    ).text();
+  const home = (await readProduction("/")).body,
+    unsupported = (await readProduction("/threads-downloader/")).body;
   report.production.push({
     name: "production home indexable",
     passed: home.includes('content="index,follow,max-image-preview:large"'),
@@ -161,10 +172,10 @@ try {
     name: "unimplemented service noindex",
     passed: unsupported.includes('content="noindex,follow"'),
   });
-  const api = await fetch(base + "/api/health");
+  const api = await readProduction("/api/health");
   report.production.push({
     name: "API noindex response header",
-    passed: api.headers.get("x-robots-tag") === "noindex, nofollow",
+    passed: api.headers["x-robots-tag"] === "noindex, nofollow",
   });
   const localSitemap = await (await fetch(local + "/sitemap.xml")).text();
   report.production.push({

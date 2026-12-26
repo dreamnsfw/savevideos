@@ -12,14 +12,14 @@ import { routeAliases } from "./route-aliases.js";
 import { mergeEnabled, prepareMerged } from "./merge.js";
 import { prepareSegmented } from "./segmented-download.js";
 import { audioPage, pageOperation, pageSource } from "./capabilities.js";
-import { publicIndexingEnabled, sitemapPaths } from "./seo.js";
+import { publicIndexingEnabled } from "./seo.js";
 import { getSeoPage } from "./seo-pages.js";
 import { convertUpload } from "./conversion.js";
 import { youtubeEnabled } from "./youtube.js";
 import { instagramEnabled } from "./instagram.js";
 import { tiktokEnabled } from "./tiktok.js";
 import { DEFAULT_ALLOWED_HOSTS, MediaError } from "./security.js";
-import { renderPage, renderNotFound, routes, escape } from "./views.js";
+import { renderPage, renderNotFound, routes } from "./views.js";
 import { createDownloadTicket, readDownloadTicket } from "./download-ticket.js";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const host = process.env.HOST || "127.0.0.1",
@@ -572,37 +572,17 @@ const requestHandler = async (req, res) => {
       throw new MediaError("API route not found.", 404);
     if (!["GET", "HEAD"].includes(req.method))
       throw new MediaError("Method not allowed.", 405);
-    if (u.pathname === "/robots.txt") {
-      const robots = indexable
-        ? `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${publicOrigin}/sitemap.xml\n`
+    const robots = u.pathname === "/robots.txt";
+    const sitemap = /^\/sitemap(?:-[123])?\.xml$/.test(u.pathname);
+    if (robots || (sitemap && indexable)) {
+      const body = indexable
+        ? await fs.readFile(path.join(root, "public", u.pathname.slice(1)))
         : "User-agent: *\nDisallow: /\n";
       res.writeHead(200, {
-        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Type": robots ? "text/plain; charset=utf-8" : "application/xml; charset=utf-8",
         "Cache-Control": "public,max-age=300",
       });
-      return res.end(robots);
-    }
-    if (u.pathname === "/sitemap.xml") {
-      const availability = {
-        youtubeEnabled,
-        instagramEnabled,
-        tiktokEnabled,
-        processingEnabled: mergeEnabled,
-      };
-      const pages = indexable ? sitemapPaths(availability) : [];
-      const xml = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        ...pages.map(
-          (page) => `<url><loc>${escape(publicOrigin + page)}</loc></url>`,
-        ),
-        "</urlset>",
-      ].join("");
-      res.writeHead(200, {
-        "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public,max-age=300",
-      });
-      return res.end(xml);
+      return res.end(body);
     }
     if (
       u.pathname.startsWith("/assets/") ||
